@@ -6,6 +6,7 @@ layers:
 - 784 
 - 200
 - 10 
+
 noisy: False
 
 refine: False
@@ -13,5 +14,5 @@ refine: False
 batch_size: 100
 val_batch_size: 100
 
-epochs: 5
+epochs: 1
 learning_rate: 0.01
