@@ -164,10 +164,11 @@ if __name__ == '__main__':
 
 
     Ns = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20]
-    inp = int(sys.argv[1])
-    N = Ns[inp%12]
-    run = inp//12
-    
+    # inp = int(sys.argv[1])
+    # N = Ns[inp%12]
+    # run = inp//12
+    N = 10
+    run = 5
     # Add catch to see if file already created + skip (fix crashed runs)
     if os.path.isfile('Actor network, PV Control, N='+str(N)+', run '+str(run)+'.pt'):
         print('Run completed succesfully')

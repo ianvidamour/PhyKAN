@@ -195,7 +195,7 @@ run = inp//12
 noise_k = 0.1
 nfilt = 6
 
-Ntr = 50000
+Ntr = 30000
 Ncheck = 1000
 saved_weights = []
 saved_thresholds = []
