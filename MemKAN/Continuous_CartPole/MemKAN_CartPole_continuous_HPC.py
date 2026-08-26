@@ -32,9 +32,9 @@ x, xdot, theta, thetadot, upright = env.reset()
 import sys
 inp = int(sys.argv[1])
 
-Ns = [3, 4]
-N = Ns[inp%2]
-run = inp//2
+Ns = [5, 6, 7, 8, 9, 10]
+N = Ns[inp%5]
+run = inp//5
 
 # Define shapes for each network
 actor_shape = [4, N, N, N, 1]

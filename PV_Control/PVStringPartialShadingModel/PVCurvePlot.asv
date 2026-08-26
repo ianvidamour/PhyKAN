@@ -1,0 +1,18 @@
+simIn = Simulink.SimulationInput('PVStringPartialShadingModel')
+simout = sim()
+[AX,H1,H2]=plotyy(simout(:,3),simout(:,2),simout(:,3),simout(:,1));
+title('Photovoltaic Module Characteristics Curve');
+set(H1,'LineWidth',2);
+set(H2,'Color','r');
+set(H2,'LineWidth',2);
+set(get(AX(2),'Ylabel'),'String','Power in Watt','Color','r');
+set(AX(2),'YColor','r');
+set(AX(2),'ylim',[0 max(simout(:,1))*1.1]);
+set(AX(2),'YTick',0:20:max(simout(:,1))*1.1);
+set(AX(1),'YTick',0:1:max(simout(:,2))+1);
+set(AX(2),'xlim',[0 simout(find(simout(:,2)<0,1),3)*1.1]);
+set(AX(1),'xlim',[0 simout(find(simout(:,2)<0,1),3)*1.1]);
+ylim([0 max(simout(:,2))+1]);
+xlabel('Voltage');
+ylabel('Current');
+grid on;
