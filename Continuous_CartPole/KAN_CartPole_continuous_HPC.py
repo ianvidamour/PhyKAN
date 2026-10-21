@@ -19,8 +19,8 @@ def state_normalisation(state):
     norm_state[3] = state[3]/5 
     return norm_state
 
-inp = int(sys.argv[1])
-
+#inp = int(sys.argv[1])
+inp = 8
 device='cpu'
 torch.set_default_device(device)
 
@@ -118,8 +118,8 @@ for episode in range(1000):
             actor_model.train_actor_critic(current_inputs[:, 1:])
             # Update state
             state = new_state
-            thetas[step] = thetanew[0]
-            xs[step] = xnew[0]
+            thetas[step] = thetanew[0, 0]
+            xs[step] = xnew[0, 0]
         else:
             break
     trial_length[episode] = step

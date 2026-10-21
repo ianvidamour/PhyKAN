@@ -30,7 +30,7 @@ N = Netsizes[inp%10]
 run = inp//10
 nfilt = 6
 
-Ntr = 50000
+Ntr = 30000
 Ncheck = 1000
 saved_weights = []
 saved_thresholds = []

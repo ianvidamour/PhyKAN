@@ -22,18 +22,16 @@ nodes = [5, 10, 20, 30, 40, 50, 75, 100]
 for i, nfilt in enumerate(nfilts):
     for j, node in enumerate(nodes):
         for k in range(10):
-            try:
-                accuracy = np.load(os.getcwd()+'//FMNIST/Model Accuracy Full 2L '+str(node)+'nodes, '+str(nfilt)+' filters, run '+str(k)+'.npy')
-                model = torch.load(os.getcwd()+'//FMNIST/Trained FMNIST model full 2L '+str(node)+'nodes, '+str(nfilt)+' filters, run '+str(k)+'.pt', weights_only=False, map_location='cpu')
-                for mask in model.edge_mask:
-                    n_pruned[i,j,k] += (mask-1).abs().sum()
-                accs[i,j,k] = accuracy[17:20].mean()
-                trainables[i,j,k] = (794*node - n_pruned[i,j,k] + node**2)*nfilt
-                n_units[i,j,k] = (794*node - n_pruned[i,j,k]*i*1.025 + node**2)
-            except:
-                continue
+            accuracy = np.load(os.getcwd()+'//FMNIST/Model Accuracy Full 2L '+str(node)+'nodes, '+str(nfilt)+' filters, run '+str(k)+'.npy')
+            model = torch.load(os.getcwd()+'//FMNIST/Trained FMNIST model full 2L '+str(node)+'nodes, '+str(nfilt)+' filters, run '+str(k)+'.pt', weights_only=False, map_location='cpu')
+            for mask in model.edge_mask:
+                n_pruned[i,j,k] += (mask-1).abs().sum()
+            accs[i,j,k] = accuracy[17:20].mean()
+            trainables[i,j,k] = (794*node - n_pruned[i,j,k] + node**2)*nfilt
+            n_units[i,j,k] = (794*node - n_pruned[i,j,k]*i + node**2)
+
             
-#%%            
+         
 Ns = [5, 10, 20, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500]
 accs_MLP = np.zeros((14, 10))
 n_units_MLP = np.zeros((14, 10))

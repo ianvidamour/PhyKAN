@@ -28,7 +28,7 @@ for i, nfilt in enumerate(nfilts):
                 n_pruned[i,j,k] += (mask-1).abs().sum()
             accs[i,j,k] = accuracy[17:20].mean()
             trainables[i,j,k] = (794*node - n_pruned[i,j,k])*nfilt
-            n_units[i,j,k] = (794*node - n_pruned[i,j,k]*i*1.025)
+            n_units[i,j,k] = (794*node - n_pruned[i,j,k]*i)
         
 
     

@@ -8,7 +8,7 @@ Created on Fri Nov  8 12:17:04 2024
 import numpy as np
 import torch
 import torch.nn as nn
-device='cuda'
+device='cpu'
 torch.set_default_device(device)
 from PhyKAN_Util_noised import PhyKAN
     
@@ -32,7 +32,7 @@ run = inp//10
 nfilt = 6
 
 
-Ntr = 50000
+Ntr = 30000
 Ncheck = 1000
 saved_weights = []
 saved_thresholds = []
@@ -62,9 +62,9 @@ x_val = torch.from_numpy(x_val).float().to(device)
 for i in range(Ntr):
     Xs, Ys = gen_samples(x_train, x_train, 500)
     if i < Ntr-20000:
-        loss = model.train_ik(Xs, Xs, penalty=True, lamda=1e-5)
+        loss = model.train_ik_noised(Xs, Xs, penalty=True, lamda=1e-5)
     else:
-        loss = model.train_ik(Xs, Xs, penalty=True, lamda=1e-9, discrete=True)
+        loss = model.train_ik_noised(Xs, Xs, penalty=True, lamda=1e-9, discrete=True)
     if i%Ncheck == 0:
         model.sched1.step()
         print(loss)

@@ -275,7 +275,7 @@ class PhyKAN(nn.Module):
                     else:
                         inputs[layer+1][:, :] = self.sig(outputs[layer][:, :])
         return outputs
-    
+
     def train(self, Xin, Yin, penalty=True, stability_penalty=True, lamda=1e-4, stablam=1e-5, discrete=False, input_sigmoid=True):
         # Reset optimisers
         self.filter_optim.zero_grad()
