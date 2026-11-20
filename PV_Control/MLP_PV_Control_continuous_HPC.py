@@ -190,29 +190,25 @@ def add_experience(replay_buffer, action, state, new_state, reward):
     return replay_buffer
 
 
-def training_step(model, prediction_network, replay_buffer, Nactions, Nstates, batch_size=50):
+def training_step(model, prediction_network, actor_model, replay_buffer, Nactions, Nstates, batch_size=50):
     ks = np.random.randint(0, len(replay_buffer), np.min([batch_size, len(replay_buffer)]))
     ks = np.concatenate(([-1], ks))
-    current_inputs = torch.from_numpy(replay_buffer[ks, Nactions:Nactions + Nstates])
+    current_inputs = torch.from_numpy(replay_buffer[ks, :Nactions + Nstates])
     activations = model.forward(current_inputs)
-    q_values = activations
-    actions = replay_buffer[ks, :Nactions]
-    selected_actions = np.argmax(actions, axis=1)
-    mask = np.zeros_like(actions)
-    for ind in range(len(mask)):
-        mask[ind, selected_actions[ind]] = 1
-    skipped_actions = np.where(mask == 0)
     new_states = torch.from_numpy(replay_buffer[ks, Nactions + Nstates:Nactions + 2 * Nstates])
-    new_q = prediction_network.forward(new_states)[-1]
-    targets = (
-        torch.from_numpy(replay_buffer[ks, -1]).unsqueeze(-1) + gamma * torch.amax(new_q, dim=1).unsqueeze(-1)
-    ).tile(1, Nactions).double()
-    targets[skipped_actions[0], skipped_actions[1]] = torch.clone(q_values[skipped_actions[0], skipped_actions[1]])
-    loss, rawloss, stabloss = model.train(current_inputs.double(), targets.double(), penalty=True, lamda=1e-4)
+    with torch.no_grad():
+        new_actions = actor_model.forward(new_states)
+        new_inputs = torch.cat((new_actions, new_states), dim=1)
+        new_q = prediction_network.forward(new_inputs)
+        targets = torch.from_numpy(replay_buffer[ks, -1]).unsqueeze(-1) + gamma * new_q
+    loss = model.train(current_inputs.double(), targets.double())
     with torch.no_grad():
         for l in range(prediction_network.Nlayers):
-            prediction_network.filter_params[l] = (
-                prediction_network.filter_params[l] * (1 - update_tau) + update_tau * model.filter_params[l]
+            prediction_network.weights[l].copy_(
+                prediction_network.weights[l] * (1 - update_tau) + update_tau * model.weights[l]
+            )
+            prediction_network.biases[l].copy_(
+                prediction_network.biases[l] * (1 - update_tau) + update_tau * model.biases[l]
             )
     return loss, activations, current_inputs
 
@@ -243,9 +239,12 @@ if __name__ == '__main__':
     gamma = 0.95
     critic_network = CriticNet([5, N, N, 1], 1e-3)
     prediction_network = CriticNet([5, N, N, 1], 1e-3)
-    for l in range(critic_network.Nlayers):
-        prediction_network.weights[l] = torch.clone(critic_network.weights[l])
-        prediction_network.biases[l] = torch.clone(critic_network.biases[l])
+    with torch.no_grad():
+        for l in range(critic_network.Nlayers):
+            prediction_network.weights[l].copy_(critic_network.weights[l].detach())
+            prediction_network.biases[l].copy_(critic_network.biases[l].detach())
+            prediction_network.weights[l].requires_grad_(False)
+            prediction_network.biases[l].requires_grad_(False)
     actor_network = ActorNet([4, N, N, 1], 1e-4, critic_network)
 
     gamma = 0.75
@@ -293,15 +292,21 @@ if __name__ == '__main__':
             current_inputs = torch.from_numpy(replay_buffer[ks, :Nactions + Nstate])
             q_values = critic_network.forward(current_inputs)
             actions = replay_buffer[ks, :Nactions]
-            new_actions = actor_network(torch.from_numpy(replay_buffer[ks, Nactions + Nstate:Nactions + Nstate * 2]))
-            new_inputs = torch.cat((new_actions, torch.from_numpy(replay_buffer[ks, Nactions + Nstate:Nactions + Nstate * 2])), dim=1)
-            new_q = prediction_network.forward(new_inputs)
-            targets = (torch.from_numpy(replay_buffer[ks, -1]).unsqueeze(-1) + gamma * new_q).double()
+            with torch.no_grad():
+                new_states = torch.from_numpy(replay_buffer[ks, Nactions + Nstate:Nactions + Nstate * 2])
+                new_actions = actor_network(new_states)
+                new_inputs = torch.cat((new_actions, new_states), dim=1)
+                new_q = prediction_network.forward(new_inputs)
+                targets = (torch.from_numpy(replay_buffer[ks, -1]).unsqueeze(-1) + gamma * new_q).double()
             critic_network.train(current_inputs, targets)
             with torch.no_grad():
                 for l in range(prediction_network.Nlayers):
-                    prediction_network.biases[l] = prediction_network.biases[l] * (1 - update_tau) + update_tau * critic_network.biases[l]
-                    prediction_network.weights[l] = prediction_network.weights[l] * (1 - update_tau) + update_tau * critic_network.weights[l]
+                    prediction_network.biases[l].copy_(
+                        prediction_network.biases[l] * (1 - update_tau) + update_tau * critic_network.biases[l]
+                    )
+                    prediction_network.weights[l].copy_(
+                        prediction_network.weights[l] * (1 - update_tau) + update_tau * critic_network.weights[l]
+                    )
             actor_network.train(current_inputs[:, 1:])
             state = new_state
             ratio = new_ratio

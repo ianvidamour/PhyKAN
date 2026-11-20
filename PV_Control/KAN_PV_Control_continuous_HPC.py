@@ -73,14 +73,14 @@ def return_reward(ratio, prev_ratio, Vin):
     r1 = _to_scalar(ratio)
     prev_ratio_val = _to_scalar(prev_ratio)
     vin = _to_scalar(Vin)
-    if r1 > prev_ratio_val:
+    if r1 > prev_ratio_val and r1 > 0:
         r2 = r1**2
     else:
         r2 = 0.0
     if 0 < vin < 200:
         r3 = 0.0
     else:
-        r3 = -1.0
+        r3 = -10.0
     return float(r1 + r2 + r3)
 
 
@@ -165,10 +165,9 @@ if __name__ == '__main__':
 
     Ns = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20]
     # inp = int(sys.argv[1])
-    # N = Ns[inp%12]
-    # run = inp//12
-    N = 10
-    run = 5
+    inp = int(sys.argv[1])
+    N = Ns[inp%12]
+    run = inp//12
     # Add catch to see if file already created + skip (fix crashed runs)
     if os.path.isfile('Actor network, PV Control, N='+str(N)+', run '+str(run)+'.pt'):
         print('Run completed succesfully')
@@ -228,10 +227,12 @@ if __name__ == '__main__':
                 current_inputs = torch.from_numpy(replay_buffer[ks, :Nactions + Nstate])
                 q_values = critic_network.forward(current_inputs)[-1]
                 actions = replay_buffer[ks, :Nactions]
-                new_actions = actor_network(torch.from_numpy(replay_buffer[ks, Nactions + Nstate:Nactions + Nstate * 2]))[-1]
-                new_inputs = torch.cat((new_actions, torch.from_numpy(replay_buffer[ks, Nactions + Nstate:Nactions + Nstate * 2])), dim=1)
-                new_q = prediction_network.forward(new_inputs)[-1]
-                targets = (torch.from_numpy(replay_buffer[ks, -1]).unsqueeze(-1) + gamma * new_q).float()
+                with torch.no_grad():
+                    next_states = torch.from_numpy(replay_buffer[ks, Nactions + Nstate:Nactions + Nstate * 2])
+                    new_actions = actor_network(next_states)[-1]
+                    new_inputs = torch.cat((new_actions, next_states), dim=1)
+                    new_q = prediction_network.forward(new_inputs)[-1]
+                    targets = (torch.from_numpy(replay_buffer[ks, -1]).unsqueeze(-1) + gamma * new_q).float()
                 critic_network.train(current_inputs, targets)
                 with torch.no_grad():
                     for l in range(prediction_network.Nlayers):
