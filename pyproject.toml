@@ -1,0 +1,26 @@
+[project]
+name = "phykan"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "gym==0.26.2",
+    "matplotlib==3.9.2",
+    "numpy==2.0.2",
+    "pandas==2.2.2",
+    "polars==1.8.2",
+    "pyarrow==19.0.0",
+    "pyyaml==6.0.2",
+    "scikit-learn==1.5.2",
+    "scipy==1.13.1",
+    "seaborn==0.13.2",
+    "sympy==1.13.2",
+    "torch==2.4.1",
+    "torchvision==0.19.1",
+    "tqdm==4.66.5",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel==6.29.5",
+    "ipython==8.18.1",
+]

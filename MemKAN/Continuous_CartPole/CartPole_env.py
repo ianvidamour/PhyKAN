@@ -79,6 +79,8 @@ class CartpoleEnvironment():
     def step_environment(self, F, x, xdot, theta, thetadot, upright):
         # Step the environment with kinematic equations
         xnew, xdotnew, thetanew, thetadotnew = self.integrate(F, x, xdot, theta, thetadot)
+        for t in range(1, 5):
+            xnew, xdotnew, thetanew, thetadotnew = self.integrate(F, xnew, xdotnew, thetanew, thetadotnew)
         # Check for failure
         upright = self.failure_check(x, xdot, theta, thetadot)
         # Calculate reward
