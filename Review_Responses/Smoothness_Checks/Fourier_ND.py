@@ -30,20 +30,21 @@ def fourier_smoothness_test(xin, Ncoeff, alpha, *, seed=0):
     return output
 
 
-import matplotlib.pyplot as plt
+if __name__ == '__main__':
+    import matplotlib.pyplot as plt
 
-Ndim = 2
-Ncoeff = 100
-Npoints = 2*Ncoeff+1
-Xbase = np.linspace(0, 1, num=Npoints, endpoint=False)
-grid = np.meshgrid(*([Xbase]*Ndim), indexing='ij')
-Xin = np.array([axis.flatten(order='F') for axis in grid])
+    Ndim = 2
+    Ncoeff = 100
+    Npoints = 2*Ncoeff+1
+    Xbase = np.linspace(0, 1, num=Npoints, endpoint=False)
+    grid = np.meshgrid(*([Xbase]*Ndim), indexing='ij')
+    Xin = np.array([axis.flatten(order='F') for axis in grid])
 
-for alpha in np.linspace(1, 4):
-    target_func = fourier_smoothness_test(Xin, Ncoeff, alpha)
-    plt.figure()
-    # Each row varies the first coordinate and fixes the others.
-    for line in target_func.reshape(-1, Npoints):
-        plt.plot(Xbase, line)
-    plt.show()
-    plt.close()
+    for alpha in np.linspace(1, 4):
+        target_func = fourier_smoothness_test(Xin, Ncoeff, alpha)
+        plt.figure()
+        # Each row varies the first coordinate and fixes the others.
+        for line in target_func.reshape(-1, Npoints):
+            plt.plot(Xbase, line)
+        plt.show()
+        plt.close()

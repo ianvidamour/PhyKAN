@@ -6,42 +6,56 @@ Created on Mon Jul 21 15:02:08 2026
 @author: ian
 """
 
+from numbers import Integral
+
 import numpy as np
 import torch
 import torch.nn as nn
 
 class PhyKAN_v2(nn.Module):
-    def __init__(self, KANshape, filters_per_unit, low_pass_lookup, high_pass_lookup, lr_decay=0.99, sigmoid_s=0.5, lr=2e-3, filter_alpha=3.65, filter_beta=1.9, encode_alpha=3.7, encode_beta=1.5):
+    def __init__(self, KANshape, filters_per_unit, low_pass_lookup, high_pass_lookup, lr_decay=0.99, sigmoid_s=0.5, lr=2e-3, filter_alpha=3.65, filter_beta=1.9, encode_alpha=3.7, encode_beta=1.5, normalised_input=False, node_biases=False):
         super().__init__()
         # Find number of layers
         self.Nlayers = len(KANshape)-1
         self.KANshape = KANshape
+        if isinstance(filters_per_unit, Integral):
+            filters_per_unit = (filters_per_unit,) * self.Nlayers
+        else:
+            filters_per_unit = tuple(filters_per_unit)
+        if len(filters_per_unit) != self.Nlayers or any(
+                not isinstance(count, Integral) or count < 1 for count in filters_per_unit):
+            raise ValueError('Expected a positive filter count for each layer')
         # Set encoding parameters
         self.filter_alpha = filter_alpha
         self.filter_beta = filter_beta
         self.encode_alpha = encode_alpha
         self.encode_beta = encode_beta
+        self.normalised_input = normalised_input
         
         # Properly register parameters using nn.ParameterList
         self.filter_params = nn.ParameterList()
-        for i in range(self.Nlayers):
-            low_params = torch.linspace(-1, 1, filters_per_unit).unsqueeze(0).unsqueeze(0).unsqueeze(-1)
+        for i, count in enumerate(filters_per_unit):
+            low_params = torch.linspace(-1, 1, count).unsqueeze(0).unsqueeze(0).unsqueeze(-1)
             layer_params = torch.tile(low_params, (KANshape[i], KANshape[i+1], 1, 2))
             # Noise filter parameters so not identical on all edges
             noise = (torch.rand(layer_params.shape)-0.5)*0.01
             layer_params = layer_params + noise
             # Xavier-esque initialisation factor for gains
-            factor = np.sqrt(6 / (filters_per_unit * (KANshape[i] + KANshape[i+1])))
-            gains = (2 * torch.rand((KANshape[i], KANshape[i+1], filters_per_unit, 1)) - 1) * factor
+            factor = np.sqrt(6 / (count * (KANshape[i] + KANshape[i+1])))
+            gains = (2 * torch.rand((KANshape[i], KANshape[i+1], count, 1)) - 1) * factor
             params = torch.cat((gains, layer_params), dim=3)
             
             # Wrap in nn.Parameter so PyTorch tracks gradients
             self.filter_params.append(nn.Parameter(params))
             layer_mask = torch.ones((KANshape[i], KANshape[i+1]))
             self.register_buffer(f'edge_mask_{i}', layer_mask)
-            
+
+        self.node_biases = nn.ParameterList()
+        if node_biases:
+            self.node_biases.extend(nn.Parameter(torch.zeros(size)) for size in KANshape[1:])
+
         # Initialise optimisers
-        self.filter_optim = torch.optim.Adam(params=self.filter_params, lr=lr)
+        self.filter_optim = torch.optim.Adam(params=self.parameters(), lr=lr)
         self.sched1 = torch.optim.lr_scheduler.ExponentialLR(self.filter_optim, lr_decay)
         self.lossfn = nn.MSELoss()
         self.sigmoid_s = sigmoid_s
@@ -132,11 +146,17 @@ class PhyKAN_v2(nn.Module):
         return activations, node_inputs
 
     def forward(self, Xin, discrete=False, return_edges=False):
+        if Xin.ndim == 1:
+            # For a single input feature, a flat tensor is a batch of scalar samples.
+            Xin = Xin.unsqueeze(1 if self.KANshape[0] == 1 else 0)
+        if Xin.ndim != 2 or Xin.shape[1] != self.KANshape[0]:
+            raise ValueError(f'Expected input shape (batch, {self.KANshape[0]}), got {tuple(Xin.shape)}')
+
         # Initialise empty lists to store layer outputs dynamically
         edge_activations = []
         node_activations = []
-        # The input to the first layer is the sigmoid of Xin
-        current_input = self.sig(Xin)
+        # Inputs already in [0, 1] can go straight to the first layer.
+        current_input = Xin if self.normalised_input else self.sig(Xin)
         # Pass through the model layer by layer
         for layer in range(self.Nlayers):
             # Load the current edge mask for the layer
@@ -154,6 +174,8 @@ class PhyKAN_v2(nn.Module):
                     self.filter_params[layer], 
                     current_mask
                 )
+            if self.node_biases:
+                nodes = nodes + self.node_biases[layer]
             # Store the resulting tensors
             edge_activations.append(edges)
             node_activations.append(nodes)
@@ -176,6 +198,13 @@ class PhyKAN_v2(nn.Module):
 
         # Reset optimisers
         self.filter_optim.zero_grad()
+        loss, fit_loss, penalty_loss, stability_loss = self._training_loss(
+            Xin, Yin, penalty, stability_penalty, lamda, stablam, discrete)
+        loss.backward()
+        self.filter_optim.step()
+        return fit_loss.item(), penalty_loss.item(), stability_loss.item()
+
+    def _training_loss(self, Xin, Yin, penalty, stability_penalty, lamda, stablam, discrete):
         # Pass through Model
         node_activations, edge_activations = self.forward(Xin, discrete=discrete, return_edges=True)
         pred = node_activations[-1]
@@ -202,17 +231,9 @@ class PhyKAN_v2(nn.Module):
             for g in grads:
                 stability_loss = stability_loss + g.abs().sum() * stablam
             
-            # Combine loss and perform second backward pass with computed gradient penalties
             loss = loss + stability_loss
-            loss.backward()
-        else:
-            # Single backward pass
-            loss.backward()
-            
-        # Update parameters
-        self.filter_optim.step()
 
-        return loss_np.item(), penalty_loss.item(), stability_loss.item()
+        return loss, loss_np, penalty_loss, stability_loss
 
     # Refactored for improved speed
     def penalty(self, activations, eps=1e-8):

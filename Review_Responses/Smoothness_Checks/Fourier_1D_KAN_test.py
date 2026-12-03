@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Measure the fit of a single PhyKAN edge to 1D Fourier targets."""
+"""Measure in-sample approximation error of a single PhyKAN edge on 1D Fourier targets."""
 
 import argparse
 import csv
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from contextlib import closing
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -14,101 +17,223 @@ from Fourier_1D import fourier_smoothness_test
 from PhyKAN_Util_v2 import PhyKAN_v2
 
 
-def fit_edge(Xtrain, Ytrain, Xtest, Ytest, Nfilters, seed, low_pass, high_pass, steps, lr):
+RUN_COLUMNS = ('alpha', 'filters', 'seed', 'steps', 'learning_rate', 'n_points', 'fit_mse')
+
+
+def make_edge(Nfilters, seed, low_pass, high_pass, lr, *, layers=1, dimensions=1,
+              hidden_units=1, node_biases=False):
     torch.manual_seed(seed)
-    model = PhyKAN_v2([1, 1], Nfilters, low_pass, high_pass, lr=lr)
-    for _ in range(steps):
-        model.train(Xtrain, Ytrain, penalty=False, stability_penalty=False)
-
-    model.eval()
-    with torch.no_grad():
-        train_mse = model.lossfn(model(Xtrain)[-1], Ytrain).item()
-        test_mse = model.lossfn(model(Xtest)[-1], Ytest).item()
-    return train_mse, test_mse
+    # The Fourier grid spans [0, 1]. Map it across the tunable cutoff range.
+    filter_alpha, filter_beta = 3.65, 1.9
+    shape = [dimensions] + [hidden_units] * (layers - 1) + [1]
+    return PhyKAN_v2(shape, Nfilters, low_pass, high_pass, lr=lr,
+                     filter_alpha=filter_alpha, filter_beta=filter_beta,
+                     encode_alpha=filter_alpha, encode_beta=filter_beta,
+                     normalised_input=True, node_biases=node_biases)
 
 
-def plot_test_mse(alphas, filters, test_mse, output):
+def fourier_grid():
+    # Combine both original grids. Sort the points for plotting a continuous trace.
+    return np.sort(np.r_[np.arange(256)/256, (np.arange(1024)+0.5)/1024])
+
+
+def fourier_data(alpha, seed):
+    x = fourier_grid()
+    y = fourier_smoothness_test(x, 100, alpha, seed=seed)
+    return (torch.tensor(x, dtype=torch.float32).unsqueeze(1),
+            torch.tensor(y, dtype=torch.float32).unsqueeze(1))
+
+
+def fit_at_steps(model, Xin, Yin, checkpoints):
+    previous_step = 0
+    for step in checkpoints:
+        model.train()
+        for _ in range(previous_step, step):
+            model.train(Xin, Yin, penalty=False, stability_penalty=False)
+        previous_step = step
+
+        model.eval()
+        with torch.no_grad():
+            prediction = model(Xin)[-1]
+            mse = model.lossfn(prediction, Yin).item()
+        yield step, prediction, mse
+
+
+def plot_fit_mse(alphas, sizes, fit_mse, step, output, *,
+                 size_label='Filters on the edge', model_name='[1, 1] PhyKAN'):
     fig = Figure(figsize=(8, 5), layout='constrained')
     ax = fig.subplots()
-    heatmap = ax.imshow(test_mse, aspect='auto', cmap='viridis')
-    ax.set_xticks(range(len(filters)), labels=filters)
+    heatmap = ax.imshow(fit_mse, aspect='auto', cmap='viridis')
+    ax.set_xticks(range(len(sizes)), labels=sizes)
     ax.set_yticks(range(len(alphas)), labels=[f'{alpha:g}' for alpha in alphas])
-    ax.set_xlabel('Filters on the edge')
+    ax.set_xlabel(size_label)
     ax.set_ylabel('Fourier decay exponent α')
-    ax.set_title('Held-out fit error of a [1, 1] PhyKAN')
-    fig.colorbar(heatmap, ax=ax, label='Mean test MSE across seeds')
+    ax.set_title(f'{model_name} approximation error after {step:,} steps')
+    fig.colorbar(heatmap, ax=ax, label='Mean in-sample MSE across seeds')
     fig.savefig(output, dpi=150)
 
 
-def run_test(args):
+def fit_run(job, *, layers=1):
+    alpha, Nfilters, seed, lr, checkpoints = job
     folder = Path(__file__).resolve().parent
     low_pass = np.load(folder / 'LowFilterVals.npy')
     high_pass = np.load(folder / 'HighFilterVals.npy')
-    Ncoeff = 100
-    Ntrain = 256
-    Ntest = 1024
-    # The test grid is shifted by half a step so it shares no points with the training grid.
-    x = np.concatenate((np.arange(Ntrain)/Ntrain, (np.arange(Ntest)+0.5)/Ntest))
-    # Centre the inputs to use both sides of the PhyKAN input sigmoid.
-    Xin = torch.tensor(2*x-1, dtype=torch.float32).unsqueeze(1)
-    Xtrain, Xtest = Xin.split((Ntrain, Ntest))
+    Xin, Yin = fourier_data(alpha, seed)
+    model = make_edge(Nfilters // layers, seed, low_pass, high_pass, lr, layers=layers)
+    scores = {}
+    for step, _, mse in fit_at_steps(model, Xin, Yin, checkpoints):
+        if not np.isfinite(mse):
+            raise RuntimeError(f'Non-finite MSE for alpha={alpha:g}, filters={Nfilters}, '
+                               f'seed={seed}, step={step}')
+        scores[alpha, Nfilters, seed, step] = mse
+    return scores
+
+
+def fit_missing(jobs, workers, fit=fit_run):
+    if workers == 1 or not jobs:
+        yield from map(fit, jobs)
+        return
+
+    pool = ProcessPoolExecutor(max_workers=workers, initializer=torch.set_num_threads, initargs=(1,))
+    try:
+        for future in as_completed([pool.submit(fit, job) for job in jobs]):
+            yield future.result()
+    finally:
+        pool.shutdown(cancel_futures=True)
+
+
+def read_runs(path, keys, lr, n_points, *, resume=False, size_column='filters', metadata=None):
+    scores = {}
+    metadata = metadata or {}
+    columns = ('alpha', size_column, *RUN_COLUMNS[2:], *metadata)
+    with path.open(newline='') as run_file:
+        rows = csv.DictReader(run_file)
+        if tuple(rows.fieldnames or ()) != columns:
+            raise ValueError(f'Expected columns {columns} at {path}')
+        for row in rows:
+            if any(row[name] != value for name, value in metadata.items()):
+                raise ValueError(f'{path} contains results for a different model.')
+            key = (float(row['alpha']), int(row[size_column]), int(row['seed']), int(row['steps']))
+            if key not in keys or float(row['learning_rate']) != lr or int(row['n_points']) != n_points:
+                if resume:
+                    raise ValueError(f'{path} contains a different sweep. Use a new --output-dir.')
+                continue
+            mse = float(row['fit_mse'])
+            if not np.isfinite(mse) or mse < 0 or (key in scores and scores[key] != mse):
+                raise ValueError(f'Invalid or conflicting MSE for {key} in {path}')
+            scores[key] = mse
+    return scores
+
+
+def run_test(args, *, fit_worker=fit_run, size_column='filters',
+             size_label='Filters on the edge', model_name='[1, 1] PhyKAN', metadata=None):
+    metadata = metadata or {}
+    checkpoints = sorted(set(args.steps))
+    sizes = getattr(args, size_column)
+    fits = list(product(args.alphas, sizes, args.seeds))
+    keys = {(*fit, step) for fit in fits for step in checkpoints}
+    n_points = len(fourier_grid())
+    run_path = args.output_dir / 'runs.csv'
+    if args.reuse_runs and args.reuse_runs.resolve() == run_path.resolve():
+        raise ValueError('Use a different --output-dir to preserve the source runs CSV.')
+    resuming = run_path.exists() and run_path.stat().st_size > 0
+    scores = read_runs(run_path, keys, args.lr, n_points, resume=True,
+                      size_column=size_column, metadata=metadata) if resuming else {}
+    imported = {}
+    if args.reuse_runs:
+        source = read_runs(args.reuse_runs, keys, args.lr, n_points, size_column=size_column,
+                           metadata=metadata)
+        if any(scores[key] != source[key] for key in scores.keys() & source.keys()):
+            raise ValueError(f'{run_path} disagrees with {args.reuse_runs} for an existing fit.')
+        imported = {key: mse for key, mse in source.items() if key not in scores}
+        scores.update(imported)
+
+    jobs = []
+    for fit in sorted(fits, key=lambda fit: -fit[1]):
+        missing = [step for step in checkpoints if (*fit, step) not in scores]
+        if missing:
+            jobs.append((*fit, args.lr, missing))
+    print(f'Reusing {len(fits)-len(jobs)}/{len(fits)} completed fits. '
+          f'Running {len(jobs)} fits with missing checkpoints.', flush=True)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    mean_test_mse = np.empty((len(args.alphas), len(args.filters)))
-    with (args.output_dir / 'runs.csv').open('w', newline='') as run_file, \
-         (args.output_dir / 'summary.csv').open('w', newline='') as summary_file:
+    with run_path.open('a', newline='') as run_file, closing(fit_missing(jobs, args.jobs, fit_worker)) as results:
         runs = csv.writer(run_file)
+        if not resuming:
+            runs.writerow(['alpha', size_column, *RUN_COLUMNS[2:], *metadata])
+        runs.writerows([*key, args.lr, n_points, mse, *metadata.values()] for key, mse in imported.items())
+        run_file.flush()
+        for done, new_scores in enumerate(results, start=1):
+            runs.writerows([*key, args.lr, n_points, mse, *metadata.values()] for key, mse in new_scores.items())
+            run_file.flush()
+            scores.update(new_scores)
+            if done % 10 == 0 or done == len(jobs):
+                print(f'Completed {done}/{len(jobs)} fits with missing checkpoints.', flush=True)
+
+    final_mean_mse = np.empty((len(args.alphas), len(sizes)))
+    with (args.output_dir / 'summary.csv').open('w', newline='') as summary_file:
         summary = csv.writer(summary_file)
-        runs.writerow(['alpha', 'filters', 'seed', 'steps', 'learning_rate', 'train_mse', 'test_mse'])
-        summary.writerow(['alpha', 'filters', 'n_seeds', 'train_mse_mean', 'train_mse_sd',
-                          'test_mse_mean', 'test_mse_sd'])
-
+        summary.writerow(['alpha', size_column, 'steps', 'n_seeds', 'n_points',
+                          'fit_mse_mean', 'fit_mse_sd', *metadata])
         for i, alpha in enumerate(args.alphas):
-            # A seed defines the same target phases across all alpha values and filter counts.
-            targets = []
-            for seed in args.seeds:
-                y = fourier_smoothness_test(x, Ncoeff, alpha, seed=seed)
-                Yin = torch.tensor(y, dtype=torch.float32).unsqueeze(1)
-                targets.append(Yin.split((Ntrain, Ntest)))
+            for j, size in enumerate(sizes):
+                for step in checkpoints:
+                    errors = [scores[alpha, size, seed, step] for seed in args.seeds]
+                    mse_mean = np.mean(errors)
+                    mse_sd = np.std(errors, ddof=1)
+                    summary.writerow([alpha, size, step, len(args.seeds), n_points, mse_mean, mse_sd,
+                                      *metadata.values()])
+                    print(f'alpha={alpha:g}, {size_column}={size:2d}, steps={step:5d}, '
+                          f'fit MSE={mse_mean:.6g} ± {mse_sd:.6g}', flush=True)
+                    if step == checkpoints[-1]:
+                        final_mean_mse[i, j] = mse_mean
 
-            for j, Nfilters in enumerate(args.filters):
-                errors = []
-                for seed, (Ytrain, Ytest) in zip(args.seeds, targets):
-                    error = fit_edge(Xtrain, Ytrain, Xtest, Ytest, Nfilters, seed,
-                                     low_pass, high_pass, args.steps, args.lr)
-                    if not np.isfinite(error).all():
-                        raise RuntimeError(f'Non-finite MSE for alpha={alpha:g}, filters={Nfilters}, seed={seed}')
-                    errors.append(error)
-                    runs.writerow([alpha, Nfilters, seed, args.steps, args.lr, *error])
-
-                train_mean, test_mean = np.mean(errors, axis=0)
-                train_sd, test_sd = np.std(errors, axis=0, ddof=1)
-                mean_test_mse[i, j] = test_mean
-                summary.writerow([alpha, Nfilters, len(args.seeds), train_mean, train_sd, test_mean, test_sd])
-                print(f'alpha={alpha:g}, filters={Nfilters:2d}, test MSE={test_mean:.4f} ± {test_sd:.4f}',
-                      flush=True)
-
-    plot_test_mse(args.alphas, args.filters, mean_test_mse, args.output_dir / 'test_mse.png')
+    plot_fit_mse(args.alphas, sizes, final_mean_mse, checkpoints[-1],
+                 args.output_dir / 'fit_mse.png', size_label=size_label, model_name=model_name)
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--alphas', type=float, nargs='+', default=[1, 1.25, 1.5, 2, 3, 4],
+def parse_args(description, output_dir, *, size_column='filters',
+               size_help='Filter counts to try on the single edge', configure_parser=None,
+               layers=1):
+    parser = argparse.ArgumentParser(description=description, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser.add_argument('--alphas', type=float, nargs='+',
+                        default=[1, 1.125, 1.25, 1.375, 1.5, 1.75, 2, 2.25, 2.5, 3, 3.5, 4],
                         help='Fourier decay exponents, with larger values giving smoother targets')
-    parser.add_argument('--filters', type=int, nargs='+', default=[1, 2, 4, 8, 16, 32],
-                        help='Filter counts to try on the single edge')
+    default_sizes = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 32]
+    parser.add_argument(f'--{size_column}', type=int, nargs='+',
+                        default=[size for size in default_sizes if size % layers == 0],
+                        help=size_help)
     parser.add_argument('--seeds', type=int, nargs='+', default=list(range(10)),
                         help='Seeds for the Fourier phases and model initialization')
-    parser.add_argument('--steps', type=int, default=1000, help='Full-batch Adam steps per fit')
+    parser.add_argument('--steps', type=int, nargs='+', default=[1000, 2000, 4000, 8000],
+                        help='Full-batch Adam checkpoints per fit, with 0 for the initial fit')
     parser.add_argument('--lr', type=float, default=0.01, help='Constant Adam learning rate')
-    parser.add_argument('--output-dir', type=Path, default=Path('Fourier_1D_KAN_results'),
-                        help='Directory for the run CSV, summary CSV and heatmap')
+    parser.add_argument('--jobs', type=int, default=1, help='Number of parallel CPU fitting workers')
+    parser.add_argument('--reuse-runs', type=Path, help='Import compatible fits from an earlier runs.csv')
+    parser.add_argument('--output-dir', type=Path, default=Path(output_dir) if output_dir else None,
+                        help='Directory for the run CSV, summary CSV and heatmap. Resumes compatible runs.')
+    if configure_parser is not None:
+        configure_parser(parser)
     args = parser.parse_args()
     if not np.isfinite(args.alphas).all():
         parser.error('--alphas must be finite')
-    if min(args.filters) < 1 or args.steps < 1 or not np.isfinite(args.lr) or args.lr <= 0:
-        parser.error('--filters, --steps and --lr must be positive')
+    sizes = getattr(args, size_column)
+    if min(sizes) < 1 or not np.isfinite(args.lr) or args.lr <= 0:
+        parser.error(f'--{size_column} and --lr must be positive')
+    if any(size % layers for size in sizes):
+        parser.error(f'--{size_column} values must be divisible by {layers} for equal allocation across edges')
+    if min(args.steps) < 0:
+        parser.error('--steps must be non-negative')
+    if args.jobs < 1:
+        parser.error('--jobs must be positive')
+    if len(set(args.alphas)) != len(args.alphas) or len(set(sizes)) != len(sizes):
+        parser.error(f'--alphas and --{size_column} must each contain distinct values')
     if len(set(args.seeds)) != len(args.seeds) or len(args.seeds) < 2 or min(args.seeds) < 0:
         parser.error('--seeds requires at least two distinct non-negative integers')
+    return args
+
+
+if __name__ == '__main__':
+    args = parse_args(__doc__, 'Fourier_1D_KAN_results_12x12')
     torch.set_num_threads(1)
     run_test(args)

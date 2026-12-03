@@ -1,0 +1,53 @@
+<section id="cartpole-parameter-efficiency" data-viz-composition>
+  <div data-viz-container></div>
+  <script type="application/json" data-viz-chart>
+    {
+      "id": "cartpole-parameter-efficiency",
+      "title": "CartPole performance by actor parameter count",
+      "description": "Each point averages the last 100 training episodes per run, then averages across runs. Original points use 10 runs each. Two-filter points use two each, except N=30, which uses one.",
+      "summary": "The two-filter actor at 1,500 parameters averaged 475.47 on the final 100 episodes, compared with 459.897 for the original actor at 16,200 parameters.",
+      "height": 350,
+      "spec": {
+        "type": "scatter",
+        "x": "parameters",
+        "y": "duration",
+        "series": "model",
+        "xScale": "log",
+        "xDomain": [400, 40000],
+        "yDomain": [0, 525],
+        "xLabel": "Trainable actor parameters (log scale)",
+        "yLabel": "Mean final-100 trial length (steps)",
+        "valueFormat": {"style": "decimal", "maximumFractionDigits": 1}
+      },
+      "columns": ["parameters", "duration", "model", "name"],
+      "rows": [
+        [1350, 300.101, "Original · 6 filters", "N=5 · 10 runs"],
+        [1836, 307.635, "Original · 6 filters", "N=6 · 10 runs"],
+        [2394, 325.852, "Original · 6 filters", "N=7 · 10 runs"],
+        [3024, 395.91, "Original · 6 filters", "N=8 · 10 runs"],
+        [3726, 381.645, "Original · 6 filters", "N=9 · 10 runs"],
+        [4500, 417.526, "Original · 6 filters", "N=10 · 10 runs"],
+        [9450, 433.585, "Original · 6 filters", "N=15 · 10 runs"],
+        [16200, 459.897, "Original · 6 filters", "N=20 · 10 runs"],
+        [24750, 456.611, "Original · 6 filters", "N=25 · 10 runs"],
+        [35100, 460.082, "Original · 6 filters", "N=30 · 10 runs"],
+        [450, 34.13, "2 filters", "N=5 · 2 runs"],
+        [612, 119.32, "2 filters", "N=6 · 2 runs"],
+        [798, 275.63, "2 filters", "N=7 · 2 runs"],
+        [1008, 397.07, "2 filters", "N=8 · 2 runs"],
+        [1242, 237.68, "2 filters", "N=9 · 2 runs"],
+        [1500, 475.47, "2 filters", "N=10 · 2 runs"],
+        [3150, 466.24, "2 filters", "N=15 · 2 runs"],
+        [5400, 481.21, "2 filters", "N=20 · 2 runs"],
+        [8250, 489.16, "2 filters", "N=25 · 2 runs"],
+        [11700, 494.25, "2 filters", "N=30 · 1 run"]
+      ]
+    }
+  </script>
+</section>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.8.1/element.js";
+  const root = document.getElementById("cartpole-parameter-efficiency");
+  const config = JSON.parse(root.querySelector("[data-viz-chart]").textContent);
+  mountChart(root.querySelector("[data-viz-container]"), config);
+</script>

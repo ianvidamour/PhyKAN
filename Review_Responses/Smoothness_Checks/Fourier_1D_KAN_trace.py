@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from Fourier_1D import fourier_smoothness_test
-from PhyKAN_Util_v2 import PhyKAN_v2
+from Fourier_1D_KAN_test import fit_at_steps, fourier_grid, make_edge
 
 
 def plot_fit(args):
@@ -18,42 +18,23 @@ def plot_fit(args):
     low_pass = np.load(folder / 'LowFilterVals.npy')
     high_pass = np.load(folder / 'HighFilterVals.npy')
     Ncoeff = 100
-    Ntrain = 256
-    Ntest = 1024
-    xtrain = np.arange(Ntrain)/Ntrain
-    # Include both endpoints in the plot and use the benchmark's midpoint grid for MSE.
-    xplot = np.r_[0, (np.arange(Ntest)+0.5)/Ntest, 1]
-    Xtrain = torch.tensor(2*xtrain-1, dtype=torch.float32).unsqueeze(1)
-    Xplot = torch.tensor(2*xplot-1, dtype=torch.float32).unsqueeze(1)
-    ytrain = fourier_smoothness_test(xtrain, Ncoeff, args.alpha, seed=args.seed)
-    yplot = fourier_smoothness_test(xplot, Ncoeff, args.alpha, seed=args.seed)
-    Ytrain = torch.tensor(ytrain, dtype=torch.float32).unsqueeze(1)
-    Yplot = torch.tensor(yplot, dtype=torch.float32).unsqueeze(1)
+    x = fourier_grid()
+    y = fourier_smoothness_test(x, Ncoeff, args.alpha, seed=args.seed)
+    Xin = torch.tensor(x, dtype=torch.float32).unsqueeze(1)
+    Yin = torch.tensor(y, dtype=torch.float32).unsqueeze(1)
 
-    torch.manual_seed(args.seed)
-    model = PhyKAN_v2([1, 1], args.filters, low_pass, high_pass, lr=args.lr)
+    model = make_edge(args.filters, args.seed, low_pass, high_pass, args.lr)
     checkpoints = [*range(0, args.steps, args.plot_every), args.steps]
     fig, axes = plt.subplots(len(checkpoints), 1, figsize=(8, 2*len(checkpoints)+0.5),
                              sharex=True, sharey=True, layout='constrained')
     fig.suptitle(f'[1, 1] PhyKAN fit · α={args.alpha:g} · {args.filters} filters · seed {args.seed}')
     fig.supylabel('Function value')
 
-    previous_step = 0
-    for ax, step in zip(axes, checkpoints):
-        model.train()
-        for _ in range(previous_step, step):
-            model.train(Xtrain, Ytrain, penalty=False, stability_penalty=False)
-        previous_step = step
-
-        model.eval()
-        with torch.no_grad():
-            prediction = model(Xplot)[-1]
-            test_mse = model.lossfn(prediction[1:-1], Yplot[1:-1]).item()
-
-        ax.plot(xplot, yplot, color='0.25', label='Fourier target')
-        ax.plot(xplot, prediction.numpy().ravel(), color='tab:blue', label='PhyKAN prediction')
-        ax.set_title(f'Step {step:,} · held-out MSE {test_mse:.4f}', loc='left')
-        print(f'Step {step:,}: held-out MSE {test_mse:.4f}')
+    for ax, (step, prediction, mse) in zip(axes, fit_at_steps(model, Xin, Yin, checkpoints)):
+        ax.plot(x, y, color='0.25', label='Fourier target')
+        ax.plot(x, prediction.numpy().ravel(), color='tab:blue', label='PhyKAN prediction')
+        ax.set_title(f'Step {step:,} · in-sample MSE {mse:.6g}', loc='left')
+        print(f'Step {step:,} · in-sample MSE {mse:.6g}')
 
     axes[0].legend(loc='upper right')
     axes[-1].set_xlim(0, 1)
