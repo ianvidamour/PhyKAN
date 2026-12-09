@@ -18,6 +18,7 @@ from torch import nn
 from Fourier_1D_KAN_test import fit_at_steps as fit_kan, fit_missing, make_edge
 from Fourier_1D_MLP_test import ACTIVATIONS, fit_at_steps as fit_mlp, make_mlp
 from Fourier_ND import fourier_smoothness_test
+from Fourier_result_paths import REVIEW_RESPONSES_ROOT, result_directory
 
 
 BUDGETS = {2: (96, 192), 3: (90, 180), 4: (96, 192), 5: (105, 210)}
@@ -113,53 +114,81 @@ def model_widths(dimensions, budget, model):
 
 
 def make_model(dimensions, budget, model, seed, lr):
-    layout = model_widths(dimensions, budget, model)
-    if layout.second_hidden_units:
+    widths = model_widths(dimensions, budget, model)
+    if widths.second_hidden_units:
         torch.manual_seed(seed)
         activation = ACTIVATIONS[model.split('_')[0]]
-        widths = [dimensions, layout.hidden_units, layout.second_hidden_units]
-        if layout.third_hidden_units:
-            widths.append(layout.third_hidden_units)
-        layers = []
-        for inputs, outputs in zip(widths, widths[1:]):
-            layers.extend((nn.Linear(inputs, outputs), activation()))
-        return nn.Sequential(*layers, nn.Linear(widths[-1], 1, bias=False))
-    if layout.hidden_units:
-        return make_mlp(layout.hidden_units, seed, model, dimensions=dimensions)
+        layer_sizes = [dimensions, widths.hidden_units, widths.second_hidden_units]
+        if widths.third_hidden_units:
+            layer_sizes.append(widths.third_hidden_units)
+        model_layers = []
+        for input_size, output_size in zip(layer_sizes, layer_sizes[1:]):
+            model_layers.extend((nn.Linear(input_size, output_size), activation()))
+        output_layer = nn.Linear(layer_sizes[-1], 1, bias=False)
+        return nn.Sequential(*model_layers, output_layer)
+    if widths.hidden_units:
+        return make_mlp(widths.hidden_units, seed, model, dimensions=dimensions)
+
     folder = Path(__file__).resolve().parent
     low_pass = np.load(folder / 'LowFilterVals.npy')
     high_pass = np.load(folder / 'HighFilterVals.npy')
-    counts = tuple(count for count in (layout.first_edge_filters, layout.second_edge_filters,
-                                        layout.third_edge_filters, layout.fourth_edge_filters) if count)
-    return make_edge(counts, seed, low_pass, high_pass, lr,
-                     layers=len(counts), dimensions=dimensions, node_biases=model.endswith('_bias'))
+    filter_counts = tuple(
+        count
+        for count in (
+            widths.first_edge_filters,
+            widths.second_edge_filters,
+            widths.third_edge_filters,
+            widths.fourth_edge_filters,
+        )
+        if count
+    )
+    return make_edge(
+        filter_counts,
+        seed,
+        low_pass,
+        high_pass,
+        lr,
+        layers=len(filter_counts),
+        dimensions=dimensions,
+        node_biases=model.endswith('_bias'),
+    )
 
 
 def fourier_data(dimensions, alpha, seed):
     design = torch.quasirandom.SobolEngine(max(BUDGETS), scramble=True, seed=DESIGN_SEED)
-    x = design.draw(N_POINTS, dtype=torch.float64)[:, :dimensions]
-    y = fourier_smoothness_test(x.numpy().T, N_HARMONICS, alpha, seed=seed)
-    return (x.to(dtype=torch.float32).contiguous(),
-            torch.tensor(y, dtype=torch.float32).unsqueeze(1))
+    input_points = design.draw(N_POINTS, dtype=torch.float64)[:, :dimensions]
+    target_values = fourier_smoothness_test(
+        input_points.numpy().T,
+        N_HARMONICS,
+        alpha,
+        seed=seed,
+    )
+    return (
+        input_points.to(dtype=torch.float32).contiguous(),
+        torch.tensor(target_values, dtype=torch.float32).unsqueeze(1),
+    )
 
 
 def fit_run(job):
     dimensions, budget, alpha, model, seed, lr, checkpoints = job
-    Xin, Yin = fourier_data(dimensions, alpha, seed)
+    inputs, targets = fourier_data(dimensions, alpha, seed)
     network = make_model(dimensions, budget, model, seed, lr)
     actual_parameters = model_widths(dimensions, budget, model).actual_parameters
     if sum(param.numel() for param in network.parameters()) != actual_parameters:
         raise ValueError(f'Unexpected parameter count for {model} at budget {budget} in {dimensions}D')
     if model.startswith('kan_'):
-        errors = ((step, mse) for step, _, mse in fit_kan(network, Xin, Yin, checkpoints))
+        checkpoint_errors = (
+            (step, fit_mse)
+            for step, _, fit_mse in fit_kan(network, inputs, targets, checkpoints)
+        )
     else:
-        errors = fit_mlp(network, Xin, Yin, checkpoints, lr)
+        checkpoint_errors = fit_mlp(network, inputs, targets, checkpoints, lr)
     scores = {}
-    for step, mse in errors:
+    for step, fit_mse in checkpoint_errors:
         key = (dimensions, budget, alpha, model, seed, step)
-        if not np.isfinite(mse):
+        if not np.isfinite(fit_mse):
             raise RuntimeError(f'Non-finite MSE for {key}')
-        scores[key] = mse
+        scores[key] = fit_mse
     return scores
 
 
@@ -186,15 +215,15 @@ def read_runs(path, expected, design, width_fields, *, importing=False):
             if key not in expected or settings != design:
                 raise ValueError(f'{path} contains a different sweep. Use a new --output-dir.')
             widths = tuple(int(row[field]) for field in width_fields)
-            mse = float(row['fit_mse'])
+            fit_mse = float(row['fit_mse'])
             layout = model_widths(*key[:2], key[3])
             missing_layout = (key[3] not in MODELS if width_fields == WIDTH_FIELDS
                               else any(layout[len(width_fields):]))
             if missing_layout or widths != layout[:len(width_fields)]:
                 raise ValueError(f'{path} lacks layout metadata for {key[3]}.')
-            if key in scores or not np.isfinite(mse) or mse < 0:
+            if key in scores or not np.isfinite(fit_mse) or fit_mse < 0:
                 raise ValueError(f'Duplicate or invalid score for {key} in {path}')
-            scores[key] = mse
+            scores[key] = fit_mse
     return scores
 
 
@@ -234,10 +263,21 @@ def run_test(args):
         models = {**models, **extra_models}
         width_fields = THREE_HIDDEN_WIDTH_FIELDS
     steps = sorted(set(args.steps))
-    settings = [(dim, BUDGETS[dim][tier], alpha, model)
-                for tier, alpha, dim, model in product(range(2), args.alphas, args.dimensions, models)]
-    fits = [(*setting, seed) for setting in settings for seed in args.seeds]
-    expected = {(*fit, step) for fit in fits for step in steps}
+    settings = [
+        (dimension, BUDGETS[dimension][budget_tier], alpha, model)
+        for budget_tier, alpha, dimension, model
+        in product(range(2), args.alphas, args.dimensions, models)
+    ]
+    fit_settings = [
+        (*setting, seed)
+        for setting in settings
+        for seed in args.seeds
+    ]
+    expected = {
+        (*fit_setting, step)
+        for fit_setting in fit_settings
+        for step in steps
+    }
     design = (args.lr, N_POINTS, N_HARMONICS, DESIGN_SEED)
     path = args.output_dir / 'runs.csv'
     if any(source.resolve() == path.resolve() for source in args.reuse_runs):
@@ -253,12 +293,16 @@ def run_test(args):
         imported.update(new_scores)
         scores.update(new_scores)
     jobs = []
-    for fit in fits:
-        missing = [step for step in steps if (*fit, step) not in scores]
+    for fit_setting in fit_settings:
+        missing = [
+            step
+            for step in steps
+            if (*fit_setting, step) not in scores
+        ]
         if missing:
-            jobs.append((*fit, args.lr, missing))
+            jobs.append((*fit_setting, args.lr, missing))
     print(f'Imported {len(imported)} baseline checkpoints. '
-          f'Running {len(jobs)}/{len(fits)} fits with missing checkpoints.', flush=True)
+          f'Running {len(jobs)}/{len(fit_settings)} fits with missing checkpoints.', flush=True)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     with path.open('a', newline='') as run_file, closing(fit_missing(jobs, args.jobs, fit_run)) as results:
         rows = csv.writer(run_file)
@@ -280,14 +324,26 @@ def run_test(args):
         rows = csv.writer(summary_file)
         rows.writerow([*FIT_FIELDS[:4], 'steps', 'n_seeds', *DESIGN_FIELDS, *width_fields,
                        'fit_mse_mean', 'fit_mse_sd'])
-        for dim, budget, alpha, model in sorted(settings):
+        for dimension, budget, alpha, model in sorted(settings):
             for step in steps:
-                errors = [scores[dim, budget, alpha, model, seed, step] for seed in args.seeds]
-                mse = np.mean(errors)
-                rows.writerow([dim, budget, alpha, model, step, len(errors), *design,
-                               *model_widths(dim, budget, model)[:len(width_fields)], mse,
-                               np.std(errors, ddof=1)])
-                means[dim, budget, alpha, model, step] = mse
+                seed_mse_values = [
+                    scores[dimension, budget, alpha, model, seed, step]
+                    for seed in args.seeds
+                ]
+                mean_mse = np.mean(seed_mse_values)
+                rows.writerow([
+                    dimension,
+                    budget,
+                    alpha,
+                    model,
+                    step,
+                    len(seed_mse_values),
+                    *design,
+                    *model_widths(dimension, budget, model)[:len(width_fields)],
+                    mean_mse,
+                    np.std(seed_mse_values, ddof=1),
+                ])
+                means[dimension, budget, alpha, model, step] = mean_mse
     plot_fit_mse(args, steps[-1], means, models)
 
 
@@ -329,6 +385,6 @@ if __name__ == '__main__':
             output_dir = 'Fourier_ND_KAN_bias_results'
         if args.add_third_hidden_layer:
             output_dir = 'Fourier_ND_KAN_bias_3hidden_results' if args.kan_bias_test else 'Fourier_ND_depth_3hidden_results'
-        args.output_dir = Path(output_dir)
+        args.output_dir = result_directory(REVIEW_RESPONSES_ROOT, output_dir)
     torch.set_num_threads(1)
     run_test(args)

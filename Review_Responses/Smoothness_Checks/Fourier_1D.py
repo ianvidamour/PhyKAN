@@ -11,17 +11,27 @@ import numpy as np
 
 def fourier_smoothness_test(xin, Ncoeff, alpha, *, seed=0):
     """Evaluate a unit-variance Fourier sum. Reuse seed to keep phases fixed."""
-    xin = np.asarray(xin)
+    input_points = np.asarray(xin)
     if Ncoeff < 1:
         raise ValueError("Ncoeff must be positive")
-    phi_vector = np.random.default_rng(seed).uniform(0, 2*np.pi, size=Ncoeff)
-    amplitudes = np.arange(1, Ncoeff+1, dtype=float)**(-alpha)
-    output = np.zeros(xin.shape)
-    for i in range(Ncoeff):
-        output += amplitudes[i]*np.cos((xin * 2 * np.pi * (i+1)) + phi_vector[i])
+
+    phase_angles = np.random.default_rng(seed).uniform(0, 2*np.pi, size=Ncoeff)
+    harmonic_numbers = np.arange(1, Ncoeff+1, dtype=float)
+    amplitudes = harmonic_numbers**(-alpha)
+    target_values = np.zeros(input_points.shape)
+
+    for harmonic_index in range(Ncoeff):
+        target_values += (
+            amplitudes[harmonic_index]
+            * np.cos(
+                input_points * 2 * np.pi * (harmonic_index + 1)
+                + phase_angles[harmonic_index]
+            )
+        )
+
     # Each harmonic contributes half its squared amplitude to the variance on [0, 1].
-    output /= np.sqrt(np.sum(amplitudes**2)/2)
-    return output
+    target_values /= np.sqrt(np.sum(amplitudes**2)/2)
+    return target_values
 
 
 if __name__ == '__main__':

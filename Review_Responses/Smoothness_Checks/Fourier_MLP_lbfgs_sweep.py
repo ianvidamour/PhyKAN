@@ -18,6 +18,7 @@ from Fourier_1D_MLP_test import ACTIVATIONS, make_mlp
 from Fourier_KAN_lbfgs_sweep import WARMUP_LR, lbfgs_plateau
 from Fourier_ND_benchmark import DESIGN_SEED, N_HARMONICS, N_POINTS
 from Fourier_ND_benchmark import fourier_data as data_nd, make_model, model_widths
+from Fourier_result_paths import MLP_ADAM_LBFGS_RESULTS, REVIEW_RESPONSES_ROOT, result_directory
 
 
 WARMUP_STEPS = 500
@@ -55,7 +56,8 @@ def load_manifest(root):
                ('Fourier_ND_depth_3hidden_results', None)]
     scores = {}
     for folder, activation in sources:
-        with (root / folder / 'runs.csv').open(newline='') as stream:
+        directory = result_directory(root, folder)
+        with (directory / 'runs.csv').open(newline='') as stream:
             for row in csv.DictReader(stream):
                 if activation:
                     if row.get('activation', activation) != activation:
@@ -82,17 +84,17 @@ def load_manifest(root):
 
 def fit_run(fit, *, data=None, on_improvement=None):
     if fit.dimensions == 1:
-        x, y = data if data is not None else data_1d(fit.alpha, fit.seed)
+        inputs, targets = data if data is not None else data_1d(fit.alpha, fit.seed)
         model = make_mlp(fit.budget // 3, fit.seed, fit.model)
     else:
-        x, y = data if data is not None else data_nd(fit.dimensions, fit.alpha, fit.seed)
+        inputs, targets = data if data is not None else data_nd(fit.dimensions, fit.alpha, fit.seed)
         model = make_model(fit.dimensions, fit.budget, fit.model, fit.seed, WARMUP_LR)
     parameters = tuple(model.parameters())
     if sum(param.numel() for param in parameters) != fit.parameters:
         raise ValueError(f'Unexpected trainable parameter count for {fit}.')
 
     def loss_fn():
-        return mse_loss(model(x), y)
+        return mse_loss(model(inputs), targets)
 
     adam = torch.optim.Adam(parameters, lr=WARMUP_LR)
     lbfgs = torch.optim.LBFGS(parameters, lr=1.0, max_iter=20, history_size=100,
@@ -114,7 +116,7 @@ def fit_run(fit, *, data=None, on_improvement=None):
         return evaluations
 
     with torch.no_grad():
-        initial = loss_fn().item()
+        initial_mse = loss_fn().item()
     capture = None if on_improvement is None else lambda: on_improvement(model)
     if capture is not None:
         capture()
@@ -124,15 +126,17 @@ def fit_run(fit, *, data=None, on_improvement=None):
         loss_fn().backward()
         adam.step()
     with torch.no_grad():
-        warmed = loss_fn().item()
-    if not np.isfinite(warmed):
+        warmup_mse = loss_fn().item()
+    if not np.isfinite(warmup_mse):
         raise RuntimeError(f'Non-finite MSE after the Adam warm-up for {fit}.')
-    if warmed < initial and capture is not None:
+    if warmup_mse < initial_mse and capture is not None:
         capture()
-    result = lbfgs_plateau(loss_fn, take_step, parameters, min(initial, warmed), **PLATEAU,
+    best_starting_mse = min(initial_mse, warmup_mse)
+    result = lbfgs_plateau(loss_fn, take_step, parameters, best_starting_mse, **PLATEAU,
                            gradient_tolerance=lbfgs.param_groups[0]['tolerance_grad'], label=fit,
                            on_improvement=capture)
-    result.update(initial_mse=initial, warmup_mse=warmed, worker_seconds=perf_counter() - started,
+    result.update(initial_mse=initial_mse, warmup_mse=warmup_mse,
+                  worker_seconds=perf_counter() - started,
                   total_gradient_evaluations=WARMUP_STEPS + result['closure_evaluations'])
     return fit, result
 
@@ -185,8 +189,9 @@ def run_sweep(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-dir', type=Path, default=Path('.'))
-    parser.add_argument('--output-dir', type=Path, default=Path('Fourier_MLP_adam_lbfgs_results'))
+    parser.add_argument('--source-dir', type=Path, default=REVIEW_RESPONSES_ROOT)
+    parser.add_argument('--output-dir', type=Path,
+                        default=result_directory(REVIEW_RESPONSES_ROOT, MLP_ADAM_LBFGS_RESULTS))
     parser.add_argument('--jobs', type=int, default=1)
     parser.add_argument('--limit', type=int, help='Limit new fits for a partial run')
     args = parser.parse_args()

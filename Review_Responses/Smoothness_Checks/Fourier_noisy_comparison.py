@@ -24,6 +24,9 @@ from Fourier_MLP_lbfgs_sweep import PLATEAU, WARMUP_STEPS, fit_run as fit_mlp
 from Fourier_MLP_lbfgs_sweep import load_manifest as load_mlp, read_results
 from Fourier_ND import fourier_smoothness_test as target_nd
 from Fourier_ND_benchmark import BUDGETS, N_HARMONICS, N_POINTS, fourier_data as data_nd
+from Fourier_result_paths import (KAN_ADAM_LBFGS_RESULTS, KAN_LBFGS_RESULTS,
+                                  MLP_ADAM_LBFGS_RESULTS, NOISY_TARGET_RESULTS,
+                                  REVIEW_RESPONSES_ROOT, result_directory)
 
 
 TEST_SEED = 1
@@ -42,20 +45,26 @@ def comparison_key(fit):
     depth = len(fit.filters) - 1
     name = ('kan_shallow' if depth == 0 else 'kan_hidden' if depth == 1
             else f'kan_hidden_{depth}')
-    biases = sum(fit.shape[1:]) if fit.node_biases else 0
-    if biases:
+    bias_parameter_count = sum(fit.shape[1:]) if fit.node_biases else 0
+    if bias_parameter_count:
         name += '_bias'
-    return fit.dimensions, fit.parameters - biases, fit.alpha, name, fit.seed
+    return (
+        fit.dimensions,
+        fit.parameters - bias_parameter_count,
+        fit.alpha,
+        name,
+        fit.seed,
+    )
 
 
 def load_fits(root):
     protocol = tuple(PLATEAU.values())
     kan_manifest = load_kan(root)
-    cold = read_kan(root / 'Fourier_KAN_lbfgs_results' / 'runs.csv', kan_manifest, protocol)
-    kan = read_kan(root / 'Fourier_KAN_adam_lbfgs_results' / 'runs.csv',
+    cold = read_kan(result_directory(root, KAN_LBFGS_RESULTS) / 'runs.csv', kan_manifest, protocol)
+    kan = read_kan(result_directory(root, KAN_ADAM_LBFGS_RESULTS) / 'runs.csv',
                    kan_manifest, protocol, warmup_steps=WARMUP_STEPS, cold=cold)
     mlp_manifest = load_mlp(root)
-    mlp = read_results(root / 'Fourier_MLP_adam_lbfgs_results' / 'runs.csv', mlp_manifest)
+    mlp = read_results(result_directory(root, MLP_ADAM_LBFGS_RESULTS) / 'runs.csv', mlp_manifest)
     if kan.keys() != kan_manifest.keys() or mlp.keys() != mlp_manifest.keys():
         raise ValueError('Complete clean reference sweeps are required.')
     baseline = {fit: float(row['best_mse']) for fit, row in kan.items()
@@ -69,21 +78,49 @@ def load_fits(root):
 
 @lru_cache(maxsize=128)
 def make_data(dim, alpha, seed, noise_std):
-    train_x, clean_train = data_1d(alpha, seed) if dim == 1 else data_nd(dim, alpha, seed)
+    train_inputs, clean_train_targets = (
+        data_1d(alpha, seed)
+        if dim == 1
+        else data_nd(dim, alpha, seed)
+    )
     rng = np.random.default_rng(np.random.SeedSequence([NOISE_SEED, dim, seed]))
-    noise = torch.tensor(rng.normal(0, noise_std, size=clean_train.shape), dtype=clean_train.dtype)
+    label_noise = torch.tensor(
+        rng.normal(0, noise_std, size=clean_train_targets.shape),
+        dtype=clean_train_targets.dtype,
+    )
     sampler = torch.quasirandom.SobolEngine(max(BUDGETS), scramble=True, seed=TEST_SEED)
-    test_x = sampler.draw(N_POINTS, dtype=torch.float64)[:, :dim]
+    test_inputs = sampler.draw(N_POINTS, dtype=torch.float64)[:, :dim]
     if dim == 1:
-        clean_test = target_1d(test_x[:, 0].numpy(), N_HARMONICS, alpha, seed=seed)
+        clean_test_targets = target_1d(
+            test_inputs[:, 0].numpy(),
+            N_HARMONICS,
+            alpha,
+            seed=seed,
+        )
     else:
-        clean_test = target_nd(test_x.numpy().T, N_HARMONICS, alpha, seed=seed)
-    return (train_x, clean_train + noise, clean_train, test_x.float().contiguous(),
-            torch.tensor(clean_test, dtype=clean_train.dtype).unsqueeze(1))
+        clean_test_targets = target_nd(
+            test_inputs.numpy().T,
+            N_HARMONICS,
+            alpha,
+            seed=seed,
+        )
+    noisy_train_targets = clean_train_targets + label_noise
+    return (
+        train_inputs,
+        noisy_train_targets,
+        clean_train_targets,
+        test_inputs.float().contiguous(),
+        torch.tensor(clean_test_targets, dtype=clean_train_targets.dtype).unsqueeze(1),
+    )
 
 
 def fit_run(fit, *, noise_std):
-    x, noisy, clean, test_x, test_y = make_data(fit.dimensions, fit.alpha, fit.seed, noise_std)
+    train_inputs, noisy_train_targets, clean_train_targets, test_inputs, test_targets = make_data(
+        fit.dimensions,
+        fit.alpha,
+        fit.seed,
+        noise_std,
+    )
     selected = None
 
     def capture(model):
@@ -93,22 +130,32 @@ def fit_run(fit, *, noise_std):
     is_kan = isinstance(fit, KANFit)
     if is_kan:
         _, result = fit_to_plateau(fit, **PLATEAU, warmup_steps=WARMUP_STEPS,
-                                   data=(x, noisy), on_improvement=capture)
+                                   data=(train_inputs, noisy_train_targets),
+                                   on_improvement=capture)
     else:
-        _, result = fit_mlp(fit, data=(x, noisy), on_improvement=capture)
+        _, result = fit_mlp(
+            fit,
+            data=(train_inputs, noisy_train_targets),
+            on_improvement=capture,
+        )
 
     model, weights = selected
     model.eval()
     with torch.no_grad():
         for current, best in zip(model.parameters(), weights, strict=True):
             current.copy_(best)
-        prediction = model(x)
-        test_prediction = model(test_x)
-        prediction, test_prediction = ((prediction[-1], test_prediction[-1]) if is_kan
-                                       else (prediction, test_prediction))
-        restored_mse = mse_loss(prediction, noisy).item()
-        metrics = dict(clean_train_mse=mse_loss(prediction, clean).item(),
-                       clean_test_mse=mse_loss(test_prediction, test_y).item())
+        train_prediction = model(train_inputs)
+        test_prediction = model(test_inputs)
+        prediction, test_prediction = (
+            (train_prediction[-1], test_prediction[-1])
+            if is_kan
+            else (train_prediction, test_prediction)
+        )
+        restored_mse = mse_loss(prediction, noisy_train_targets).item()
+        metrics = dict(
+            clean_train_mse=mse_loss(prediction, clean_train_targets).item(),
+            clean_test_mse=mse_loss(test_prediction, test_targets).item(),
+        )
     if not np.isclose(restored_mse, result['best_mse'], rtol=1e-6, atol=0):
         raise RuntimeError(f'The selected weights do not match the best noisy training MSE: {fit}.')
     if not all(np.isfinite(value) for value in metrics.values()):
@@ -184,8 +231,9 @@ def run_sweep(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-dir', type=Path, default=Path('.'))
-    parser.add_argument('--output-dir', type=Path, default=Path('Fourier_noisy_target_results'))
+    parser.add_argument('--source-dir', type=Path, default=REVIEW_RESPONSES_ROOT)
+    parser.add_argument('--output-dir', type=Path,
+                        default=result_directory(REVIEW_RESPONSES_ROOT, NOISY_TARGET_RESULTS))
     parser.add_argument('--noise-std', type=float, default=.05)
     parser.add_argument('--jobs', type=int, default=1)
     parser.add_argument('--limit', type=int)

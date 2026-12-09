@@ -1,0 +1,380 @@
+#!/usr/bin/env python3
+"""Train a two-filter PhyKAN policy on continuous CartPole with PPO."""
+
+import argparse
+from math import log
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from CartPole_env import CartpoleEnvironment
+from cartpole_support import MAX_EPISODE_STEPS, STATE_SCALE, normalise_state_tensor
+from PhyKAN_Util_actorcritic import PhyKAN_actor, PhyKAN_critic
+from PhyKAN_Util_actorcritic_linear_output import PhyKAN_linear_output_actor, PhyKAN_linear_output_critic
+from PhyKAN_ppo_initialisation import balance_initial_action, orthogonal_initial_sensitivity
+
+
+FEEDBACK_EXPLORATION_SCALE = torch.from_numpy(STATE_SCALE * np.array([0.6, 0.8, 1.0, 0.8], dtype=np.float32))
+
+
+class TrainingCartpoleEnvironment(CartpoleEnvironment):
+    def reset(self):
+        x, xdot, theta, thetadot, upright = super().reset()
+        return 10.0 * x, 10.0 * xdot, theta, 3.0 * thetadot, upright
+
+
+def normalise_state(state):
+    return normalise_state_tensor(state)
+
+
+def step_episode(env, state, action):
+    *observation, _, reward = env.step_environment(action, *state)
+    # The shared environment reports failure on the pre-action state.
+    upright = env.failure_check(*observation)
+    return (*observation, upright), np.asarray(reward).item() if upright else -1.0
+
+
+def policy_distribution(actor, states, log_std, offsets=0.0):
+    mean = actor(states)[-1].squeeze(-1) + offsets
+    return torch.distributions.Normal(mean, log_std.clamp(-5.0, 1.0).exp())
+
+
+def action_log_prob(distribution, latent_action):
+    # Change of variables for tanh, evaluated stably even near saturation.
+    log_jacobian = 2.0 * (log(2.0) - latent_action - F.softplus(-2.0 * latent_action))
+    return distribution.log_prob(latent_action) - log_jacobian
+
+
+def compute_gae(rewards, values, next_values, terminal, episode_end, gamma, gae_lambda):
+    # Time limits bootstrap from the final observation. Neither kind of episode
+    # boundary carries the advantage of the following reset into this episode.
+    deltas = rewards + gamma * next_values * (~terminal) - values
+    advantages = np.empty_like(deltas)
+    following_advantage = 0.0
+    for t in reversed(range(len(rewards))):
+        following_advantage = deltas[t] + gamma * gae_lambda * (not episode_end[t]) * following_advantage
+        advantages[t] = following_advantage
+    return torch.from_numpy(advantages)
+
+
+@torch.no_grad()
+def collect_rollout(env, state, episode_steps, feedback, actor, critic, log_std, steps, args):
+    states = torch.empty((steps, 4))
+    next_states = torch.empty_like(states)
+    latent_actions = torch.empty(steps)
+    old_log_probs = torch.empty(steps)
+    old_means = torch.empty(steps)
+    offsets = torch.empty(steps)
+    contexts = torch.empty((steps, 4)) if args.feedback_exploration else None
+    rewards = np.empty(steps, dtype=np.float32)
+    terminal = np.empty(steps, dtype=bool)
+    episode_end = np.empty(steps, dtype=bool)
+    lengths = []
+    for t in range(steps):
+        states[t] = normalise_state(state)
+        offsets[t] = torch.dot(states[t], feedback)
+        if contexts is not None:
+            contexts[t] = feedback
+        distribution = policy_distribution(actor, states[t:t + 1], log_std, offsets[t])
+        latent = distribution.sample().squeeze(0)
+        latent_actions[t] = latent
+        old_means[t] = distribution.loc.item()
+        old_log_probs[t] = action_log_prob(distribution, latent).item()
+        state, reward = step_episode(env, state, latent.tanh().item())
+        next_states[t] = normalise_state(state)
+        rewards[t] = reward
+        episode_steps += 1
+        terminal[t] = not state[4]
+        episode_end[t] = terminal[t] or episode_steps == MAX_EPISODE_STEPS
+        if episode_end[t]:
+            lengths.append(episode_steps)
+            state = env.reset()
+            episode_steps = 0
+            if args.feedback_exploration:
+                feedback = torch.randn(4) * FEEDBACK_EXPLORATION_SCALE * args.feedback_exploration
+
+    # Feedback is sampled once per episode, so it is part of the critic's
+    # state. The bootstrap observation belongs to the same episode.
+    critic_states = states
+    if contexts is not None:
+        critic_states = torch.cat((states, contexts), dim=1)
+        next_states = torch.cat((next_states, contexts), dim=1)
+    values = args.value_scale * critic(critic_states)[-1].squeeze(-1)
+    next_values = args.value_scale * critic(next_states)[-1].squeeze(-1)
+    advantages = compute_gae(
+        rewards, values.numpy(), next_values.numpy(), terminal, episode_end, args.gamma, args.gae_lambda
+    )
+    old_std = log_std.clamp(-5.0, 1.0).exp()
+    rollout = (
+        states, critic_states, latent_actions, offsets, old_log_probs,
+        old_means, old_std, advantages, values + advantages,
+    )
+    return rollout, state, episode_steps, feedback, lengths
+
+
+def update_policy(actor, critic, log_std, rollout, args):
+    states, critic_states, latent_actions, offsets, old_log_probs, old_means, old_std, advantages, returns = rollout
+    if len(advantages) > 1:
+        advantages = (advantages - advantages.mean()) / (advantages.std(unbiased=False) + 1e-8)
+    actor_params = [parameter for group in actor.filter_optim.param_groups for parameter in group['params']]
+    critic_params = [parameter for group in critic.filter_optim.param_groups for parameter in group['params']]
+    min_log_std = log(args.min_action_std)
+    update_actor = True
+    old_policy = torch.distributions.Normal(old_means, old_std)
+    for _ in range(args.update_epochs):
+        if args.target_kl and update_actor:
+            with torch.no_grad():
+                current_policy = policy_distribution(actor, states, log_std, offsets)
+                kl = torch.distributions.kl_divergence(old_policy, current_policy).mean()
+                update_actor = kl <= args.target_kl
+        for batch in torch.randperm(len(states)).split(args.batch_size):
+            if update_actor:
+                distribution = policy_distribution(actor, states[batch], log_std, offsets[batch])
+                log_probs = action_log_prob(distribution, latent_actions[batch])
+                log_ratio = log_probs - old_log_probs[batch]
+                ratio = log_ratio.exp()
+                unclipped = ratio * advantages[batch]
+                clipped = ratio.clamp(1.0 - args.clip_ratio, 1.0 + args.clip_ratio) * advantages[batch]
+                policy_loss = -torch.minimum(unclipped, clipped).mean()
+
+                actor.filter_optim.zero_grad()
+                policy_loss.backward()
+                torch.nn.utils.clip_grad_norm_(actor_params, 0.5, error_if_nonfinite=True)
+                actor.filter_optim.step()
+                with torch.no_grad():
+                    log_std.clamp_(min=min_log_std, max=1.0)
+
+            values = critic(critic_states[batch])[-1].squeeze(-1)
+            value_loss = F.mse_loss(values, returns[batch] / args.value_scale)
+            critic.filter_optim.zero_grad()
+            value_loss.backward()
+            torch.nn.utils.clip_grad_norm_(critic_params, 0.5, error_if_nonfinite=True)
+            critic.filter_optim.step()
+
+
+@torch.no_grad()
+def evaluate_policy(env, actor, episodes):
+    lengths = []
+    for _ in range(episodes):
+        state = env.reset()
+        executed_steps = 0
+        for executed_steps in range(1, MAX_EPISODE_STEPS + 1):
+            action = actor(normalise_state(state).unsqueeze(0))[-1].tanh().item()
+            state, _ = step_episode(env, state, action)
+            if not state[4]:
+                break
+        lengths.append(executed_steps)
+    return np.array(lengths, dtype=np.int64)
+
+
+def save_checkpoint(path, actor, critic, log_std, steps, value_scale):
+    # The PhyKAN classes store their filter tensors outside state_dict().
+    checkpoint = {
+        'shape': actor.KANshape,
+        'critic_shape': critic.KANshape,
+        'filters_per_unit': 2,
+        'actor_filters': [tensor.detach() for tensor in actor.filter_params],
+        'critic_filters': [tensor.detach() for tensor in critic.filter_params],
+        'log_std': log_std.detach(),
+        'actor_optimizer': actor.filter_optim.state_dict(),
+        'critic_optimizer': critic.filter_optim.state_dict(),
+        'steps': steps,
+        'value_scale': value_scale,
+    }
+    if isinstance(actor, PhyKAN_linear_output_actor):
+        checkpoint['actor_output_weights'] = actor.output_weights.detach()
+        checkpoint['critic_output_weights'] = critic.output_weights.detach()
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+        temporary_path = Path(temporary.name)
+        try:
+            torch.save(checkpoint, temporary)
+            temporary.flush()
+            temporary_path.replace(path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+
+
+def main():
+    script_dir = Path(__file__).resolve().parent
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--width', type=int, default=10)
+    parser.add_argument('--linear-output-weights', action='store_true', help='Learn a linear weight on each final-layer edge')
+    parser.add_argument('--actor-init', choices=('original', 'balanced', 'orthogonal', 'orthogonal-steep'), default='original',
+                        help='Initialisation for a fresh actor')
+    parser.add_argument('--actor-init-gain', type=float,
+                        help='Balanced gain multiplier (default 3) or orthogonal per-layer slope (default 1)')
+    parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--steps', type=int, default=100_000, help='Additional training environment steps')
+    parser.add_argument('--resume', type=Path, help='Restore networks from a PPO checkpoint')
+    parser.add_argument('--until-solved', action='store_true', help='Run until every evaluation episode reaches the cap')
+    parser.add_argument('--eval-interval', type=int, default=10_000, help='Steps between evaluations in until-solved mode')
+    parser.add_argument('--rollout-steps', type=int, default=1024)
+    parser.add_argument('--batch-size', type=int, default=64)
+    parser.add_argument('--update-epochs', type=int, default=10)
+    parser.add_argument('--actor-lr', type=float, help='Actor learning rate (fresh default: 0.001)')
+    parser.add_argument('--critic-lr', type=float, help='Critic learning rate (fresh default: 0.001)')
+    parser.add_argument('--gamma', type=float, default=0.99)
+    parser.add_argument('--gae-lambda', type=float, default=0.95)
+    parser.add_argument('--clip-ratio', type=float, default=0.2)
+    parser.add_argument('--target-kl', type=float, default=0.0, help='Skip further actor epochs once mean rollout KL exceeds this threshold')
+    parser.add_argument('--min-action-std', type=float, default=np.exp(-5.0), help='Minimum standard deviation before tanh')
+    parser.add_argument('--wide-starts', action='store_true', help='Broaden training reset states while keeping standard evaluation starts')
+    parser.add_argument('--value-scale', type=float, help='Return units per critic output unit (fresh default: 1)')
+    parser.add_argument('--feedback-exploration', type=float, default=0.0, help='Scale of linear action perturbations held constant throughout an episode')
+    parser.add_argument('--eval-episodes', type=int, default=20, help='Deterministic episodes per evaluation')
+    parser.add_argument('--output-dir', type=Path, default=script_dir / 'PPO_Results')
+    args = parser.parse_args()
+    if min(args.width, args.steps, args.rollout_steps, args.batch_size, args.update_epochs, args.eval_interval) < 1:
+        parser.error('width, steps, rollout steps, batch size, update epochs and evaluation interval must be positive')
+    if not 0 <= args.seed < 2**32 or args.eval_episodes < 0:
+        parser.error('seed must be in [0, 2**32) and evaluation episodes must be nonnegative')
+    if args.until_solved and args.eval_episodes == 0:
+        parser.error('until-solved mode requires at least one evaluation episode')
+    if any(lr is not None and not 0 < lr < float('inf') for lr in (args.actor_lr, args.critic_lr)):
+        parser.error('learning rates must be finite and positive')
+    if args.actor_init_gain is not None and (
+        args.actor_init == 'original' or not 0 < args.actor_init_gain < float('inf')
+    ):
+        parser.error('actor init gain must be finite and positive and needs a non-original initialisation')
+    if args.resume and args.actor_init != 'original':
+        parser.error('actor initialisation applies only to a fresh run')
+    if not (0 < args.gamma <= 1 and 0 <= args.gae_lambda <= 1 and 0 < args.clip_ratio < 1):
+        parser.error('gamma and clip ratio must be positive, with gamma and GAE lambda at most one and clip ratio below one')
+    if not (0 <= args.target_kl < float('inf') and np.exp(-5.0) <= args.min_action_std <= np.exp(1.0)):
+        parser.error('target KL must be finite and nonnegative, and minimum action standard deviation must be in [exp(-5), exp(1)]')
+    if args.value_scale is not None and not 0 < args.value_scale < float('inf'):
+        parser.error('value scale must be finite and positive')
+    if not 0 <= args.feedback_exploration < float('inf'):
+        parser.error('feedback exploration must be finite and nonnegative')
+
+    torch.set_num_threads(1)
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    low_vals = np.load(script_dir / 'LowFilterVals.npy')
+    high_vals = np.load(script_dir / 'HighFilterVals.npy')
+    shape = [4, args.width, args.width, args.width, 1]
+    critic_shape = [8 if args.feedback_exploration else 4, *shape[1:]]
+    actor_class = PhyKAN_linear_output_actor if args.linear_output_weights else PhyKAN_actor
+    critic_class = PhyKAN_linear_output_critic if args.linear_output_weights else PhyKAN_critic
+    actor = actor_class(shape, 2, low_vals, high_vals, lr=args.actor_lr or 1e-3)
+    critic = critic_class(critic_shape, 2, low_vals, high_vals, lr=args.critic_lr or 1e-3)
+    if args.actor_init == 'balanced':
+        balance_initial_action(actor, args.actor_init_gain or 3.0)
+    elif args.actor_init.startswith('orthogonal'):
+        with torch.random.fork_rng(devices=[]):
+            orthogonal_initial_sensitivity(
+                actor, args.actor_init_gain or 1.0, tune_cutoffs=args.actor_init == 'orthogonal-steep'
+            )
+    if args.actor_init != 'original':
+        origin = torch.zeros(1, shape[0], requires_grad=True)
+        mean = actor(origin)[-1].squeeze()
+        slope, = torch.autograd.grad(mean, origin)
+        print(f'{args.actor_init.capitalize()} actor at zero: mean={mean.item():.6f}, '
+              f'input slope norm={slope.norm().item():.6f}', flush=True)
+    log_std = torch.nn.Parameter(torch.tensor(log(0.6)))
+    actor.filter_optim.add_param_group({'params': [log_std]})
+    previous_steps = 0
+    if args.resume:
+        checkpoint = torch.load(args.resume, map_location='cpu', weights_only=True)
+        if checkpoint['shape'] != shape or checkpoint['filters_per_unit'] != 2:
+            parser.error('resume checkpoint must match the requested width and two-filter architecture')
+        saved_output_weights = 'actor_output_weights' in checkpoint
+        if saved_output_weights and not args.linear_output_weights:
+            parser.error('resume this checkpoint with --linear-output-weights')
+        if args.linear_output_weights and not saved_output_weights:
+            print('Initialising output weights to one and starting fresh optimizer state.', flush=True)
+        restore_critic = checkpoint.get('critic_shape', checkpoint['shape']) == critic_shape
+        models = [(actor, 'actor', args.actor_lr)]
+        if restore_critic:
+            models.append((critic, 'critic', args.critic_lr))
+        else:
+            print('Initialising a new critic for the requested feedback inputs.', flush=True)
+        with torch.no_grad():
+            for model, name, _ in models:
+                for parameter, saved in zip(model.filter_params, checkpoint[f'{name}_filters'], strict=True):
+                    parameter.copy_(saved)
+                if saved_output_weights:
+                    model.output_weights.copy_(checkpoint[f'{name}_output_weights'])
+            log_std.copy_(checkpoint['log_std'])
+        for model, name, lr in models:
+            key = f'{name}_optimizer'
+            if key in checkpoint and saved_output_weights == args.linear_output_weights:
+                model.filter_optim.load_state_dict(checkpoint[key])
+                if lr is not None:
+                    for group in model.filter_optim.param_groups:
+                        group['lr'] = lr
+        previous_steps = checkpoint.get('steps', 0)
+        previous_scale = checkpoint.get('value_scale', 1.0)
+        if args.value_scale is None:
+            args.value_scale = previous_scale
+        elif restore_critic and args.value_scale != previous_scale:
+            with torch.no_grad():
+                ratio = previous_scale / args.value_scale
+                if args.linear_output_weights:
+                    parameter = critic.output_weights
+                    parameter.mul_(ratio)
+                else:
+                    parameter = critic.filter_params[-1]
+                    gains = parameter[..., 0]
+                    probability = 0.5 + (critic.sig(gains) - 0.5) * ratio
+                    gains.copy_(critic.sigmoid_s * torch.logit(probability, eps=1e-6))
+            critic.filter_optim.state.pop(parameter, None)
+    args.value_scale = args.value_scale or 1.0
+    with torch.no_grad():
+        log_std.clamp_(min=log(args.min_action_std), max=1.0)
+
+    env = TrainingCartpoleEnvironment() if args.wide_starts else CartpoleEnvironment()
+    eval_env = CartpoleEnvironment()
+    state = env.reset()
+    episode_steps = 0
+    feedback = torch.zeros(4)
+    if args.feedback_exploration:
+        feedback = torch.randn(4) * FEEDBACK_EXPLORATION_SCALE * args.feedback_exploration
+    training_lengths = []
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    variant = 'Linear Output, ' if args.linear_output_weights else ''
+    suffix = f'{variant}N={args.width}, Seed={args.seed}'
+    steps = 0
+    next_evaluation = args.eval_interval if args.until_solved else args.steps
+    while args.until_solved or steps < args.steps:
+        count = min(args.rollout_steps, next_evaluation - steps)
+        rollout, state, episode_steps, feedback, lengths = collect_rollout(
+            env, state, episode_steps, feedback, actor, critic, log_std, count, args
+        )
+        update_policy(actor, critic, log_std, rollout, args)
+        training_lengths.extend(lengths)
+        steps += count
+        step_label = str(steps) if args.until_solved else f'{steps}/{args.steps}'
+        progress = f'{step_label} steps, {len(training_lengths)} complete episodes'
+        if training_lengths:
+            progress += f', recent mean trial length {np.mean(training_lengths[-100:]):.1f}'
+        print(progress, flush=True)
+        if steps < next_evaluation:
+            continue
+
+        np.save(args.output_dir / f'PPO Training Trial Lengths, {suffix}.npy', np.asarray(training_lengths, dtype=np.int64))
+        save_checkpoint(
+            args.output_dir / f'PPO Networks, {suffix}.pt',
+            actor, critic, log_std, previous_steps + steps, args.value_scale
+        )
+        if args.eval_episodes:
+            rng = np.random.get_state()
+            np.random.seed((args.seed + 1) % 2**32)
+            try:
+                eval_lengths = evaluate_policy(eval_env, actor, args.eval_episodes)
+            finally:
+                np.random.set_state(rng)
+            np.save(args.output_dir / f'PPO Evaluation Trial Lengths, {suffix}.npy', eval_lengths)
+            capped = np.count_nonzero(eval_lengths == MAX_EPISODE_STEPS)
+            print(f'Evaluation at {steps} steps: mean {eval_lengths.mean():.1f}, cap {capped}/{len(eval_lengths)}', flush=True)
+            if args.until_solved and capped == len(eval_lengths):
+                print('Solved.', flush=True)
+                break
+        next_evaluation += args.eval_interval
+
+
+if __name__ == '__main__':
+    main()

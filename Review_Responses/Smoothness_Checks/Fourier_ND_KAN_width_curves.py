@@ -16,6 +16,7 @@ from matplotlib.ticker import StrMethodFormatter
 from Fourier_1D_KAN_test import fit_missing
 from Fourier_ND_KAN_width_test import (DESIGN_FIELDS, DESIGN_SEED, N_HARMONICS, N_POINTS,
                                        RUN_FIELDS, fit_run, model_size, read_runs)
+from Fourier_result_paths import REVIEW_RESPONSES_ROOT, result_directory
 
 
 DESIGN_TYPES = (float, int, int, int)
@@ -129,7 +130,7 @@ def run_test(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    folder = Path('Fourier_ND_KAN_width_results')
+    folder = result_directory(REVIEW_RESPONSES_ROOT, 'Fourier_ND_KAN_width_results')
     parser.add_argument('--source', type=Path, default=folder / 'runs.csv', help='Original width sweep')
     parser.add_argument('--output-dir', type=Path, default=folder / 'learning_curves',
                         help='Separate replay output directory')

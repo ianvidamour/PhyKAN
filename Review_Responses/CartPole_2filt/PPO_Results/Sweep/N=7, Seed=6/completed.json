@@ -1,0 +1,13 @@
+{
+  "steps": 100000,
+  "width": 7,
+  "seed": 6,
+  "elapsed_seconds": 156.8,
+  "mean_evaluation": 500.0,
+  "capped": 20,
+  "files": [
+    "PPO Networks, N=7, Seed=6.pt",
+    "PPO Training Trial Lengths, N=7, Seed=6.npy",
+    "PPO Evaluation Trial Lengths, N=7, Seed=6.npy"
+  ]
+}

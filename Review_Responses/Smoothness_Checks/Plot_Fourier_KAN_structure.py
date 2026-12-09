@@ -15,6 +15,8 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.ticker import ScalarFormatter
 
+from Fourier_result_paths import (KAN_ADAM_LBFGS_RESULTS, KAN_LBFGS_RESULTS,
+                                  REVIEW_RESPONSES_ROOT, result_directory)
 from Fourier_KAN_lbfgs_sweep import load_manifest, read_completed
 
 
@@ -198,8 +200,8 @@ def plot_dimension(root, data):
 def read_scores(root):
     policy = (5, 1e-9, 1e-6)
     manifest = load_manifest(root)
-    cold = read_completed(root / 'Fourier_KAN_lbfgs_results' / 'runs.csv', manifest, policy)
-    warm = read_completed(root / 'Fourier_KAN_adam_lbfgs_results' / 'runs.csv', manifest, policy,
+    cold = read_completed(result_directory(root, KAN_LBFGS_RESULTS) / 'runs.csv', manifest, policy)
+    warm = read_completed(result_directory(root, KAN_ADAM_LBFGS_RESULTS) / 'runs.csv', manifest, policy,
                           warmup_steps=500, cold=cold)
     if warm.keys() != cold.keys() or warm.keys() != manifest.keys():
         raise ValueError('Expected complete matched Adam warm-up and cold-start sweeps.')
@@ -218,11 +220,11 @@ def read_scores(root):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-dir', type=Path, default=Path('.'))
+    parser.add_argument('--source-dir', type=Path, default=REVIEW_RESPONSES_ROOT)
     parser.add_argument('--output-dir', type=Path)
     args = parser.parse_args()
     scores = read_scores(args.source_dir)
-    output = args.output_dir or args.source_dir / 'Fourier_KAN_adam_lbfgs_results' / 'structure_figures'
+    output = args.output_dir or result_directory(args.source_dir, KAN_ADAM_LBFGS_RESULTS) / 'structure_figures'
     output.mkdir(parents=True, exist_ok=True)
     plot_1d(output, scores)
     plot_depth(output, scores['nd_depth_bias'])

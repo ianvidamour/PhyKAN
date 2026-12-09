@@ -14,20 +14,33 @@ def fourier_smoothness_test(xin, Ncoeff, alpha, *, seed=0):
 
     Reuse seed to keep phases fixed.
     """
-    xin = np.asarray(xin)
-    if xin.ndim != 2 or xin.shape[0] < 1:
+    input_points = np.asarray(xin)
+    if input_points.ndim != 2 or input_points.shape[0] < 1:
         raise ValueError("xin must have shape (dimensions, points) with at least one dimension")
     if Ncoeff < 1:
         raise ValueError("Ncoeff must be positive")
-    phi_vector = np.random.default_rng(seed).uniform(0, 2*np.pi, size=(xin.shape[0], Ncoeff))
-    amplitudes = np.arange(1, Ncoeff+1, dtype=float)**(-alpha)
-    output = np.zeros(xin.shape[1])
-    for dim in range(xin.shape[0]):
-        for i in range(Ncoeff):
-            output += amplitudes[i]*np.cos((xin[dim, :] * 2 * np.pi * (i+1)) + phi_vector[dim, i])
+
+    dimensions, point_count = input_points.shape
+    phase_angles = np.random.default_rng(seed).uniform(
+        0, 2*np.pi, size=(dimensions, Ncoeff)
+    )
+    harmonic_numbers = np.arange(1, Ncoeff+1, dtype=float)
+    amplitudes = harmonic_numbers**(-alpha)
+    target_values = np.zeros(point_count)
+
+    for dimension in range(dimensions):
+        for harmonic_index in range(Ncoeff):
+            target_values += (
+                amplitudes[harmonic_index]
+                * np.cos(
+                    input_points[dimension, :] * 2 * np.pi * (harmonic_index + 1)
+                    + phase_angles[dimension, harmonic_index]
+                )
+            )
+
     # The variances of the coordinate sums add over the unit cube.
-    output /= np.sqrt(xin.shape[0]*np.sum(amplitudes**2)/2)
-    return output
+    target_values /= np.sqrt(dimensions*np.sum(amplitudes**2)/2)
+    return target_values
 
 
 if __name__ == '__main__':

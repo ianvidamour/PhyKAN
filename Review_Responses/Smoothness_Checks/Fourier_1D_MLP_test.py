@@ -3,13 +3,12 @@
 """Measure in-sample Fourier approximation error with one MLP unit per PhyKAN filter."""
 
 from functools import partial
-from pathlib import Path
-
 import numpy as np
 import torch
 from torch import nn
 
 from Fourier_1D_KAN_test import fourier_data, parse_args, run_test
+from Fourier_result_paths import REVIEW_RESPONSES_ROOT, result_directory
 
 
 ACTIVATIONS = {'silu': nn.SiLU, 'relu': nn.ReLU, 'sigmoid': nn.Sigmoid}
@@ -64,7 +63,8 @@ if __name__ == '__main__':
     activation = args.activation
     if args.output_dir is None:
         suffix = '' if activation == 'silu' else f'_{activation}'
-        args.output_dir = Path(f'Fourier_1D_MLP{suffix}_results_12x12')
+        args.output_dir = result_directory(
+            REVIEW_RESPONSES_ROOT, f'Fourier_1D_MLP{suffix}_results_12x12')
     label = ACTIVATION_LABELS[activation]
     # Existing MLP run CSVs were produced with SiLU before activation was selectable.
     metadata = {} if activation == 'silu' else {'activation': activation}

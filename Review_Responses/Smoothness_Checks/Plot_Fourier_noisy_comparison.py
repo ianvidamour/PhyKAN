@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from Fourier_result_paths import NOISY_TARGET_RESULTS, REVIEW_RESPONSES_ROOT, result_directory
 from Plot_Fourier_KAN_MLP_comparison import plot_1d, plot_nd
 
 
@@ -27,7 +28,8 @@ def load_summary(path):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('directory', type=Path, nargs='?', default=Path('Fourier_noisy_target_results'))
+    parser.add_argument('directory', type=Path, nargs='?',
+                        default=result_directory(REVIEW_RESPONSES_ROOT, NOISY_TARGET_RESULTS))
     args = parser.parse_args()
     scores = load_summary(args.directory / 'summary.csv')
     plot_1d(args.directory, scores, noisy=True)

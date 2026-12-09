@@ -18,6 +18,7 @@ from matplotlib.lines import Line2D
 from Fourier_1D_KAN_test import fit_missing
 from Fourier_noisy_comparison import (KEY_FIELDS, METRICS, NOISE_SEED, RUN_FIELDS, TEST_SEED,
                                       comparison_key, fit_run, load_fits, read_completed)
+from Fourier_result_paths import NOISY_TARGET_RESULTS, REVIEW_RESPONSES_ROOT, result_directory
 
 
 LEVELS = (0., .01, .025, .05, .10, .20)
@@ -29,11 +30,11 @@ COLORS = ('#172b45', '#107f79', '#a0592d', '#895792')
 
 def select_fits(baseline):
     candidates = defaultdict(list)
-    for fit, error in baseline.items():
+    for fit, baseline_mse in baseline.items():
         dim, budget, alpha, model, _ = comparison_key(fit)
         if alpha not in ALPHAS or (dim == 1 and budget not in ONE_D_BUDGETS) or model.endswith('_bias'):
             continue
-        candidates[dim, budget, alpha, model].append((fit, error))
+        candidates[dim, budget, alpha, model].append((fit, baseline_mse))
     groups = defaultdict(dict)
     for (dim, budget, alpha, model), rows in candidates.items():
         if len(rows) != (10 if dim == 1 else 3):
@@ -96,8 +97,13 @@ def summarize(path, results):
             measures = [[float(row[metric]) for row in rows] for metric in METRICS]
             csv_out.writerow((dim, budget, alpha, model, parameters, level, len(rows),
                               *(stat(group) for group in measures for stat in (median, mean))))
+            clean_test_mse_values = [
+                float(row['clean_test_mse'])
+                for row in rows
+            ]
             values[dim, budget, alpha, model.split('_')[0], level] = median(
-                float(row['clean_test_mse']) for row in rows)
+                clean_test_mse_values
+            )
     return values
 
 
@@ -176,8 +182,8 @@ def plot_winners(output, values, levels):
 def run_sweep(args):
     baseline, owners = load_fits(args.source_dir)
     selected = select_fits(baseline)
-    previous = read_completed(args.source_dir / 'Fourier_noisy_target_results' / 'runs.csv',
-                              baseline, owners, .05)
+    source_runs = result_directory(args.source_dir, NOISY_TARGET_RESULTS) / 'runs.csv'
+    previous = read_completed(source_runs, baseline, owners, .05)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     path = args.output_dir / 'runs.csv'
     resuming = path.exists() and path.stat().st_size > 0
@@ -209,14 +215,15 @@ def run_sweep(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-dir', type=Path, default=Path('.'))
-    parser.add_argument('--output-dir', type=Path, default=Path('Fourier_noise_sweep_results'))
+    parser.add_argument('--source-dir', type=Path, default=REVIEW_RESPONSES_ROOT)
+    parser.add_argument('--output-dir', type=Path,
+                        default=result_directory(REVIEW_RESPONSES_ROOT, 'Fourier_noise_sweep_results'))
     parser.add_argument('--jobs', type=int, default=1)
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be positive')
-    if (args.output_dir / 'runs.csv').resolve() == (
-            args.source_dir / 'Fourier_noisy_target_results' / 'runs.csv').resolve():
+    source_runs = result_directory(args.source_dir, NOISY_TARGET_RESULTS) / 'runs.csv'
+    if (args.output_dir / 'runs.csv').resolve() == source_runs.resolve():
         parser.error('Use an output directory separate from the original noise run.')
     torch.set_num_threads(1)
     run_sweep(args)

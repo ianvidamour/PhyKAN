@@ -16,6 +16,9 @@ from matplotlib.ticker import FuncFormatter
 
 from Fourier_KAN_lbfgs_sweep import load_manifest as load_kan, read_completed
 from Fourier_MLP_lbfgs_sweep import PLATEAU, WARMUP_STEPS, load_manifest as load_mlp, read_results
+from Fourier_result_paths import (KAN_ADAM_LBFGS_RESULTS, KAN_LBFGS_RESULTS,
+                                  MLP_ADAM_LBFGS_RESULTS, REVIEW_RESPONSES_ROOT,
+                                  result_directory)
 
 
 MLPS = {'silu': 'SiLU', 'relu': 'ReLU', 'sigmoid': 'Sigmoid'}
@@ -24,9 +27,9 @@ COLORS = ('#172b45', '#107f79', '#a0592d', '#895792')
 
 
 def collect_scores(root):
-    lbf_dir = root / 'Fourier_KAN_lbfgs_results'
-    hybrid_dir = root / 'Fourier_KAN_adam_lbfgs_results'
-    mlp_dir = root / 'Fourier_MLP_adam_lbfgs_results'
+    lbf_dir = result_directory(root, KAN_LBFGS_RESULTS)
+    hybrid_dir = result_directory(root, KAN_ADAM_LBFGS_RESULTS)
+    mlp_dir = result_directory(root, MLP_ADAM_LBFGS_RESULTS)
     policy = tuple(PLATEAU.values())
     kan_manifest = load_kan(root)
     cold = read_completed(lbf_dir / 'runs.csv', kan_manifest, policy)
@@ -155,11 +158,11 @@ def plot_nd(output, scores, *, noisy=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-dir', type=Path, default=Path('.'))
+    parser.add_argument('--source-dir', type=Path, default=REVIEW_RESPONSES_ROOT)
     parser.add_argument('--output-dir', type=Path)
     args = parser.parse_args()
     scores = collect_scores(args.source_dir)
-    output = args.output_dir or args.source_dir / 'Fourier_MLP_adam_lbfgs_results'
+    output = args.output_dir or result_directory(args.source_dir, MLP_ADAM_LBFGS_RESULTS)
     output.mkdir(parents=True, exist_ok=True)
     write_summary(output, scores)
     plot_1d(output, scores)

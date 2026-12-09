@@ -14,6 +14,7 @@ from matplotlib.figure import Figure
 
 from Fourier_1D_KAN_test import fit_at_steps, fit_missing, make_edge
 from Fourier_ND_benchmark import BUDGETS, DESIGN_FIELDS, DESIGN_SEED, N_HARMONICS, N_POINTS, fourier_data
+from Fourier_result_paths import REVIEW_RESPONSES_ROOT, result_directory
 
 
 SETTING_FIELDS = ('dimensions', 'hidden_nodes', 'filters_per_edge', 'alpha')
@@ -156,7 +157,9 @@ if __name__ == '__main__':
                         help='Full-batch Adam checkpoints')
     parser.add_argument('--lr', type=float, default=0.01, help='Constant Adam learning rate')
     parser.add_argument('--jobs', type=int, default=1, help='Parallel CPU fitting workers')
-    parser.add_argument('--output-dir', type=Path, default=Path('Fourier_ND_KAN_width_results'),
+    parser.add_argument('--output-dir', type=Path,
+                        default=result_directory(REVIEW_RESPONSES_ROOT,
+                                                  'Fourier_ND_KAN_width_results'),
                         help='Output directory. Resumes compatible runs.')
     args = parser.parse_args()
     if not np.isfinite(args.alphas).all() or not np.isfinite(args.lr) or args.lr <= 0:

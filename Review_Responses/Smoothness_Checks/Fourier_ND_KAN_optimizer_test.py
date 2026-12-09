@@ -12,6 +12,7 @@ import torch
 from matplotlib.figure import Figure
 
 from Fourier_ND_KAN_width_test import fourier_data, make_model
+from Fourier_result_paths import REVIEW_RESPONSES_ROOT, result_directory
 from PhyKAN_Util_lbfgs import PhyKAN_LBFGS
 
 
@@ -99,7 +100,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('--adam-steps', type=int, default=50000, help='Adam steps to set the time budget')
-    parser.add_argument('--output-dir', type=Path, default=Path('Fourier_ND_KAN_optimizer_results'),
+    parser.add_argument('--output-dir', type=Path,
+                        default=result_directory(REVIEW_RESPONSES_ROOT,
+                                                 'Fourier_ND_KAN_optimizer_results'),
                         help='Directory for the optimizer traces and comparison')
     args = parser.parse_args()
     if args.adam_steps < 1:

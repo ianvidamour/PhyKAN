@@ -16,6 +16,8 @@ import torch
 
 from Fourier_1D_KAN_test import fit_missing, fourier_data as data_1d
 from Fourier_ND_benchmark import DESIGN_SEED, KAN_LAYERS, N_HARMONICS, N_POINTS, fourier_data as data_nd
+from Fourier_result_paths import (KAN_ADAM_LBFGS_RESULTS, KAN_LBFGS_RESULTS,
+                                  REVIEW_RESPONSES_ROOT, result_directory)
 from PhyKAN_Util_lbfgs import PhyKAN_LBFGS
 from PhyKAN_Util_v2 import PhyKAN_v2
 
@@ -93,7 +95,8 @@ def fit_from_source(family, row):
 def load_manifest(source_dir):
     manifest = {}
     for family, directory in SOURCES.items():
-        path = source_dir / directory / 'runs.csv'
+        folder = result_directory(source_dir, directory)
+        path = folder / 'runs.csv'
         with path.open(newline='') as stream:
             for row in csv.DictReader(stream):
                 fit = fit_from_source(family, row)
@@ -119,16 +122,19 @@ def make_model(fit):
 def lbfgs_plateau(loss_fn, take_step, parameters, best, *, plateau_calls, plateau_atol,
                   plateau_rtol, gradient_tolerance, label, on_improvement=None):
     history = deque([best], maxlen=plateau_calls + 1)
-    calls = evaluations = 0
+    optimizer_calls = 0
+    closure_evaluations = 0
     while True:
-        evaluations += take_step()
-        calls += 1
+        closure_evaluations += take_step()
+        optimizer_calls += 1
         with torch.no_grad():
-            mse = loss_fn().item()
-        if not np.isfinite(mse):
-            raise RuntimeError(f'Non-finite MSE for {label} after {calls} L-BFGS calls.')
-        if mse < best:
-            best = mse
+            current_mse = loss_fn().item()
+        if not np.isfinite(current_mse):
+            raise RuntimeError(
+                f'Non-finite MSE for {label} after {optimizer_calls} L-BFGS calls.'
+            )
+        if current_mse < best:
+            best = current_mse
             if on_improvement is not None:
                 on_improvement()
         history.append(best)
@@ -141,8 +147,8 @@ def lbfgs_plateau(loss_fn, take_step, parameters, best, *, plateau_calls, platea
     if not np.isfinite(gradient_norm):
         raise RuntimeError(f'Non-finite final gradient for {label}.')
     return {
-        'best_mse': best, 'final_mse': mse, 'optimizer_calls': calls,
-        'closure_evaluations': evaluations, 'plateau_improvement': improvement,
+        'best_mse': best, 'final_mse': current_mse, 'optimizer_calls': optimizer_calls,
+        'closure_evaluations': closure_evaluations, 'plateau_improvement': improvement,
         'gradient_inf_norm': gradient_norm,
         'stop_reason': 'gradient_tolerance' if gradient_norm <= gradient_tolerance else 'loss_plateau',
     }
@@ -151,32 +157,45 @@ def lbfgs_plateau(loss_fn, take_step, parameters, best, *, plateau_calls, platea
 def fit_to_plateau(fit, *, plateau_calls, plateau_atol, plateau_rtol, warmup_steps=0,
                    data=None, on_improvement=None):
     if data is None:
-        data = (data_1d(fit.alpha, fit.seed) if fit.dimensions == 1
-                else data_nd(fit.dimensions, fit.alpha, fit.seed))
-    x, y = data
+        data = (
+            data_1d(fit.alpha, fit.seed)
+            if fit.dimensions == 1
+            else data_nd(fit.dimensions, fit.alpha, fit.seed)
+        )
+    inputs, targets = data
     model = make_model(fit)
     if sum(param.numel() for param in model.parameters() if param.requires_grad) != fit.parameters:
         raise ValueError(f'Unexpected trainable parameter count for {fit}.')
     def loss_fn():
-        return model.lossfn(model(x)[-1], y)
+        return model.lossfn(model(inputs)[-1], targets)
 
     def take_step():
-        model.train(x, y, penalty=False, stability_penalty=False)
+        model.train(inputs, targets, penalty=False, stability_penalty=False)
         return model.last_closure_evals
 
     with torch.no_grad():
         initial_mse = loss_fn().item()
     best = initial_mse
-    capture = None if on_improvement is None else lambda: on_improvement(model)
+    capture = (
+        None
+        if on_improvement is None
+        else lambda: on_improvement(model)
+    )
     if capture is not None:
         capture()
     started = perf_counter()
     if warmup_steps:
-        lbfgs = model.filter_optim
+        lbfgs_optimizer = model.filter_optim
         model.filter_optim = torch.optim.Adam(model.parameters(), lr=WARMUP_LR)
         for _ in range(warmup_steps):
-            PhyKAN_v2.train(model, x, y, penalty=False, stability_penalty=False)
-        model.filter_optim = lbfgs
+            PhyKAN_v2.train(
+                model,
+                inputs,
+                targets,
+                penalty=False,
+                stability_penalty=False,
+            )
+        model.filter_optim = lbfgs_optimizer
         with torch.no_grad():
             warmup_mse = loss_fn().item()
         if not np.isfinite(warmup_mse):
@@ -212,8 +231,9 @@ def read_completed(path, manifest, policy, *, warmup_steps=0, cold=None):
             settings = (int(row['plateau_calls']), float(row['plateau_atol']), float(row['plateau_rtol']))
             if fit in completed or fit not in manifest or settings != policy:
                 raise ValueError(f'Duplicate fit or incompatible sweep in {path} for {fit}.')
-            families, baseline = manifest[fit]
-            if (row['family'] != '/'.join(sorted(families)) or float(row['adam_best_mse']) != baseline
+            families, baseline_adam_mse = manifest[fit]
+            if (row['family'] != '/'.join(sorted(families))
+                    or float(row['adam_best_mse']) != baseline_adam_mse
                     or int(row['trainable_parameters']) != fit.parameters):
                 raise ValueError(f'Source manifest changed for {fit}.')
             if warmup_steps and (
@@ -265,7 +285,7 @@ def run_sweep(args):
     warmup_steps = args.adam_warmup
     cold = {}
     if warmup_steps:
-        cold_path = args.source_dir / 'Fourier_KAN_lbfgs_results' / 'runs.csv'
+        cold_path = result_directory(args.source_dir, KAN_LBFGS_RESULTS) / 'runs.csv'
         if path.resolve() == cold_path.resolve():
             raise ValueError('Use a separate output directory for the Adam warm-up run.')
         cold = read_completed(cold_path, manifest, policy)
@@ -288,9 +308,10 @@ def run_sweep(args):
         if not resuming:
             writer.writeheader()
         for done, (fit, result) in enumerate(results, start=1):
-            families, baseline = manifest[fit]
+            families, baseline_adam_mse = manifest[fit]
             result.update(family='/'.join(sorted(families)), seed=fit.seed,
-                          trainable_parameters=fit.parameters, adam_best_mse=baseline)
+                          trainable_parameters=fit.parameters,
+                          adam_best_mse=baseline_adam_mse)
             result.update(zip(SETTINGS, fit.setting))
             result.update(zip(POLICY, policy))
             if warmup_steps:
@@ -308,7 +329,8 @@ def run_sweep(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    parser.add_argument('--source-dir', type=Path, default=Path('.'), help='Root of the Adam result folders')
+    parser.add_argument('--source-dir', type=Path, default=REVIEW_RESPONSES_ROOT,
+                        help='Root of the Adam result folders')
     parser.add_argument('--output-dir', type=Path,
                         help='Directory for resumable fit and summary CSVs')
     parser.add_argument('--jobs', type=int, default=1, help='Parallel CPU workers')
@@ -327,7 +349,7 @@ if __name__ == '__main__':
     if not np.isfinite(tolerances).all() or min(tolerances) < 0 or max(tolerances) == 0:
         parser.error('Plateau tolerances must be non-negative, finite and include a positive value')
     if args.output_dir is None:
-        args.output_dir = Path('Fourier_KAN_adam_lbfgs_results' if args.adam_warmup
-                               else 'Fourier_KAN_lbfgs_results')
+        name = KAN_ADAM_LBFGS_RESULTS if args.adam_warmup else KAN_LBFGS_RESULTS
+        args.output_dir = result_directory(REVIEW_RESPONSES_ROOT, name)
     torch.set_num_threads(1)
     run_sweep(args)

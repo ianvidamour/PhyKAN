@@ -14,34 +14,45 @@ import torch
 from matplotlib.figure import Figure
 
 from Fourier_1D import fourier_smoothness_test
+from Fourier_result_paths import REVIEW_RESPONSES_ROOT, result_directory
 from PhyKAN_Util_v2 import PhyKAN_v2
 
 
 RUN_COLUMNS = ('alpha', 'filters', 'seed', 'steps', 'learning_rate', 'n_points', 'fit_mse')
+HARMONIC_COUNT = 100
+COARSE_GRID_POINTS = 256
+FINE_GRID_POINTS = 1024
+FILTER_ALPHA = 3.65
+FILTER_BETA = 1.9
 
 
 def make_edge(Nfilters, seed, low_pass, high_pass, lr, *, layers=1, dimensions=1,
               hidden_units=1, node_biases=False):
     torch.manual_seed(seed)
     # The Fourier grid spans [0, 1]. Map it across the tunable cutoff range.
-    filter_alpha, filter_beta = 3.65, 1.9
     shape = [dimensions] + [hidden_units] * (layers - 1) + [1]
     return PhyKAN_v2(shape, Nfilters, low_pass, high_pass, lr=lr,
-                     filter_alpha=filter_alpha, filter_beta=filter_beta,
-                     encode_alpha=filter_alpha, encode_beta=filter_beta,
+                     filter_alpha=FILTER_ALPHA, filter_beta=FILTER_BETA,
+                     encode_alpha=FILTER_ALPHA, encode_beta=FILTER_BETA,
                      normalised_input=True, node_biases=node_biases)
 
 
 def fourier_grid():
     # Combine both original grids. Sort the points for plotting a continuous trace.
-    return np.sort(np.r_[np.arange(256)/256, (np.arange(1024)+0.5)/1024])
+    coarse_grid = np.arange(COARSE_GRID_POINTS) / COARSE_GRID_POINTS
+    fine_grid = (np.arange(FINE_GRID_POINTS) + 0.5) / FINE_GRID_POINTS
+    return np.sort(np.r_[coarse_grid, fine_grid])
 
 
 def fourier_data(alpha, seed):
-    x = fourier_grid()
-    y = fourier_smoothness_test(x, 100, alpha, seed=seed)
-    return (torch.tensor(x, dtype=torch.float32).unsqueeze(1),
-            torch.tensor(y, dtype=torch.float32).unsqueeze(1))
+    input_points = fourier_grid()
+    target_values = fourier_smoothness_test(
+        input_points, HARMONIC_COUNT, alpha, seed=seed
+    )
+    return (
+        torch.tensor(input_points, dtype=torch.float32).unsqueeze(1),
+        torch.tensor(target_values, dtype=torch.float32).unsqueeze(1),
+    )
 
 
 def fit_at_steps(model, Xin, Yin, checkpoints):
@@ -55,8 +66,8 @@ def fit_at_steps(model, Xin, Yin, checkpoints):
         model.eval()
         with torch.no_grad():
             prediction = model(Xin)[-1]
-            mse = model.lossfn(prediction, Yin).item()
-        yield step, prediction, mse
+            fit_mse = model.lossfn(prediction, Yin).item()
+        yield step, prediction, fit_mse
 
 
 def plot_fit_mse(alphas, sizes, fit_mse, step, output, *,
@@ -74,18 +85,25 @@ def plot_fit_mse(alphas, sizes, fit_mse, step, output, *,
 
 
 def fit_run(job, *, layers=1):
-    alpha, Nfilters, seed, lr, checkpoints = job
+    alpha, filter_count, seed, learning_rate, checkpoints = job
     folder = Path(__file__).resolve().parent
     low_pass = np.load(folder / 'LowFilterVals.npy')
     high_pass = np.load(folder / 'HighFilterVals.npy')
-    Xin, Yin = fourier_data(alpha, seed)
-    model = make_edge(Nfilters // layers, seed, low_pass, high_pass, lr, layers=layers)
+    inputs, targets = fourier_data(alpha, seed)
+    model = make_edge(
+        filter_count // layers,
+        seed,
+        low_pass,
+        high_pass,
+        learning_rate,
+        layers=layers,
+    )
     scores = {}
-    for step, _, mse in fit_at_steps(model, Xin, Yin, checkpoints):
-        if not np.isfinite(mse):
-            raise RuntimeError(f'Non-finite MSE for alpha={alpha:g}, filters={Nfilters}, '
+    for step, _, fit_mse in fit_at_steps(model, inputs, targets, checkpoints):
+        if not np.isfinite(fit_mse):
+            raise RuntimeError(f'Non-finite MSE for alpha={alpha:g}, filters={filter_count}, '
                                f'seed={seed}, step={step}')
-        scores[alpha, Nfilters, seed, step] = mse
+        scores[alpha, filter_count, seed, step] = fit_mse
     return scores
 
 
@@ -118,10 +136,12 @@ def read_runs(path, keys, lr, n_points, *, resume=False, size_column='filters', 
                 if resume:
                     raise ValueError(f'{path} contains a different sweep. Use a new --output-dir.')
                 continue
-            mse = float(row['fit_mse'])
-            if not np.isfinite(mse) or mse < 0 or (key in scores and scores[key] != mse):
+            fit_mse = float(row['fit_mse'])
+            if not np.isfinite(fit_mse) or fit_mse < 0 or (
+                    key in scores and scores[key] != fit_mse
+            ):
                 raise ValueError(f'Invalid or conflicting MSE for {key} in {path}')
-            scores[key] = mse
+            scores[key] = fit_mse
     return scores
 
 
@@ -130,30 +150,44 @@ def run_test(args, *, fit_worker=fit_run, size_column='filters',
     metadata = metadata or {}
     checkpoints = sorted(set(args.steps))
     sizes = getattr(args, size_column)
-    fits = list(product(args.alphas, sizes, args.seeds))
-    keys = {(*fit, step) for fit in fits for step in checkpoints}
+    fit_settings = list(product(args.alphas, sizes, args.seeds))
+    expected_keys = {
+        (*fit_setting, step)
+        for fit_setting in fit_settings
+        for step in checkpoints
+    }
     n_points = len(fourier_grid())
     run_path = args.output_dir / 'runs.csv'
     if args.reuse_runs and args.reuse_runs.resolve() == run_path.resolve():
         raise ValueError('Use a different --output-dir to preserve the source runs CSV.')
     resuming = run_path.exists() and run_path.stat().st_size > 0
-    scores = read_runs(run_path, keys, args.lr, n_points, resume=True,
+    scores = read_runs(run_path, expected_keys, args.lr, n_points, resume=True,
                       size_column=size_column, metadata=metadata) if resuming else {}
     imported = {}
     if args.reuse_runs:
-        source = read_runs(args.reuse_runs, keys, args.lr, n_points, size_column=size_column,
-                           metadata=metadata)
+        source = read_runs(
+            args.reuse_runs,
+            expected_keys,
+            args.lr,
+            n_points,
+            size_column=size_column,
+            metadata=metadata,
+        )
         if any(scores[key] != source[key] for key in scores.keys() & source.keys()):
             raise ValueError(f'{run_path} disagrees with {args.reuse_runs} for an existing fit.')
         imported = {key: mse for key, mse in source.items() if key not in scores}
         scores.update(imported)
 
     jobs = []
-    for fit in sorted(fits, key=lambda fit: -fit[1]):
-        missing = [step for step in checkpoints if (*fit, step) not in scores]
+    for fit_setting in sorted(fit_settings, key=lambda fit: -fit[1]):
+        missing = [
+            step
+            for step in checkpoints
+            if (*fit_setting, step) not in scores
+        ]
         if missing:
-            jobs.append((*fit, args.lr, missing))
-    print(f'Reusing {len(fits)-len(jobs)}/{len(fits)} completed fits. '
+            jobs.append((*fit_setting, args.lr, missing))
+    print(f'Reusing {len(fit_settings)-len(jobs)}/{len(fit_settings)} completed fits. '
           f'Running {len(jobs)} fits with missing checkpoints.', flush=True)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -164,7 +198,10 @@ def run_test(args, *, fit_worker=fit_run, size_column='filters',
         runs.writerows([*key, args.lr, n_points, mse, *metadata.values()] for key, mse in imported.items())
         run_file.flush()
         for done, new_scores in enumerate(results, start=1):
-            runs.writerows([*key, args.lr, n_points, mse, *metadata.values()] for key, mse in new_scores.items())
+            runs.writerows(
+                [*key, args.lr, n_points, mse, *metadata.values()]
+                for key, mse in new_scores.items()
+            )
             run_file.flush()
             scores.update(new_scores)
             if done % 10 == 0 or done == len(jobs):
@@ -178,9 +215,12 @@ def run_test(args, *, fit_worker=fit_run, size_column='filters',
         for i, alpha in enumerate(args.alphas):
             for j, size in enumerate(sizes):
                 for step in checkpoints:
-                    errors = [scores[alpha, size, seed, step] for seed in args.seeds]
-                    mse_mean = np.mean(errors)
-                    mse_sd = np.std(errors, ddof=1)
+                    seed_mse_values = [
+                        scores[alpha, size, seed, step]
+                        for seed in args.seeds
+                    ]
+                    mse_mean = np.mean(seed_mse_values)
+                    mse_sd = np.std(seed_mse_values, ddof=1)
                     summary.writerow([alpha, size, step, len(args.seeds), n_points, mse_mean, mse_sd,
                                       *metadata.values()])
                     print(f'alpha={alpha:g}, {size_column}={size:2d}, steps={step:5d}, '
@@ -234,6 +274,7 @@ def parse_args(description, output_dir, *, size_column='filters',
 
 
 if __name__ == '__main__':
-    args = parse_args(__doc__, 'Fourier_1D_KAN_results_12x12')
+    output_dir = result_directory(REVIEW_RESPONSES_ROOT, 'Fourier_1D_KAN_results_12x12')
+    args = parse_args(__doc__, output_dir)
     torch.set_num_threads(1)
     run_test(args)

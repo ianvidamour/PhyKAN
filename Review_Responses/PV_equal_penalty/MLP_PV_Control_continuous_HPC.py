@@ -6,12 +6,23 @@ Created on Wed Jun  4 14:35:33 2025
 @author: ian
 """
 
+import argparse
 from pathlib import Path
 
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
+from pv_support import (
+    MLP_NETWORK_WIDTHS,
+    add_experience,
+    find_power_curve,
+    job_setting,
+    reward_mlp_training,
+    state_normalisation,
+    step_agent as shared_step_agent,
+    step_power,
+)
 
 torch.set_default_tensor_type(torch.DoubleTensor)
 
@@ -90,104 +101,20 @@ class ActorNet(nn.Module):
         return loss.item()
 
 
-def _to_vector(values, dtype=float):
-    arr = np.asarray(values, dtype=dtype)
-    if arr.ndim == 0:
-        return arr.reshape(1)
-    return arr.reshape(-1)
-
-
-def _to_scalar(values):
-    return float(_to_vector(values)[0])
-
-
-def state_normalisation(states):
-    norm_states = _to_vector(states, dtype=float).copy()
-    if norm_states.size >= 2:
-        norm_states[0] = norm_states[0] / 200.0
-        norm_states[1] = norm_states[1] / 9.0
-    return norm_states
-
-
-def step_power(action, Vin):
-    action_val = _to_scalar(action)
-    Vnew = _to_scalar(Vin) + action_val
-    dnew = action_val
-    return float(Vnew), float(dnew)
-
-
-def _curve_series(values):
-    arr = np.asarray(values, dtype=float)
-    if arr.ndim == 0:
-        return arr.reshape(1)
-    if arr.ndim > 1:
-        return arr.reshape(-1)
-    return arr.reshape(-1)
-
-
-def find_power_curve(power_data, current_data, Vin):
-    MPPT = 1000.0
-    vin = _to_scalar(Vin)
-    V_index = int(vin * 5.0)
-    power_series = _curve_series(power_data)
-    current_series = _curve_series(current_data)
-    num_points = min(power_series.size, current_series.size)
-    V_index = int(np.clip(V_index, 0, num_points - 2))
-
-    low_val_P = power_series[V_index]
-    low_val_I = current_series[V_index]
-    remainder = (vin * 5.0) % 1.0
-    difference_P = power_series[V_index + 1] - low_val_P
-    difference_I = current_series[V_index + 1] - low_val_I
-    power = low_val_P + remainder * difference_P
-    current = low_val_I + remainder * difference_I
-    ratio = power / MPPT
-    return float(power), float(current), float(ratio)
-
-
-def return_reward(ratio, prev_ratio, Vin):
-    r1 = _to_scalar(ratio)
-    prev_ratio_val = _to_scalar(prev_ratio)
-    vin = _to_scalar(Vin)
-    if r1 > prev_ratio_val and r1 > 0:
-        r2 = r1**2
-    else:
-        r2 = 0.0
-    if 0 < vin < 200:
-        r3 = 0.0
-    else:
-        r3 = -10.0
-    return float(r1 + r2 + r3)
+return_reward = reward_mlp_training
 
 
 def step_agent(state, actor_model, power_data, current_data, ratio):
-    state_vec = _to_vector(state, dtype=float)
-    inputs = np.zeros((1, state_vec.size), dtype=float)
-    inputs[0, :] = state_normalisation(state_vec)
-
-    activations = actor_model.forward(torch.from_numpy(inputs))
-    output = activations.detach().cpu().numpy().reshape(-1)
-    action = np.array([_to_scalar(output)], dtype=float)
-
-    Vnew, dnew = step_power(action[0], state_vec[0])
-    power, current, new_ratio = find_power_curve(power_data, current_data, Vnew)
-    reward = return_reward(new_ratio, ratio, Vnew)
-
-    new_state = state_vec.copy()
-    new_state[0] = np.clip(Vnew, a_min=0, a_max=200)
-    new_state[1] = current
-    new_state[2] = dnew
-    new_state[3] = new_ratio
-    return new_state, action, float(reward), float(new_ratio), float(power)
-
-
-def add_experience(replay_buffer, action, state, new_state, reward):
-    action_vec = _to_vector(action, dtype=float)
-    buffer_entry = np.concatenate(
-        (action_vec, state_normalisation(state), state_normalisation(new_state), np.array([_to_scalar(reward)], dtype=float))
-    )[None, :]
-    replay_buffer = np.concatenate((replay_buffer, buffer_entry), axis=0)
-    return replay_buffer
+    return shared_step_agent(
+        state,
+        actor_model,
+        power_data,
+        current_data,
+        ratio,
+        reward_mlp_training,
+        clip_voltage=True,
+        scalar_action=True,
+    )
 
 
 def training_step(model, prediction_network, replay_buffer, Nactions, Nstates, batch_size=50):
@@ -218,6 +145,10 @@ def training_step(model, prediction_network, replay_buffer, Nactions, Nstates, b
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('job', type=int)
+    args = parser.parse_args()
+
     device = 'cpu'
     try:
         torch.set_default_device(device)
@@ -232,21 +163,15 @@ if __name__ == '__main__':
     power_data = np.load(script_dir / 'power_data.npy')
     current_data = np.load(script_dir / 'current_data.npy')
 
-    import sys
-
-    inp = int(sys.argv[1])
-
-    Ns = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 300, 500, 750, 1000]
-    N = Ns[inp % 16]
-    run = inp // 16
+    network_width, run = job_setting(args.job, MLP_NETWORK_WIDTHS)
     update_tau = 0.001
     gamma = 0.95
-    critic_network = CriticNet([5, N, N, 1], 1e-3)
-    prediction_network = CriticNet([5, N, N, 1], 1e-3)
+    critic_network = CriticNet([5, network_width, network_width, 1], 1e-3)
+    prediction_network = CriticNet([5, network_width, network_width, 1], 1e-3)
     for l in range(critic_network.Nlayers):
         prediction_network.weights[l] = torch.clone(critic_network.weights[l])
         prediction_network.biases[l] = torch.clone(critic_network.biases[l])
-    actor_network = ActorNet([4, N, N, 1], 1e-4, critic_network)
+    actor_network = ActorNet([4, network_width, network_width, 1], 1e-4, critic_network)
 
     gamma = 0.75
     tau = 1
@@ -309,9 +234,9 @@ if __name__ == '__main__':
         print(episode, Rs[episode].sum())
         actor_network.critic_model = critic_network
 
-    torch.save(actor_network, 'MLP Actor network 2L, PV Control, N=' + str(N) + ', run ' + str(run) + '.pt')
-    torch.save(critic_network, 'MLP Critic network 2L, PV Control, N=' + str(N) + ', run ' + str(run) + '.pt')
-    torch.save(prediction_network, 'MLP Prediction network 2L, PV Control, N=' + str(N) + ', run ' + str(run) + '.pt')
+    torch.save(actor_network, 'MLP Actor network 2L, PV Control, N=' + str(network_width) + ', run ' + str(run) + '.pt')
+    torch.save(critic_network, 'MLP Critic network 2L, PV Control, N=' + str(network_width) + ', run ' + str(run) + '.pt')
+    torch.save(prediction_network, 'MLP Prediction network 2L, PV Control, N=' + str(network_width) + ', run ' + str(run) + '.pt')
 
     
     
