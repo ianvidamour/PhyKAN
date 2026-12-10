@@ -8,6 +8,7 @@ Created on Tue Dec 16 11:58:51 2025
 
 import numpy as np
 import matplotlib.pyplot as plt
+import argparse
 import torch
 from pathlib import Path
 
@@ -110,7 +111,7 @@ def step_agent(state, actor_model, power_data, current_data, ratio):
 
 
 
-def evaluate_saved_runs(script_dir, show=True):
+def evaluate_saved_runs(script_dir, show=True, matched_penalty=False):
     torch.set_default_device('cpu')
     power_data = np.load(script_dir / 'power_data.npy')
     current_data = np.load(script_dir / 'current_data.npy')
@@ -119,11 +120,21 @@ def evaluate_saved_runs(script_dir, show=True):
     for width_index, network_width in enumerate(MLP_NETWORK_WIDTHS):
         for run in range(10):
             np.random.seed(run)
-            actor_path = (
-                script_dir
-                / 'HPC Data'
-                / f'MLP Actor network 2L, PV Control, N={network_width}, run {run}.pt'
-            )
+            if matched_penalty:
+                actor_path = (
+                    script_dir
+                    / 'HPC_Data'
+                    / (
+                        'MLP Actor network 2L, PV Control, Matched_Penalty, '
+                        f'N={network_width}, run {run}.pt'
+                    )
+                )
+            else:
+                actor_path = (
+                    script_dir
+                    / 'HPC Data'
+                    / f'MLP Actor network 2L, PV Control, N={network_width}, run {run}.pt'
+                )
             actor_network = torch.load(
                 actor_path,
                 weights_only=False,
@@ -138,7 +149,12 @@ def evaluate_saved_runs(script_dir, show=True):
             )
             print(performance[width_index, run])
 
-    np.save(script_dir / 'PV_MLP_scores.npy', performance)
+    score_filename = (
+        'PV_MLP_Matched_Penalty_scores.npy'
+        if matched_penalty
+        else 'PV_MLP_scores.npy'
+    )
+    np.save(script_dir / score_filename, performance)
     if show:
         plt.figure()
         plt.plot(MLP_NETWORK_WIDTHS, performance.mean(axis=1))
@@ -153,4 +169,10 @@ def evaluate_saved_runs(script_dir, show=True):
 
 
 if __name__ == '__main__':
-    evaluate_saved_runs(Path(__file__).resolve().parent)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--matched-penalty', action='store_true')
+    args = parser.parse_args()
+    evaluate_saved_runs(
+        Path(__file__).resolve().parent,
+        matched_penalty=args.matched_penalty,
+    )

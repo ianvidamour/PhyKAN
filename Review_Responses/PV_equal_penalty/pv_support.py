@@ -85,6 +85,14 @@ def reward_mlp_training(ratio, previous_ratio, voltage):
     return float(power_ratio + improvement_bonus + voltage_penalty)
 
 
+def reward_mlp_matched_penalty_training(ratio, previous_ratio, voltage):
+    power_ratio = to_scalar(ratio)
+    improved = power_ratio > to_scalar(previous_ratio) and power_ratio > 0
+    improvement_bonus = power_ratio**2 if improved else 0.0
+    voltage_penalty = -1.0 if not MIN_VOLTAGE < to_scalar(voltage) < MAX_VOLTAGE else 0.0
+    return float(power_ratio + improvement_bonus + voltage_penalty)
+
+
 def reward_kan_evaluation(ratio, previous_ratio, voltage):
     power_ratio = to_scalar(ratio)
     improvement_bonus = power_ratio**2 if power_ratio > to_scalar(previous_ratio) else 0.0

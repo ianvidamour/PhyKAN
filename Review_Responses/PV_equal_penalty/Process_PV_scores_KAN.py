@@ -48,8 +48,8 @@ def evaluate_saved_runs(script_dir, show=True):
             np.random.seed(run)
             actor_path = (
                 script_dir
-                / 'HPC Data'
-                / f'Actor network, PV Control, N={network_width}, run {run}.pt'
+                / 'HPC_Data'
+                / f'Actor network, PV Control, Matched_Penalty, N={network_width}, run {run}.pt'
             )
             actor_network = torch.load(
                 actor_path,
@@ -65,7 +65,7 @@ def evaluate_saved_runs(script_dir, show=True):
             )
             print(performance[width_index, run])
 
-    np.save(script_dir / 'PV_KAN_scores.npy', performance)
+    np.save(script_dir / 'PV_KAN_Matched_Penalty_scores.npy', performance)
     if show:
         plt.figure()
         plt.title('Simulation')

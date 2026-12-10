@@ -82,7 +82,7 @@ def load_manifest(root):
     return scores
 
 
-def fit_run(fit, *, data=None, on_improvement=None):
+def fit_run(fit, *, data=None, on_improvement=None, verification_calls=0, max_optimizer_calls=None):
     if fit.dimensions == 1:
         inputs, targets = data if data is not None else data_1d(fit.alpha, fit.seed)
         model = make_mlp(fit.budget // 3, fit.seed, fit.model)
@@ -134,7 +134,8 @@ def fit_run(fit, *, data=None, on_improvement=None):
     best_starting_mse = min(initial_mse, warmup_mse)
     result = lbfgs_plateau(loss_fn, take_step, parameters, best_starting_mse, **PLATEAU,
                            gradient_tolerance=lbfgs.param_groups[0]['tolerance_grad'], label=fit,
-                           on_improvement=capture)
+                           on_improvement=capture, verification_calls=verification_calls,
+                           max_optimizer_calls=max_optimizer_calls)
     result.update(initial_mse=initial_mse, warmup_mse=warmup_mse,
                   worker_seconds=perf_counter() - started,
                   total_gradient_evaluations=WARMUP_STEPS + result['closure_evaluations'])

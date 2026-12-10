@@ -10,14 +10,10 @@ runs.
 - `Smoothness_Checks/`: Fourier smoothness, architecture, optimiser, and label-noise
   studies. `Smoothness_Checks_Overview.ipynb` explains the fixed/varied/measured
   quantities. Scripts produce resumable `runs.csv`, `summary.csv`, and figures.
-- `CartPole_2filt/`: continuous CartPole DDPG and PPO comparison. The active
-  DDPG sweep uses `KAN_CartPole_continuous_HPC.py` and `run_ddpg_sweep.py`; PPO
-  uses `KAN_CartPole_continuous_PPO.py` and `run_ppo_sweep.py`.
-  `CartPole_Review_Overview.ipynb` explains rollout, state, and trial-length
-  semantics.
-- `SiLU_Cartpole/`: standard neural-network DDPG baseline. Use
-  `NN_CartPole_continuous_HPC.py`; `SiLU_Cartpole_Overview.ipynb` explains how it
-  relates to the PhyKAN CartPole runs.
+- `CartPole/`: all review-response CartPole work. `PhyKAN_2filt/` contains the
+  DDPG and PPO two-filter experiments, including their reproducibility
+  artefacts; `SiLU_DDPG/` contains the standard neural-network DDPG baseline.
+  Start with `CartPole/README.md` for execution status and evidence limitations.
 - `PV_equal_penalty/`: PV-control KAN, MLP, and experimentally interpolated filter
   studies. `PV_Review_Overview.ipynb` records the state, lookup transition,
   policy-specific rewards, and normalised-power metric.
@@ -34,10 +30,10 @@ older result trees without relying on root-level copies in this repository.
 
 ## Historical scripts
 
-`CartPole_2filt/KAN_CartPole_continuous_HPC_2L.py` is retained as a historical
-two-layer DDPG route. The active sweep review found no confirmed importer. It has
-not been moved to `Legacy` because path and output provenance should be approved
-separately.
+`CartPole/PhyKAN_2filt/KAN_CartPole_continuous_HPC_2L.py` is retained as a
+historical two-layer DDPG route. The active sweep review found no confirmed
+importer. It has not been moved to `Legacy` because path and output provenance
+should be approved separately.
 
 ## Transient files
 

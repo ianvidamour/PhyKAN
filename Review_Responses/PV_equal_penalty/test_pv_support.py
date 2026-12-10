@@ -14,6 +14,7 @@ from pv_support import (
     reward_kan_evaluation,
     reward_kan_training,
     reward_mlp_evaluation,
+    reward_mlp_matched_penalty_training,
     reward_mlp_training,
     state_normalisation,
     step_agent,
@@ -56,6 +57,14 @@ class TestPVSupport(unittest.TestCase):
         self.assertAlmostEqual(
             reward_mlp_training(0.6, 0.5, MAX_VOLTAGE + 1.0),
             -9.04,
+        )
+        self.assertAlmostEqual(
+            reward_mlp_matched_penalty_training(
+                0.6,
+                0.5,
+                MAX_VOLTAGE + 1.0,
+            ),
+            -0.04,
         )
         self.assertAlmostEqual(
             reward_mlp_training(-0.1, -0.2, 100.0),

@@ -18,6 +18,7 @@ from pv_support import (
     add_experience,
     find_power_curve,
     job_setting,
+    reward_mlp_matched_penalty_training,
     reward_mlp_training,
     state_normalisation,
     step_agent as shared_step_agent,
@@ -111,7 +112,7 @@ def step_agent(state, actor_model, power_data, current_data, ratio):
         power_data,
         current_data,
         ratio,
-        reward_mlp_training,
+        return_reward,
         clip_voltage=True,
         scalar_action=True,
     )
@@ -147,7 +148,14 @@ def training_step(model, prediction_network, replay_buffer, Nactions, Nstates, b
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('job', type=int)
+    parser.add_argument(
+        '--matched-penalty',
+        action='store_true',
+        help='use the -1 voltage-boundary penalty matched to the PhyKAN baseline',
+    )
     args = parser.parse_args()
+    if args.matched_penalty:
+        return_reward = reward_mlp_matched_penalty_training
 
     device = 'cpu'
     try:
@@ -164,6 +172,14 @@ if __name__ == '__main__':
     current_data = np.load(script_dir / 'current_data.npy')
 
     network_width, run = job_setting(args.job, MLP_NETWORK_WIDTHS)
+    penalty_marker = ', Matched_Penalty' if args.matched_penalty else ''
+    actor_path = (
+        f'MLP Actor network 2L, PV Control{penalty_marker}, '
+        f'N={network_width}, run {run}.pt'
+    )
+    if Path(actor_path).is_file():
+        print('Run completed successfully')
+        raise SystemExit(0)
     update_tau = 0.001
     gamma = 0.95
     critic_network = CriticNet([5, network_width, network_width, 1], 1e-3)
@@ -234,9 +250,15 @@ if __name__ == '__main__':
         print(episode, Rs[episode].sum())
         actor_network.critic_model = critic_network
 
-    torch.save(actor_network, 'MLP Actor network 2L, PV Control, N=' + str(network_width) + ', run ' + str(run) + '.pt')
-    torch.save(critic_network, 'MLP Critic network 2L, PV Control, N=' + str(network_width) + ', run ' + str(run) + '.pt')
-    torch.save(prediction_network, 'MLP Prediction network 2L, PV Control, N=' + str(network_width) + ', run ' + str(run) + '.pt')
+    torch.save(actor_network, actor_path)
+    torch.save(
+        critic_network,
+        f'MLP Critic network 2L, PV Control{penalty_marker}, N={network_width}, run {run}.pt',
+    )
+    torch.save(
+        prediction_network,
+        f'MLP Prediction network 2L, PV Control{penalty_marker}, N={network_width}, run {run}.pt',
+    )
 
     
     

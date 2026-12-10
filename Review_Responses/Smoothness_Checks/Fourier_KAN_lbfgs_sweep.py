@@ -120,8 +120,13 @@ def make_model(fit):
 
 
 def lbfgs_plateau(loss_fn, take_step, parameters, best, *, plateau_calls, plateau_atol,
-                  plateau_rtol, gradient_tolerance, label, on_improvement=None):
-    history = deque([best], maxlen=plateau_calls + 1)
+                  plateau_rtol, gradient_tolerance, label, on_improvement=None,
+                  verification_calls=0, max_optimizer_calls=None):
+    """Track best loss and optionally check a longer plateau on the same optimiser state."""
+    history = deque([best], maxlen=max(plateau_calls, verification_calls) + 1)
+    first_plateau_calls = None
+    first_plateau_mse = None
+    verified = False
     optimizer_calls = 0
     closure_evaluations = 0
     while True:
@@ -138,24 +143,42 @@ def lbfgs_plateau(loss_fn, take_step, parameters, best, *, plateau_calls, platea
             if on_improvement is not None:
                 on_improvement()
         history.append(best)
-        improvement = history[0] - best
-        threshold = max(plateau_atol, plateau_rtol * history[0])
-        if len(history) == history.maxlen and improvement <= threshold:
+        previous_best = history[-plateau_calls - 1] if len(history) > plateau_calls else history[0]
+        improvement = previous_best - best
+        threshold = max(plateau_atol, plateau_rtol * previous_best)
+        if first_plateau_calls is None and optimizer_calls >= plateau_calls and improvement <= threshold:
+            first_plateau_calls, first_plateau_mse = optimizer_calls, best
+
+        # Let the same optimiser continue after its first plateau, with its history intact.
+        if first_plateau_calls is not None and optimizer_calls - first_plateau_calls >= verification_calls:
+            window_start = history[-verification_calls - 1] if verification_calls else previous_best
+            verified = window_start - best <= max(plateau_atol, plateau_rtol * window_start)
+            if verified:
+                break
+        if max_optimizer_calls is not None and optimizer_calls >= max_optimizer_calls:
             break
     gradients = torch.autograd.grad(loss_fn(), parameters)
     gradient_norm = max(grad.abs().max().item() for grad in gradients)
     if not np.isfinite(gradient_norm):
         raise RuntimeError(f'Non-finite final gradient for {label}.')
-    return {
+    stop_reason = 'optimizer_budget'
+    if verified:
+        stop_reason = 'gradient_tolerance' if gradient_norm <= gradient_tolerance else 'loss_plateau'
+    result = {
         'best_mse': best, 'final_mse': current_mse, 'optimizer_calls': optimizer_calls,
         'closure_evaluations': closure_evaluations, 'plateau_improvement': improvement,
         'gradient_inf_norm': gradient_norm,
-        'stop_reason': 'gradient_tolerance' if gradient_norm <= gradient_tolerance else 'loss_plateau',
+        'stop_reason': stop_reason,
     }
+    if verification_calls:
+        verified_window = len(history) > verification_calls
+        result.update(first_plateau_calls=first_plateau_calls, first_plateau_mse=first_plateau_mse,
+                      verification_improvement=history[-verification_calls - 1] - best if verified_window else None)
+    return result
 
 
 def fit_to_plateau(fit, *, plateau_calls, plateau_atol, plateau_rtol, warmup_steps=0,
-                   data=None, on_improvement=None):
+                   data=None, on_improvement=None, verification_calls=0, max_optimizer_calls=None):
     if data is None:
         data = (
             data_1d(fit.alpha, fit.seed)
@@ -208,7 +231,8 @@ def fit_to_plateau(fit, *, plateau_calls, plateau_atol, plateau_rtol, warmup_ste
     result = lbfgs_plateau(loss_fn, take_step, tuple(model.parameters()), best,
                            plateau_calls=plateau_calls, plateau_atol=plateau_atol,
                            plateau_rtol=plateau_rtol, gradient_tolerance=tolerance,
-                           label=fit, on_improvement=capture)
+                           label=fit, on_improvement=capture, verification_calls=verification_calls,
+                           max_optimizer_calls=max_optimizer_calls)
     result.update(initial_mse=initial_mse, worker_seconds=perf_counter() - started)
     if warmup_steps:
         result.update(adam_warmup_steps=warmup_steps, adam_warmup_lr=WARMUP_LR,
