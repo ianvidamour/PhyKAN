@@ -6,6 +6,8 @@ Created on Mon Jul 21 15:02:08 2025
 @author: ian
 """
 
+from math import acosh, sqrt
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -239,6 +241,14 @@ class PhyKAN(nn.Module):
         return Hout.squeeze().T
     
     def forward(self, Xin, discrete=False, input_sigmoid=True):
+        def hidden_input(values, layer):
+            if self.thresholding:
+                values = values+self.thresholds[layer+1]
+            return self.sig(values)
+
+        return self._forward(Xin, discrete, input_sigmoid, hidden_input)
+
+    def _forward(self, Xin, discrete, input_sigmoid, hidden_input):
         batch_size = len(Xin)
         # Initialise inputs to and outputs from each layer
         inputs = []
@@ -256,32 +266,22 @@ class PhyKAN(nn.Module):
                 inputs[0][:,:] = self.sig((Xin))
             else:
                 inputs[0][:,:] = Xin
-        if discrete==True:
-            # Pass through model
-            for layer in range(self.Nlayers):
-                outputs[layer][:, :] = self.band_pass_discrete(inputs[layer], self.filter_params[layer], self.edge_mask[layer])
-                if layer < self.Nlayers-1:
-                    if self.thresholding==True:
-                        inputs[layer+1][:, :] = self.sig(outputs[layer][:, :]+self.thresholds[layer+1])
-                    else:
-                        inputs[layer+1][:, :] = self.sig(outputs[layer][:, :])
-        else:
-            # Pass through model
-            for layer in range(self.Nlayers):
-                outputs[layer][:, :] = self.band_pass_continuous(inputs[layer], self.filter_params[layer], self.edge_mask[layer])
-                if layer < self.Nlayers-1:
-                    if self.thresholding==True:
-                        inputs[layer+1][:, :] = self.sig(outputs[layer][:, :]+self.thresholds[layer+1])
-                    else:
-                        inputs[layer+1][:, :] = self.sig(outputs[layer][:, :])
+        band_pass = self.band_pass_discrete if discrete else self.band_pass_continuous
+        for layer in range(self.Nlayers):
+            outputs[layer][:, :] = band_pass(inputs[layer], self.filter_params[layer], self.edge_mask[layer])
+            if layer < self.Nlayers-1:
+                inputs[layer+1][:, :] = hidden_input(outputs[layer], layer)
         return outputs
+
+    def _training_forward(self, Xin, discrete=False, input_sigmoid=True):
+        return self.forward(Xin, discrete=discrete, input_sigmoid=input_sigmoid)
     
     def train(self, Xin, Yin, penalty=True, stability_penalty=True, lamda=1e-4, stablam=1e-5, discrete=False, input_sigmoid=True):
         # Reset optimisers
         self.filter_optim.zero_grad()
         self.threshold_optim.zero_grad()
         # Pass through Model
-        activations = self.forward(Xin, discrete=discrete, input_sigmoid=input_sigmoid)
+        activations = self._training_forward(Xin, discrete=discrete, input_sigmoid=input_sigmoid)
         pred = activations[-1]
         # Calculate loss
         loss_np = self.lossfn(pred, Yin)
@@ -316,7 +316,7 @@ class PhyKAN(nn.Module):
         self.filter_optim.zero_grad()
         self.threshold_optim.zero_grad()
         # Pass through Model
-        activations = self.forward(Xin, discrete=discrete)
+        activations = self._training_forward(Xin, discrete=discrete)
         pred = activations[-1]
         true_loc = self.load_model.forward(pred, input_sigmoid=False)[-1]
         # Calculate loss
@@ -353,7 +353,7 @@ class PhyKAN(nn.Module):
             self.filter_optim.zero_grad()
             self.threshold_optim.zero_grad()
             # Pass through Model
-            activations = self.forward(Xin, discrete=discrete)
+            activations = self._training_forward(Xin, discrete=discrete)
             pred = activations[-1]
             true_loc = self.noised_fw_kin(pred, noise_k)
             # Calculate loss
@@ -510,4 +510,44 @@ class PhyKAN(nn.Module):
         self.filter_params = new_params
         print('Pruned: Layer '+str(layer)+', Node '+str(node))
         print('New Shape: '+str(self.KANshape))
-                
+
+
+class PhyKAN_Scaled_Variance(PhyKAN):
+    """Normalise each hidden filter sum before its sigmoid using a fixed scale."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.thresholding:
+            raise ValueError('PhyKAN_Scaled_Variance requires thresholding=False to keep the offset fixed at zero')
+        self.sensitive_limit = 2*self.sigmoid_s*acosh(sqrt(2))  # Half of the maximum sigmoid slope.
+        self.target_std = self.sensitive_limit*sqrt(0.05)
+        self.calibration = {}
+
+    def forward(self, Xin, discrete=False, input_sigmoid=True, *, batch_statistics=False):
+        """Use frozen calibration by default or differentiable minibatch statistics."""
+        statistics = self.calibration.get((discrete, input_sigmoid))
+        if self.Nlayers > 1 and not batch_statistics and statistics is None:
+            raise RuntimeError('Calibrate with the training inputs before inference')
+
+        def hidden_input(values, layer):
+            if batch_statistics:
+                variance, mean = torch.var_mean(values, dim=0, unbiased=False)
+            else:
+                variance, mean = statistics[layer]
+            return self.sig(self.target_std*(values-mean)*torch.rsqrt(variance+1e-5))
+
+        return self._forward(Xin, discrete, input_sigmoid, hidden_input)
+
+    @torch.no_grad()
+    def calibrate(self, training_inputs, discrete=False, input_sigmoid=True):
+        """Freeze population statistics in forward order on all training inputs."""
+        if len(training_inputs) == 0:
+            raise ValueError('Calibration requires at least one training input')
+        outputs = self.forward(training_inputs, discrete, input_sigmoid, batch_statistics=True)
+        self.calibration[discrete, input_sigmoid] = tuple(
+            torch.var_mean(values, dim=0, unbiased=False) for values in outputs[:-1]
+        )
+
+    def _training_forward(self, Xin, discrete=False, input_sigmoid=True):
+        self.calibration.clear()
+        return self.forward(Xin, discrete, input_sigmoid, batch_statistics=True)

@@ -254,6 +254,7 @@ def save_checkpoint(path, actor, critic, log_std, steps, value_scale):
     if isinstance(actor, PhyKAN_output_gain_actor):
         checkpoint['output_gain_implementation'] = 'edge_response_multiplier'
         checkpoint['actor_output_gains'] = actor.output_gains.detach()
+    if hasattr(critic, 'output_gains'):
         checkpoint['critic_output_gains'] = critic.output_gains.detach()
     with NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
         temporary_path = Path(temporary.name)
@@ -269,6 +270,7 @@ def parse_arguments(script_dir):
     """Parse and validate command-line training settings."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--width', type=int, default=10)
+    parser.add_argument('--hidden-layers', type=int, choices=(1, 2, 3), default=3)
     parser.add_argument(
         '--output-gains',
         '--linear-output-weights',
@@ -400,7 +402,7 @@ def restore_checkpoint(parser, args, actor, critic, log_std, shape, critic_shape
     """Restore compatible checkpoint tensors and optimiser state."""
     checkpoint = torch.load(args.resume, map_location='cpu', weights_only=True)
     if checkpoint['shape'] != shape or checkpoint['filters_per_unit'] != FILTERS_PER_UNIT:
-        parser.error('resume checkpoint must match the requested width and two-filter architecture')
+        parser.error('resume checkpoint must match the requested network shape and two-filter architecture')
     legacy_output_weights = 'actor_output_weights' in checkpoint
     saved_output_gains = 'actor_output_gains' in checkpoint
     if legacy_output_weights:
@@ -469,7 +471,7 @@ def main():
     np.random.seed(args.seed)
     low_vals = np.load(script_dir / 'LowFilterVals.npy')
     high_vals = np.load(script_dir / 'HighFilterVals.npy')
-    shape = [4, args.width, args.width, args.width, 1]
+    shape = [4] + [args.width] * args.hidden_layers + [1]
     critic_shape = [8 if args.feedback_exploration else 4, *shape[1:]]
     actor_class = PhyKAN_output_gain_actor if args.output_gains else PhyKAN_actor
     critic_class = PhyKAN_output_gain_critic if args.output_gains else PhyKAN_critic

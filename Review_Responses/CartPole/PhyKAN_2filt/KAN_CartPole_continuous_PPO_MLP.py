@@ -28,11 +28,12 @@ class PPO_MLP(nn.Module):
         return [self.net(states)]
 
 
-def mlp_parameter_count(width, input_size=4):
-    """Count actor weights and biases for the matched three-hidden-layer MLP."""
-    shape = [input_size, width, width, width, 1]
-    model = PPO_MLP(shape, 0, None, None, lr=1e-3)
-    return sum(parameter.numel() for parameter in model.filter_params)
+def mlp_parameter_count(width, input_size=4, *, hidden_layers=3):
+    """Count actor weights and biases for a fixed-width MLP."""
+    shape = [input_size] + [width] * hidden_layers + [1]
+    return sum(
+        (inputs + 1) * outputs for inputs, outputs in zip(shape, shape[1:])
+    )
 
 
 def main():

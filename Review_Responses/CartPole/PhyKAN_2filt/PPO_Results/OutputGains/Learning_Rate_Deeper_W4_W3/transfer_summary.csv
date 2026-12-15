@@ -1,0 +1,5 @@
+hidden_layers,width,condition,actor_lr,critic_lr,seeds,evaluated_seeds,fully_capped_seeds,mean_evaluation_steps
+2,4,default rates,0.001,0.001,10,10,10,500.0
+2,4,one-layer winner,0.01,0.03,10,10,9,451.61
+3,3,default rates,0.001,0.001,10,10,7,371.645
+3,3,one-layer winner,0.01,0.03,10,10,8,428.8

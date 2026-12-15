@@ -265,6 +265,28 @@ against the training log and measures the whole actor's action sensitivity on
 
 The run outputs and summaries are under `PPO_Results/Actor_Initialisation/`.
 
+### Optimised PhyKAN PPO learning rates
+
+The selected rates for the expanded learning-rate grids use output gains and
+are ranked by seeds solved, with ties broken by mean evaluation length.
+
+| Architecture | Actor rate | Critic rate | Seeds solved | Mean evaluation steps |
+| --- | ---: | ---: | ---: | ---: |
+| 1 layer, width 4 | 0.01 | 0.03 | 9/10 | 453.4 |
+| 2 layers, width 4 | 0.01 | 0.03 | 9/10 | 451.6 |
+| 3 layers, width 3 | 0.01 | 0.03 | 8/10 | 428.8 |
+
+The separate 0.001/0.001 reference for the two-layer, width-4 model solved
+10/10 seeds. The table records the selections within the expanded grids.
+
+[Learning-rate heatmaps](figures/ppo_cartpole_learning_rate_heatmaps.pdf).
+Actor and critic rates are equally spaced as discrete settings. Colour and
+cell labels show the number of seeds solved out of 10, and the outlines mark
+the selected settings. Each seed used 100,000 training steps. A seed solved
+the task when all 20 deterministic evaluation episodes reached 500 steps.
+From this directory, regenerate the figure with
+`../../.venv/bin/python plot_ppo_learning_rate_heatmaps.py`.
+
 ## Reproducibility commands
 
 Run from the repository root:

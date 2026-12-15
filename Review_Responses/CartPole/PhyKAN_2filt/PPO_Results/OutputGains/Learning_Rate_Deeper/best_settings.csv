@@ -1,0 +1,4 @@
+hidden_layers,width,actor_lr,critic_lr,seeds,fully_capped_seeds,mean_evaluation_steps,default_actor_lr,default_critic_lr,default_fully_capped_seeds,default_mean_evaluation_steps
+1,4,0.01,0.03,10,9,453.4,0.001,0.001,5,283.885
+2,2,0.005,0.05,10,6,316.84999999999997,0.001,0.001,6,321.68
+3,2,0.005,0.005,10,6,341.01,0.001,0.001,4,241.93500000000003

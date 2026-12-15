@@ -1,0 +1,15 @@
+{
+  "steps": 100000,
+  "parameters": 91,
+  "hidden_layers": 1,
+  "width": 15,
+  "seed": 8,
+  "elapsed_seconds": 53.3,
+  "mean_evaluation": 43.3,
+  "capped": 0,
+  "files": [
+    "PPO Networks, N=15, Seed=8.pt",
+    "PPO Training Trial Lengths, N=15, Seed=8.npy",
+    "PPO Evaluation Trial Lengths, N=15, Seed=8.npy"
+  ]
+}

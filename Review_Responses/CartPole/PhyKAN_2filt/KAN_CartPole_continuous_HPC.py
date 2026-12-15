@@ -8,12 +8,11 @@ Created on Wed Jun  4 14:35:33 2025
 
 import argparse
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import numpy as np
 import torch
 from CartPole_env import CartpoleEnvironment
-from cartpole_support import MAX_EPISODE_STEPS, normalise_state
+from cartpole_support import MAX_EPISODE_STEPS, normalise_state, save_ddpg_result
 from PhyKAN_Util_actorcritic import PhyKAN_actor, PhyKAN_critic
 
 NETWORK_WIDTHS = [5, 6, 7, 8, 9, 10, 15, 20, 25, 30]
@@ -43,6 +42,11 @@ def state_normalisation(state):
     return normalise_state(state)
 
 def train(inp, output_dir, report_progress=False):
+    network_width = NETWORK_WIDTHS[inp % len(NETWORK_WIDTHS)]
+    train_run(network_width, result_paths(inp, output_dir), report_progress=report_progress)
+
+
+def train_run(network_width, paths, *, actor_lr=1e-3, critic_lr=1e-2, report_progress=False):
     device = 'cpu'
     torch.set_default_device(device)
 
@@ -51,12 +55,11 @@ def train(inp, output_dir, report_progress=False):
     high_vals = np.load(source_dir / 'HighFilterVals.npy')
     env = CartpoleEnvironment()
 
-    network_width = NETWORK_WIDTHS[inp % len(NETWORK_WIDTHS)]
     actor_shape = [4, network_width, network_width, network_width, 1]
     critic_shape = [5, network_width, network_width, network_width, 1]
 
-    critic_model = PhyKAN_critic(critic_shape, 2, low_vals, high_vals, lr=1e-2)
-    actor_model = PhyKAN_actor(actor_shape, 2, low_vals, high_vals, load_model=critic_model, lr=1e-3)
+    critic_model = PhyKAN_critic(critic_shape, 2, low_vals, high_vals, lr=critic_lr)
+    actor_model = PhyKAN_actor(actor_shape, 2, low_vals, high_vals, load_model=critic_model, lr=actor_lr)
     prediction_network = PhyKAN_critic(critic_shape, 2, low_vals, high_vals, lr=1e-2)
     for layer in range(critic_model.Nlayers):
         prediction_network.filter_params[layer] = torch.clone(
@@ -148,17 +151,7 @@ def train(inp, output_dir, report_progress=False):
         if report_progress and (episode + 1) % 100 == 0:
             mean = trial_lengths[episode - 99:episode + 1].mean()
             print(f'{episode + 1}/{N_episodes} episodes, last 100 mean length {mean:.1f}', flush=True)
-    actor_path, critic_path, trial_path = result_paths(inp, output_dir)
-    with TemporaryDirectory(dir=output_dir) as temporary:
-        staged_actor, staged_critic, staged_trial = result_paths(inp, Path(temporary))
-        torch.save(actor_model, staged_actor)
-        torch.save(critic_model, staged_critic)
-        np.save(staged_trial, trial_lengths)
-        # The trial file is the completion marker. Publish it after both models.
-        trial_path.unlink(missing_ok=True)
-        staged_actor.replace(actor_path)
-        staged_critic.replace(critic_path)
-        staged_trial.replace(trial_path)
+    save_ddpg_result(paths, actor_model, critic_model, trial_lengths)
 
 
 def main():

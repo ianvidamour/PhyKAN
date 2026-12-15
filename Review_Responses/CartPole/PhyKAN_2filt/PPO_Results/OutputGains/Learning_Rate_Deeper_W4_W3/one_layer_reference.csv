@@ -1,0 +1,2 @@
+hidden_layers,width,output_gains,actor_init,actor_init_gain,value_scale,training_steps,evaluation_episodes,actor_lr,critic_lr,seeds,evaluated_seeds,numerical_failures,fully_capped_seeds,mean_evaluation_steps,seed_sd_evaluation_steps,capped_evaluation_episodes
+1,4,True,orthogonal-steep,1.3,1,100000,20,0.01,0.03,10,10,0,9,453.4,147.36213896384646,180
