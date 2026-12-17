@@ -1,0 +1,15 @@
+{
+  "job": {
+    "width": 100,
+    "actor_lr": 0.0001,
+    "critic_lr": 0.0003,
+    "seed": 1,
+    "evaluation_seed": 1001
+  },
+  "hidden_layers": 1,
+  "voltage_boundary_penalty": -1.0,
+  "actor_parameters": 601,
+  "episodes": 2000,
+  "evaluation_episodes": 100,
+  "score": 0.6215221533268592
+}

@@ -1,0 +1,15 @@
+{
+  "job": {
+    "model": "1L_2filt",
+    "width": 20,
+    "actor_lr": 0.0003,
+    "critic_lr": 0.003,
+    "seed": 1,
+    "evaluation_seed": 1001,
+    "parameter_target": null
+  },
+  "actor_parameters": 600,
+  "episodes": 2000,
+  "evaluation_episodes": 100,
+  "score": 0.5312051863584926
+}

@@ -1,0 +1,21 @@
+hidden_layers,series,rate_setting,width,parameter_count,actor_lr,critic_lr,seeds,mean_evaluation_steps,seed_sd_evaluation_steps,solved_seeds
+1,PhyKAN with output gains,Common rates,2,62,0.001,0.001,10,173.28,187.64067789261475,2
+1,PhyKAN with output gains,Common rates,3,93,0.001,0.001,10,373.46999999999997,204.3927268221102,7
+1,PhyKAN with output gains,Common rates,4,124,0.001,0.001,10,283.885,228.43118833809788,5
+1,PhyKAN with output gains,Tuned PhyKAN,4,124,0.01,0.03,10,453.4,147.36213896384646,9
+1,Tanh MLP,Common rates,10,61,0.001,0.001,10,414.45500000000004,180.5008748055132,8
+1,Tanh MLP,Common rates,15,91,0.001,0.001,10,147.385,186.0934697194456,2
+1,Tanh MLP,Common rates,20,121,0.001,0.001,10,273.485,238.82764944388012,5
+2,PhyKAN with output gains,Common rates,2,86,0.001,0.001,10,321.68,230.40207030319843,6
+2,PhyKAN with output gains,Common rates,3,147,0.001,0.001,10,454.975,142.38155164908127,9
+2,PhyKAN with output gains,Common rates,4,220,0.001,0.001,10,500.0,0.0,10
+2,Tanh MLP,Common rates,6,79,0.001,0.001,10,500.0,0.0,10
+2,Tanh MLP,Common rates,9,145,0.001,0.001,10,500.0,0.0,10
+2,Tanh MLP,Common rates,12,229,0.001,0.001,10,500.0,0.0,10
+3,PhyKAN with output gains,Common rates,2,110,0.001,0.001,10,241.935,223.80907420040958,4
+3,PhyKAN with output gains,Common rates,3,201,0.001,0.001,10,371.645,206.94965363316965,7
+3,PhyKAN with output gains,Common rates,4,316,0.001,0.001,10,450.73999999999995,155.77379753989436,9
+3,PhyKAN with output gains,Tuned PhyKAN,3,201,0.01,0.03,10,428.8,150.9863569995647,8
+3,Tanh MLP,Common rates,6,121,0.001,0.001,10,500.0,0.0,10
+3,Tanh MLP,Common rates,8,193,0.001,0.001,10,500.0,0.0,10
+3,Tanh MLP,Common rates,11,331,0.001,0.001,10,500.0,0.0,10

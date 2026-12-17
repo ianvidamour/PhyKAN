@@ -1,0 +1,67 @@
+{
+  "training_episodes": 10,
+  "evaluation_episodes": 20,
+  "width": 20,
+  "actor_lr": 0.001,
+  "critic_lr": 0.01,
+  "torch_version": "2.9.1+cu128",
+  "runs": [
+    {
+      "architecture": "1L_2filt",
+      "training_seed": 0,
+      "evaluation_seed": 1000,
+      "actor_parameters": 600,
+      "current_sweep_score": 0.6567595357124009,
+      "current_optimisation_score": 0.6567595357124009,
+      "archived_sigmoid_sweep_score": 0.6567596145803571,
+      "max_filter_delta_current_sweep_vs_optimisation": {
+        "actor": 0.0,
+        "critic": 0.0,
+        "prediction": 0.0
+      },
+      "max_filter_delta_current_sweep_vs_archived_sigmoid": {
+        "actor": 4.887580871582031e-06,
+        "critic": 0.0002415776252746582,
+        "prediction": 6.556510925292969e-06
+      }
+    },
+    {
+      "architecture": "1L_2filt",
+      "training_seed": 1,
+      "evaluation_seed": 1001,
+      "actor_parameters": 600,
+      "current_sweep_score": 0.5559314298236556,
+      "current_optimisation_score": 0.5559314298236556,
+      "archived_sigmoid_sweep_score": 0.5559314865463827,
+      "max_filter_delta_current_sweep_vs_optimisation": {
+        "actor": 0.0,
+        "critic": 0.0,
+        "prediction": 0.0
+      },
+      "max_filter_delta_current_sweep_vs_archived_sigmoid": {
+        "actor": 7.748603820800781e-07,
+        "critic": 3.2901763916015625e-05,
+        "prediction": 3.933906555175781e-06
+      }
+    },
+    {
+      "architecture": "2L_2filt",
+      "training_seed": 1,
+      "evaluation_seed": 1001,
+      "actor_parameters": 3000,
+      "current_sweep_score": 0.5100641298274676,
+      "current_optimisation_score": 0.5100641298274676,
+      "archived_sigmoid_sweep_score": 0.5100641416316589,
+      "max_filter_delta_current_sweep_vs_optimisation": {
+        "actor": 0.0,
+        "critic": 0.0,
+        "prediction": 0.0
+      },
+      "max_filter_delta_current_sweep_vs_archived_sigmoid": {
+        "actor": 1.0728836059570312e-06,
+        "critic": 2.0444393157958984e-05,
+        "prediction": 3.337860107421875e-06
+      }
+    }
+  ]
+}

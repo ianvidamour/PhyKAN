@@ -119,6 +119,10 @@ def evaluate_saved_filters(script_dir, show=True):
             model_path = (
                 script_dir
                 / 'HPC_Data'
+                / 'Control'
+                / 'Matched_Penalty'
+                / 'KANs'
+                / '1L_6filt'
                 / f'Actor network, PV Control, Matched_Penalty, N={network_width}, run {run}.pt'
             )
             edge_responses = np.load(edge_path, allow_pickle=True)

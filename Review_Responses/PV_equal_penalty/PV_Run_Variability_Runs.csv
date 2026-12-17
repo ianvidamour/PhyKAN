@@ -1,0 +1,783 @@
+stage,architecture,width,actor_parameters,actor_lr,critic_lr,run_label,training_seed,evaluation_seed,episodes,evaluation_episodes,score,round,error,source
+historical,1L_6filt,2,180,0.001,0.01,0,,0,2000,100,0.6325474859640581,,,PV_KAN_scores.npy
+historical,1L_6filt,2,180,0.001,0.01,1,,1,2000,100,0.5457719971655329,,,PV_KAN_scores.npy
+historical,1L_6filt,2,180,0.001,0.01,2,,2,2000,100,0.6258217906297966,,,PV_KAN_scores.npy
+historical,1L_6filt,2,180,0.001,0.01,3,,3,2000,100,0.5820038218567677,,,PV_KAN_scores.npy
+historical,1L_6filt,2,180,0.001,0.01,4,,4,2000,100,0.7984433869199152,,,PV_KAN_scores.npy
+historical,1L_6filt,2,180,0.001,0.01,5,,5,2000,100,0.626162554832579,,,PV_KAN_scores.npy
+historical,1L_6filt,2,180,0.001,0.01,6,,6,2000,100,0.9012103487810367,,,PV_KAN_scores.npy
+historical,1L_6filt,2,180,0.001,0.01,7,,7,2000,100,0.9023363454058864,,,PV_KAN_scores.npy
+historical,1L_6filt,2,180,0.001,0.01,8,,8,2000,100,0.8118722856095979,,,PV_KAN_scores.npy
+historical,1L_6filt,2,180,0.001,0.01,9,,9,2000,100,0.4944485855467153,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,0,,0,2000,100,0.8238910431293389,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,1,,1,2000,100,0.8956058631490706,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,2,,2,2000,100,0.7160429902909853,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,3,,3,2000,100,0.8774374023020325,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,4,,4,2000,100,0.8944388926998614,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,5,,5,2000,100,0.64723196383906,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,6,,6,2000,100,0.8843805233345893,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,7,,7,2000,100,0.8193714264714583,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,8,,8,2000,100,0.921715734306565,,,PV_KAN_scores.npy
+historical,1L_6filt,3,270,0.001,0.01,9,,9,2000,100,0.7403764827709913,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,0,,0,2000,100,0.8058656920109109,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,1,,1,2000,100,0.6713075385183934,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,2,,2,2000,100,0.9223147545114802,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,3,,3,2000,100,0.9103243417667213,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,4,,4,2000,100,0.683573482035926,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,5,,5,2000,100,0.8167028737704244,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,6,,6,2000,100,0.9422204499566749,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,7,,7,2000,100,0.8249814782119401,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,8,,8,2000,100,0.9249172586039109,,,PV_KAN_scores.npy
+historical,1L_6filt,4,360,0.001,0.01,9,,9,2000,100,0.7764170837010279,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,0,,0,2000,100,0.9455989020665452,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,1,,1,2000,100,0.9346097402685669,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,2,,2,2000,100,0.7040159883721939,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,3,,3,2000,100,0.9323805479286615,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,4,,4,2000,100,0.8220427001547986,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,5,,5,2000,100,0.6656952901801131,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,6,,6,2000,100,0.9125720470907916,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,7,,7,2000,100,0.7945938463662451,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,8,,8,2000,100,0.9449240703024673,,,PV_KAN_scores.npy
+historical,1L_6filt,5,450,0.001,0.01,9,,9,2000,100,0.8976373831465846,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,0,,0,2000,100,0.8103011779265682,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,1,,1,2000,100,0.8629216985483125,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,2,,2,2000,100,0.8434178977795489,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,3,,3,2000,100,0.9430697879835819,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,4,,4,2000,100,0.844300130181353,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,5,,5,2000,100,0.6248469139442363,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,6,,6,2000,100,0.842285053690602,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,7,,7,2000,100,0.9127396166605801,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,8,,8,2000,100,0.7722529270366565,,,PV_KAN_scores.npy
+historical,1L_6filt,6,540,0.001,0.01,9,,9,2000,100,0.8421340252762262,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,0,,0,2000,100,0.8546713620176039,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,1,,1,2000,100,0.908283297401487,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,2,,2,2000,100,0.6667551643529052,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,3,,3,2000,100,0.6345915399537985,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,4,,4,2000,100,0.9069964417387927,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,5,,5,2000,100,0.95240510863752,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,6,,6,2000,100,0.8989789187047189,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,7,,7,2000,100,0.9345242248515233,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,8,,8,2000,100,0.8575881264890738,,,PV_KAN_scores.npy
+historical,1L_6filt,7,630,0.001,0.01,9,,9,2000,100,0.7993325828320583,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,0,,0,2000,100,0.9502024904870963,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,1,,1,2000,100,0.8174326353125418,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,2,,2,2000,100,0.7315620293063185,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,3,,3,2000,100,0.8122941052097409,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,4,,4,2000,100,0.9640307667048559,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,5,,5,2000,100,0.7713975664330017,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,6,,6,2000,100,0.7901215094991835,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,7,,7,2000,100,0.6884056560655932,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,8,,8,2000,100,0.782124788482129,,,PV_KAN_scores.npy
+historical,1L_6filt,8,720,0.001,0.01,9,,9,2000,100,0.9097586950789007,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,0,,0,2000,100,0.9540815324461606,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,1,,1,2000,100,0.8445466077805189,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,2,,2,2000,100,0.9481880352788551,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,3,,3,2000,100,0.8577969122351603,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,4,,4,2000,100,0.9480564387340807,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,5,,5,2000,100,0.95646333637848,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,6,,6,2000,100,0.8977548759864895,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,7,,7,2000,100,0.9357813214992793,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,8,,8,2000,100,0.8743703882536782,,,PV_KAN_scores.npy
+historical,1L_6filt,9,810,0.001,0.01,9,,9,2000,100,0.9516629924317945,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,0,,0,2000,100,0.8801414185712059,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,1,,1,2000,100,0.8220245492309693,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,2,,2,2000,100,0.8061295125571081,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,3,,3,2000,100,0.9522464012771232,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,4,,4,2000,100,0.849427998096986,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,5,,5,2000,100,0.8971998768642705,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,6,,6,2000,100,0.9327663577789366,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,7,,7,2000,100,0.8775080897034873,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,8,,8,2000,100,0.8553625891123027,,,PV_KAN_scores.npy
+historical,1L_6filt,10,900,0.001,0.01,9,,9,2000,100,0.9330095353167378,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,0,,0,2000,100,0.9589240716514376,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,1,,1,2000,100,0.9446763223381341,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,2,,2,2000,100,0.8894231676794214,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,3,,3,2000,100,0.9072900541305569,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,4,,4,2000,100,0.7036420919894291,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,5,,5,2000,100,0.9130767025229122,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,6,,6,2000,100,0.9524988134267492,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,7,,7,2000,100,0.9579876114564321,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,8,,8,2000,100,0.8883328936441892,,,PV_KAN_scores.npy
+historical,1L_6filt,12,1080,0.001,0.01,9,,9,2000,100,0.8360082812098555,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,0,,0,2000,100,0.9472584546554077,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,1,,1,2000,100,0.836618320849571,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,2,,2,2000,100,0.8816016062013127,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,3,,3,2000,100,0.910300858729705,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,4,,4,2000,100,0.8569000870116195,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,5,,5,2000,100,0.9553586308612939,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,6,,6,2000,100,0.8219771958519415,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,7,,7,2000,100,0.9625663780117241,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,8,,8,2000,100,0.9027731657008515,,,PV_KAN_scores.npy
+historical,1L_6filt,15,1350,0.001,0.01,9,,9,2000,100,0.8661051417009624,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,0,,0,2000,100,0.9495841726603967,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,1,,1,2000,100,0.8888681733941967,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,2,,2,2000,100,0.9483377517088556,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,3,,3,2000,100,0.8742496045704317,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,4,,4,2000,100,0.868385797433864,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,5,,5,2000,100,0.8378294802338011,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,6,,6,2000,100,0.9648528684140268,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,7,,7,2000,100,0.9568771991387699,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,8,,8,2000,100,0.9387793259659257,,,PV_KAN_scores.npy
+historical,1L_6filt,20,1800,0.001,0.01,9,,9,2000,100,0.9484001168146453,,,PV_KAN_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,0,,0,2000,100,0.6357246482130336,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,1,,1,2000,100,0.5365359534812422,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,2,,2,2000,100,0.6526916095667252,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,3,,3,2000,100,0.4835098891077575,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,4,,4,2000,100,0.6100292459984176,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,5,,5,2000,100,0.5992309522930686,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,6,,6,2000,100,0.6430252383997223,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,7,,7,2000,100,0.6736553067679358,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,8,,8,2000,100,0.7312238567692713,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,2,180,0.001,0.01,9,,9,2000,100,0.6435175999882025,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,0,,0,2000,100,0.6435304166265543,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,1,,1,2000,100,0.5806590396106123,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,2,,2,2000,100,0.6521665889438062,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,3,,3,2000,100,0.5658602529965828,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,4,,4,2000,100,0.6128730301203514,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,5,,5,2000,100,0.4938265803775152,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,6,,6,2000,100,0.7175164428363837,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,7,,7,2000,100,0.6794366371250697,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,8,,8,2000,100,0.6604629573157564,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,3,270,0.001,0.01,9,,9,2000,100,0.7233560299898036,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,0,,0,2000,100,0.6446678900964986,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,1,,1,2000,100,0.4471002726555794,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,2,,2,2000,100,0.6627196657000103,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,3,,3,2000,100,0.7362462125056325,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,4,,4,2000,100,0.3310028115384418,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,5,,5,2000,100,0.6270605341148164,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,6,,6,2000,100,0.6460694484752281,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,7,,7,2000,100,0.8318730831308556,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,8,,8,2000,100,0.6807606464007145,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,4,360,0.001,0.01,9,,9,2000,100,0.5965936611763741,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,0,,0,2000,100,0.566019260329277,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,1,,1,2000,100,0.6228603441972826,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,2,,2,2000,100,0.550740290436503,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,3,,3,2000,100,0.6770027002690435,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,4,,4,2000,100,0.6654503540969167,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,5,,5,2000,100,0.7201810463998554,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,6,,6,2000,100,0.666015335487815,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,7,,7,2000,100,0.851985675077293,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,8,,8,2000,100,0.5463455760025059,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,5,450,0.001,0.01,9,,9,2000,100,0.7447890291896241,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,0,,0,2000,100,0.6455414413879599,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,1,,1,2000,100,0.7379320896078053,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,2,,2,2000,100,0.5347594709681492,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,3,,3,2000,100,0.7012845693603691,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,4,,4,2000,100,0.6506570062611597,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,5,,5,2000,100,0.5758068496012723,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,6,,6,2000,100,0.5897461785945247,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,7,,7,2000,100,0.621722413944988,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,8,,8,2000,100,0.5025997227282438,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,6,540,0.001,0.01,9,,9,2000,100,0.6192784003477674,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,0,,0,2000,100,0.42622211528931525,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,1,,1,2000,100,0.8350447440471837,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,2,,2,2000,100,0.7245442372646252,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,3,,3,2000,100,0.8394086700065541,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,4,,4,2000,100,0.6526048397500764,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,5,,5,2000,100,0.6234994867140327,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,6,,6,2000,100,0.7005169611960776,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,7,,7,2000,100,0.7474329752019356,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,8,,8,2000,100,0.7575008756721668,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,7,630,0.001,0.01,9,,9,2000,100,0.7453440944578658,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,0,,0,2000,100,0.7168825728992577,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,1,,1,2000,100,0.6365499275697408,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,2,,2,2000,100,0.8274525648795391,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,3,,3,2000,100,0.6958563752249514,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,4,,4,2000,100,0.7353769984684853,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,5,,5,2000,100,0.6015623976388632,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,6,,6,2000,100,0.7666122615239814,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,7,,7,2000,100,0.7613810807567214,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,8,,8,2000,100,0.8094725714262606,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,8,720,0.001,0.01,9,,9,2000,100,0.7366144693313516,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,0,,0,2000,100,0.6963261906823303,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,1,,1,2000,100,0.5813643797681086,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,2,,2,2000,100,0.825580719500797,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,3,,3,2000,100,0.8370631349561496,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,4,,4,2000,100,0.8557864851372589,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,5,,5,2000,100,0.5917551930145637,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,6,,6,2000,100,0.8596460288612137,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,7,,7,2000,100,0.4157757668750851,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,8,,8,2000,100,0.8258556171488622,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,9,810,0.001,0.01,9,,9,2000,100,0.7948200242254042,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,0,,0,2000,100,0.7231892249136124,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,1,,1,2000,100,0.9152296902450469,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,2,,2,2000,100,0.9216127083321445,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,3,,3,2000,100,0.7367889938289999,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,4,,4,2000,100,0.8421659405281063,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,5,,5,2000,100,0.7748867099768946,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,6,,6,2000,100,0.7333710507032011,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,7,,7,2000,100,0.843826768632441,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,8,,8,2000,100,0.6007584935068596,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,10,900,0.001,0.01,9,,9,2000,100,0.7146643781963512,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,0,,0,2000,100,0.86388970273738,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,1,,1,2000,100,0.7436639442462011,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,2,,2,2000,100,0.8109827464451009,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,3,,3,2000,100,0.7604056692861099,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,4,,4,2000,100,0.7424233301531992,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,5,,5,2000,100,0.7626179588328731,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,6,,6,2000,100,0.8342918208012591,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,7,,7,2000,100,0.9083064628739952,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,8,,8,2000,100,0.7213106007019785,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,12,1080,0.001,0.01,9,,9,2000,100,0.7339249119490452,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,0,,0,2000,100,0.8715683140511579,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,1,,1,2000,100,0.6478018775179889,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,2,,2,2000,100,0.783095569852263,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,3,,3,2000,100,0.7744437275445683,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,4,,4,2000,100,0.9381994334970808,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,5,,5,2000,100,0.7390247408942133,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,6,,6,2000,100,0.9026223033553855,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,7,,7,2000,100,0.826386811951141,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,8,,8,2000,100,0.8860478754926426,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,15,1350,0.001,0.01,9,,9,2000,100,0.6003437518584761,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,0,,0,2000,100,0.7267306588263779,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,1,,1,2000,100,0.8584144585030803,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,2,,2,2000,100,0.8343504994290353,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,3,,3,2000,100,0.8636671435639667,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,4,,4,2000,100,0.8332876268875815,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,5,,5,2000,100,0.8710563390372346,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,6,,6,2000,100,0.808413472200156,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,7,,7,2000,100,0.7856711651849869,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,8,,8,2000,100,0.8182542285793456,,,PV_KAN_Matched_Penalty_scores.npy
+matched_label_control,1L_6filt,20,1800,0.001,0.01,9,,9,2000,100,0.9467749943243813,,,PV_KAN_Matched_Penalty_scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,0,,0,2000,100,0.6320271322886876,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,1,,1,2000,100,0.4680561294726456,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,2,,2,2000,100,0.21805149254017228,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,3,,3,2000,100,0.5936027730554526,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,4,,4,2000,100,0.5841119335142638,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,5,,5,2000,100,0.4270032142579325,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,6,,6,2000,100,0.6263437594868853,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,7,,7,2000,100,0.6983041896697978,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,8,,8,2000,100,0.6198276378523281,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,2,60,0.001,0.01,9,,9,2000,100,0.30372194325572904,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,0,,0,2000,100,0.8045983720429168,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,1,,1,2000,100,0.5508425349474291,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,2,,2,2000,100,0.7998044277050356,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,3,,3,2000,100,0.8193635031244471,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,4,,4,2000,100,0.5803260217509565,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,5,,5,2000,100,0.592276799980259,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,6,,6,2000,100,0.6396024468259948,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,7,,7,2000,100,0.7222481891363717,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,8,,8,2000,100,0.7825567632479442,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,3,90,0.001,0.01,9,,9,2000,100,0.42757774696584877,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,0,,0,2000,100,0.2636699946804339,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,1,,1,2000,100,0.5648628001945296,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,2,,2,2000,100,0.7050474881830527,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,3,,3,2000,100,0.46066470024355555,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,4,,4,2000,100,0.8525973680541178,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,5,,5,2000,100,0.5407941327179537,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,6,,6,2000,100,0.6102196945777072,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,7,,7,2000,100,0.8137669724336165,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,8,,8,2000,100,0.8007758307556139,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,4,120,0.001,0.01,9,,9,2000,100,0.8141468357226718,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,0,,0,2000,100,0.8410456454396384,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,1,,1,2000,100,0.7976197095671838,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,2,,2,2000,100,0.721844558814948,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,3,,3,2000,100,0.8514115667772395,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,4,,4,2000,100,0.887443386501284,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,5,,5,2000,100,0.5149601478689012,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,6,,6,2000,100,0.6712537876603976,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,7,,7,2000,100,0.8011998533214443,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,8,,8,2000,100,0.7341297944557407,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,5,150,0.001,0.01,9,,9,2000,100,0.8258554928486614,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,0,,0,2000,100,0.7122322867355956,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,1,,1,2000,100,0.7837151018064468,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,2,,2,2000,100,0.8113371837846006,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,3,,3,2000,100,0.7153588177114252,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,4,,4,2000,100,0.8911242261177185,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,5,,5,2000,100,0.7908341974139839,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,6,,6,2000,100,0.8296331405752242,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,7,,7,2000,100,0.6195219729511204,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,8,,8,2000,100,0.6125942566215777,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,6,180,0.001,0.01,9,,9,2000,100,0.7341141629898209,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,0,,0,2000,100,0.8477040253393482,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,1,,1,2000,100,0.8848436284500418,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,2,,2,2000,100,0.7654229588158299,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,3,,3,2000,100,0.8708871582651048,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,4,,4,2000,100,0.8892965976018951,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,5,,5,2000,100,0.8836692621159346,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,6,,6,2000,100,0.795666145985775,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,7,,7,2000,100,0.7841269051635353,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,8,,8,2000,100,0.6533614973641911,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,7,210,0.001,0.01,9,,9,2000,100,0.6264547049880075,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,0,,0,2000,100,0.800525934002613,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,1,,1,2000,100,0.9050557456796494,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,2,,2,2000,100,0.8096765438666934,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,3,,3,2000,100,0.9073020870625946,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,4,,4,2000,100,0.822856878150951,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,5,,5,2000,100,0.5549865058886786,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,6,,6,2000,100,0.8215278051096533,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,7,,7,2000,100,0.8816261953711174,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,8,,8,2000,100,0.8050391218979962,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,8,240,0.001,0.01,9,,9,2000,100,0.7561866133618826,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,0,,0,2000,100,0.8937464217344548,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,1,,1,2000,100,0.5640763111852581,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,2,,2,2000,100,0.470260178262888,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,3,,3,2000,100,0.8630418758635742,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,4,,4,2000,100,0.8079136633020652,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,5,,5,2000,100,0.6916372028084098,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,6,,6,2000,100,0.9238109598337428,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,7,,7,2000,100,0.8371578037452457,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,8,,8,2000,100,0.8059283865319545,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,9,270,0.001,0.01,9,,9,2000,100,0.8908640622137369,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,0,,0,2000,100,0.9104907612592078,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,1,,1,2000,100,0.7864450532255995,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,2,,2,2000,100,0.6116246478213886,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,3,,3,2000,100,0.8211998399904076,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,4,,4,2000,100,0.32417949774682114,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,5,,5,2000,100,0.921885110287004,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,6,,6,2000,100,0.8771637432729379,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,7,,7,2000,100,0.2097519763521943,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,8,,8,2000,100,0.8953058039045898,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,10,300,0.001,0.01,9,,9,2000,100,0.8231175454192242,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,0,,0,2000,100,0.925597777273709,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,1,,1,2000,100,0.8963518308110457,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,2,,2,2000,100,0.8991648726780676,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,3,,3,2000,100,0.8821928462571552,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,4,,4,2000,100,0.8326070390362535,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,5,,5,2000,100,0.4381347860576403,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,6,,6,2000,100,0.9294406407778731,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,7,,7,2000,100,0.8074418012429373,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,8,,8,2000,100,0.9248744608739837,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,12,360,0.001,0.01,9,,9,2000,100,0.8931075547745445,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,0,,0,2000,100,0.9052402310797721,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,1,,1,2000,100,0.8155692251130345,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,2,,2,2000,100,0.9206410406770671,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,3,,3,2000,100,0.8581470177024273,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,4,,4,2000,100,0.909417405167654,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,5,,5,2000,100,0.8047597038617663,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,6,,6,2000,100,0.8417165116257059,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,7,,7,2000,100,0.7840108140400531,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,8,,8,2000,100,0.932586744091471,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,15,450,0.001,0.01,9,,9,2000,100,0.8026738455727568,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,0,,0,2000,100,0.9284068156781677,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,1,,1,2000,100,0.8646046515993582,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,2,,2,2000,100,0.8595599574411232,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,3,,3,2000,100,0.9481745806199389,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,4,,4,2000,100,0.9523268835207398,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,5,,5,2000,100,0.8107241912015529,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,6,,6,2000,100,0.8107530866129526,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,7,,7,2000,100,0.9301373924396081,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,8,,8,2000,100,0.8034955204789495,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,1L_2filt,20,600,0.001,0.01,9,,9,2000,100,0.9316865239172227,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,0,,0,2000,100,0.6850274600051313,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,1,,1,2000,100,0.4230619602470293,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,2,,2,2000,100,0.2838951802298179,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,3,,3,2000,100,0.608283652264489,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,4,,4,2000,100,0.5976398597228044,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,5,,5,2000,100,0.7452734134869788,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,6,,6,2000,100,0.6263295390386684,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,7,,7,2000,100,0.72679569035802,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,8,,8,2000,100,0.6120992297735278,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,2,84,0.001,0.01,9,,9,2000,100,0.7837428602234288,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,0,,0,2000,100,0.43047771597722273,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,1,,1,2000,100,0.7852039264006244,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,2,,2,2000,100,0.8520547406209831,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,3,,3,2000,100,0.8064027312875764,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,4,,4,2000,100,0.6678610594738791,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,5,,5,2000,100,0.8231004452858625,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,6,,6,2000,100,0.8960983955711562,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,7,,7,2000,100,0.6724095568465431,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,8,,8,2000,100,0.7956624791778973,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,3,144,0.001,0.01,9,,9,2000,100,0.7870330657718414,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,0,,0,2000,100,0.7179066441402404,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,1,,1,2000,100,0.8731693342893452,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,2,,2,2000,100,0.8718460564394834,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,3,,3,2000,100,0.7363382291757888,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,4,,4,2000,100,0.8369238547479292,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,5,,5,2000,100,0.740190332489068,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,6,,6,2000,100,0.8333956658624452,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,7,,7,2000,100,0.9200465979199025,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,8,,8,2000,100,0.7270231845822103,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,4,216,0.001,0.01,9,,9,2000,100,0.8362206500200622,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,0,,0,2000,100,0.8985293490869039,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,1,,1,2000,100,0.8877908491620663,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,2,,2,2000,100,0.7691464585233997,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,3,,3,2000,100,0.9092090994728049,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,4,,4,2000,100,0.6478858046836266,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,5,,5,2000,100,0.8349114124060556,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,6,,6,2000,100,0.86136027209683,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,7,,7,2000,100,0.8005295537119372,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,8,,8,2000,100,0.8966307858817304,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,5,300,0.001,0.01,9,,9,2000,100,0.2789864298160901,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,0,,0,2000,100,0.8029214097397542,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,1,,1,2000,100,0.8165256275390983,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,2,,2,2000,100,0.9120583986082573,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,3,,3,2000,100,0.890903134060995,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,4,,4,2000,100,0.5300670985690119,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,5,,5,2000,100,0.8760504689480827,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,6,,6,2000,100,0.7480564710144025,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,7,,7,2000,100,0.2594731451060122,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,8,,8,2000,100,0.9098325321581284,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,6,396,0.001,0.01,9,,9,2000,100,0.8981911305191264,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,0,,0,2000,100,0.837160968191514,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,1,,1,2000,100,0.8290065752955108,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,2,,2,2000,100,0.7244993936951822,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,3,,3,2000,100,0.8139589667584756,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,4,,4,2000,100,0.8734166418829767,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,5,,5,2000,100,0.8794833974297258,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,6,,6,2000,100,0.8266119589724086,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,7,,7,2000,100,0.9254714129306687,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,8,,8,2000,100,0.7961350684528995,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,7,504,0.001,0.01,9,,9,2000,100,0.846602499310571,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,0,,0,2000,100,0.8391572311925747,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,1,,1,2000,100,0.9217341212924627,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,2,,2,2000,100,0.7978301261531828,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,3,,3,2000,100,0.8866841594945919,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,4,,4,2000,100,0.7596403851890302,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,5,,5,2000,100,0.8706288912255776,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,6,,6,2000,100,0.9226725380197293,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,7,,7,2000,100,0.7803235107155533,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,8,,8,2000,100,0.8816531149829082,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,8,624,0.001,0.01,9,,9,2000,100,0.8772213539785529,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,0,,0,2000,100,0.8761463053891739,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,1,,1,2000,100,0.8455575964991453,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,2,,2,2000,100,0.9292895588028314,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,3,,3,2000,100,0.7789150220698684,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,4,,4,2000,100,0.89171795807593,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,5,,5,2000,100,0.9281117545153674,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,6,,6,2000,100,0.9019273555685303,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,7,,7,2000,100,0.9159139619989218,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,8,,8,2000,100,0.7863307294857593,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,9,756,0.001,0.01,9,,9,2000,100,0.6228177598359455,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,0,,0,2000,100,0.8990200907583205,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,1,,1,2000,100,0.8680486743116137,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,2,,2,2000,100,0.8005308454372375,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,3,,3,2000,100,0.9120090043647593,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,4,,4,2000,100,0.6949959056268034,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,5,,5,2000,100,0.9069402095102062,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,6,,6,2000,100,0.8805945964184246,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,7,,7,2000,100,0.8953035003331175,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,8,,8,2000,100,0.8877162718814247,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,10,900,0.001,0.01,9,,9,2000,100,0.865990359082766,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,0,,0,2000,100,0.8324067922871744,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,1,,1,2000,100,0.9261895244373101,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,2,,2,2000,100,0.7478928204126701,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,3,,3,2000,100,0.7190323618682574,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,4,,4,2000,100,0.8824745300497565,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,5,,5,2000,100,0.8536368168171058,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,6,,6,2000,100,0.8368443821466991,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,7,,7,2000,100,0.862031304197269,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,8,,8,2000,100,0.9280179669511287,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,12,1224,0.001,0.01,9,,9,2000,100,0.9150054599789024,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,0,,0,2000,100,0.9310966205274362,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,1,,1,2000,100,0.8527874654196862,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,2,,2,2000,100,0.8948028266914677,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,3,,3,2000,100,0.8264774988685265,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,4,,4,2000,100,0.940339053907917,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,5,,5,2000,100,0.8949216859857798,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,6,,6,2000,100,0.8138242261051488,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,7,,7,2000,100,0.9104076587120615,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,8,,8,2000,100,0.8606887966293678,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,15,1800,0.001,0.01,9,,9,2000,100,0.8226565478113181,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,0,,0,2000,100,0.928617774252875,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,1,,1,2000,100,0.8905361522218013,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,2,,2,2000,100,0.7908012224991023,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,3,,3,2000,100,0.8444480000612263,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,4,,4,2000,100,0.9012516034774798,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,5,,5,2000,100,0.8531608860238152,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,6,,6,2000,100,0.8340226388778719,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,7,,7,2000,100,0.9039142294607384,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,8,,8,2000,100,0.8707748686107349,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+sweep,2L_2filt,20,3000,0.001,0.01,9,,9,2000,100,0.8735266950414201,,,HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/scores.npy
+adaptive,1L_2filt,20,600,0.0003,0.1,,0,1000,2000,100,0.8440865673859043,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/adaptive/round_001/000.json
+adaptive,1L_2filt,20,600,0.0003,0.1,,1,1001,2000,100,0.6993830116222735,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/adaptive/round_001/001.json
+adaptive,1L_2filt,20,600,0.0003,0.1,,2,1002,2000,100,0.6061002242087047,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/adaptive/round_001/002.json
+adaptive,1L_2filt,20,600,0.001,0.1,,0,1000,2000,100,0.24476472207329092,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/adaptive/round_001/003.json
+adaptive,1L_2filt,20,600,0.001,0.1,,1,1001,2000,100,0.7823098799629287,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/adaptive/round_001/004.json
+adaptive,1L_2filt,20,600,0.001,0.1,,2,1002,2000,100,0.7734082475630675,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/adaptive/round_001/005.json
+adaptive,1L_2filt,20,600,0.003,0.1,,0,1000,2000,100,0.25253541261884344,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/adaptive/round_001/006.json
+adaptive,1L_2filt,20,600,0.003,0.1,,1,1001,2000,100,0.3574192685442761,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/adaptive/round_001/007.json
+adaptive,1L_2filt,20,600,0.003,0.1,,2,1002,2000,100,0.3276405416655136,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/adaptive/round_001/008.json
+tuning,1L_2filt,20,600,0.001,0.01,,0,1000,2000,100,0.8319749232153594,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/000.json
+tuning,1L_2filt,20,600,0.001,0.01,,1,1001,2000,100,0.32501011992963896,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/001.json
+tuning,1L_2filt,20,600,0.001,0.01,,2,1002,2000,100,0.907718714008665,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/002.json
+tuning,1L_2filt,20,600,0.001,0.003,,0,1000,2000,100,0.9188911113482519,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/003.json
+tuning,1L_2filt,20,600,0.001,0.003,,1,1001,2000,100,0.5448021754738464,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/004.json
+tuning,1L_2filt,20,600,0.001,0.003,,2,1002,2000,100,0.9425627632359305,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/005.json
+tuning,1L_2filt,20,600,0.001,0.03,,0,1000,2000,100,0.9198743608549278,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/006.json
+tuning,1L_2filt,20,600,0.001,0.03,,1,1001,2000,100,0.9384394222566841,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/007.json
+tuning,1L_2filt,20,600,0.001,0.03,,2,1002,2000,100,0.8295300874184286,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/008.json
+tuning,1L_2filt,20,600,0.0003,0.01,,0,1000,2000,100,0.9244164666275627,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/009.json
+tuning,1L_2filt,20,600,0.0003,0.01,,1,1001,2000,100,0.8726285345495443,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/010.json
+tuning,1L_2filt,20,600,0.0003,0.01,,2,1002,2000,100,0.7189415933371432,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/011.json
+tuning,1L_2filt,20,600,0.0003,0.003,,0,1000,2000,100,0.9315871548954747,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/012.json
+tuning,1L_2filt,20,600,0.0003,0.003,,1,1001,2000,100,0.5312051863584926,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/013.json
+tuning,1L_2filt,20,600,0.0003,0.003,,2,1002,2000,100,0.6441573720673204,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/014.json
+tuning,1L_2filt,20,600,0.0003,0.03,,0,1000,2000,100,0.9161507816860593,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/015.json
+tuning,1L_2filt,20,600,0.0003,0.03,,1,1001,2000,100,0.619918203195277,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/016.json
+tuning,1L_2filt,20,600,0.0003,0.03,,2,1002,2000,100,0.8731548262175154,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/017.json
+tuning,1L_2filt,20,600,0.003,0.01,,0,1000,2000,100,0.368533069081399,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/018.json
+tuning,1L_2filt,20,600,0.003,0.01,,1,1001,2000,100,0.665691935348492,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/019.json
+tuning,1L_2filt,20,600,0.003,0.01,,2,1002,2000,100,0.32514243202256127,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/020.json
+tuning,1L_2filt,20,600,0.003,0.003,,0,1000,2000,100,0.8572105826439868,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/021.json
+tuning,1L_2filt,20,600,0.003,0.003,,1,1001,2000,100,0.4835081250050039,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/022.json
+tuning,1L_2filt,20,600,0.003,0.003,,2,1002,2000,100,0.8027312422927522,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/023.json
+tuning,1L_2filt,20,600,0.003,0.03,,0,1000,2000,100,0.3610734871361305,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/024.json
+tuning,1L_2filt,20,600,0.003,0.03,,1,1001,2000,100,0.3958742952296956,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/025.json
+tuning,1L_2filt,20,600,0.003,0.03,,2,1002,2000,100,0.31690249232448114,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_2filt/tuning/026.json
+adaptive,2L_2filt,20,3000,0.0003,0.1,,0,1000,2000,100,0.5079465397028535,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/adaptive/round_001/000.json
+adaptive,2L_2filt,20,3000,0.0003,0.1,,1,1001,2000,100,0.7205651011798717,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/adaptive/round_001/001.json
+adaptive,2L_2filt,20,3000,0.0003,0.1,,2,1002,2000,100,0.8181164100141387,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/adaptive/round_001/002.json
+adaptive,2L_2filt,20,3000,0.001,0.1,,0,1000,2000,100,0.7928921278955692,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/adaptive/round_001/003.json
+adaptive,2L_2filt,20,3000,0.001,0.1,,1,1001,2000,100,0.47212729136229825,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/adaptive/round_001/004.json
+adaptive,2L_2filt,20,3000,0.001,0.1,,2,1002,2000,100,0.7223682309788706,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/adaptive/round_001/005.json
+adaptive,2L_2filt,20,3000,0.003,0.1,,0,1000,2000,100,0.6725745430438242,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/adaptive/round_001/006.json
+adaptive,2L_2filt,20,3000,0.003,0.1,,1,1001,2000,100,0.6528904159074378,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/adaptive/round_001/007.json
+adaptive,2L_2filt,20,3000,0.003,0.1,,2,1002,2000,100,0.6644197927614763,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/adaptive/round_001/008.json
+tuning,2L_2filt,20,3000,0.001,0.01,,0,1000,2000,100,0.9422019347980808,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/027.json
+tuning,2L_2filt,20,3000,0.001,0.01,,1,1001,2000,100,0.44425246816536235,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/028.json
+tuning,2L_2filt,20,3000,0.001,0.01,,2,1002,2000,100,0.8068973953160166,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/029.json
+tuning,2L_2filt,20,3000,0.001,0.003,,0,1000,2000,100,0.8756498904741941,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/030.json
+tuning,2L_2filt,20,3000,0.001,0.003,,1,1001,2000,100,0.4560879734318183,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/031.json
+tuning,2L_2filt,20,3000,0.001,0.003,,2,1002,2000,100,0.869256272588494,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/032.json
+tuning,2L_2filt,20,3000,0.001,0.03,,0,1000,2000,100,0.8941336691580429,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/033.json
+tuning,2L_2filt,20,3000,0.001,0.03,,1,1001,2000,100,0.6680380646927643,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/034.json
+tuning,2L_2filt,20,3000,0.001,0.03,,2,1002,2000,100,0.9362665011507945,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/035.json
+tuning,2L_2filt,20,3000,0.0003,0.01,,0,1000,2000,100,0.9451862831929109,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/036.json
+tuning,2L_2filt,20,3000,0.0003,0.01,,1,1001,2000,100,0.44136591463671393,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/037.json
+tuning,2L_2filt,20,3000,0.0003,0.01,,2,1002,2000,100,0.897186960221863,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/038.json
+tuning,2L_2filt,20,3000,0.0003,0.003,,0,1000,2000,100,0.9433591613575066,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/039.json
+tuning,2L_2filt,20,3000,0.0003,0.003,,1,1001,2000,100,0.5637573815803623,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/040.json
+tuning,2L_2filt,20,3000,0.0003,0.003,,2,1002,2000,100,0.9380388800477004,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/041.json
+tuning,2L_2filt,20,3000,0.0003,0.03,,0,1000,2000,100,0.6358265858742587,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/042.json
+tuning,2L_2filt,20,3000,0.0003,0.03,,1,1001,2000,100,0.5967495315967211,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/043.json
+tuning,2L_2filt,20,3000,0.0003,0.03,,2,1002,2000,100,0.7700170152262743,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/044.json
+tuning,2L_2filt,20,3000,0.003,0.01,,0,1000,2000,100,0.8345929477725946,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/045.json
+tuning,2L_2filt,20,3000,0.003,0.01,,1,1001,2000,100,0.418649650574571,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/046.json
+tuning,2L_2filt,20,3000,0.003,0.01,,2,1002,2000,100,0.8084332453840659,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/047.json
+tuning,2L_2filt,20,3000,0.003,0.003,,0,1000,2000,100,0.8708672268381474,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/048.json
+tuning,2L_2filt,20,3000,0.003,0.003,,1,1001,2000,100,0.4846583067331692,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/049.json
+tuning,2L_2filt,20,3000,0.003,0.003,,2,1002,2000,100,0.885464622923495,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/050.json
+tuning,2L_2filt,20,3000,0.003,0.03,,0,1000,2000,100,0.8241688095933908,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/051.json
+tuning,2L_2filt,20,3000,0.003,0.03,,1,1001,2000,100,0.44424392480611696,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/052.json
+tuning,2L_2filt,20,3000,0.003,0.03,,2,1002,2000,100,0.8951034043959131,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_2filt/tuning/053.json
+adaptive,1L_6filt,20,1800,0.0003,0.001,,0,1000,2000,100,0.9046857256110553,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/adaptive/round_001/000.json
+adaptive,1L_6filt,20,1800,0.0003,0.001,,1,1001,2000,100,0.5015398582993702,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/adaptive/round_001/001.json
+adaptive,1L_6filt,20,1800,0.0003,0.001,,2,1002,2000,100,0.8727246518724181,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/adaptive/round_001/002.json
+adaptive,1L_6filt,20,1800,0.001,0.001,,0,1000,2000,100,0.8664892007475288,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/adaptive/round_001/003.json
+adaptive,1L_6filt,20,1800,0.001,0.001,,1,1001,2000,100,0.4491614407249534,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/adaptive/round_001/004.json
+adaptive,1L_6filt,20,1800,0.001,0.001,,2,1002,2000,100,0.9558134569113013,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/adaptive/round_001/005.json
+adaptive,1L_6filt,20,1800,0.003,0.001,,0,1000,2000,100,0.8675265966832777,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/adaptive/round_001/006.json
+adaptive,1L_6filt,20,1800,0.003,0.001,,1,1001,2000,100,0.2333487120150399,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/adaptive/round_001/007.json
+adaptive,1L_6filt,20,1800,0.003,0.001,,2,1002,2000,100,0.899585736446206,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/adaptive/round_001/008.json
+tuning,1L_6filt,20,1800,0.001,0.01,,0,1000,2000,100,0.9493732001418042,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/054.json
+tuning,1L_6filt,20,1800,0.001,0.01,,1,1001,2000,100,0.43120924742353717,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/055.json
+tuning,1L_6filt,20,1800,0.001,0.01,,2,1002,2000,100,0.9598977534294666,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/056.json
+tuning,1L_6filt,20,1800,0.001,0.003,,0,1000,2000,100,0.8877187869004246,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/057.json
+tuning,1L_6filt,20,1800,0.001,0.003,,1,1001,2000,100,0.9499550743327464,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/058.json
+tuning,1L_6filt,20,1800,0.001,0.003,,2,1002,2000,100,0.9527731274169636,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/059.json
+tuning,1L_6filt,20,1800,0.001,0.03,,0,1000,2000,100,0.9593252605450375,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/060.json
+tuning,1L_6filt,20,1800,0.001,0.03,,1,1001,2000,100,0.95059830711793,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/061.json
+tuning,1L_6filt,20,1800,0.001,0.03,,2,1002,2000,100,0.33436161669242975,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/062.json
+tuning,1L_6filt,20,1800,0.0003,0.01,,0,1000,2000,100,0.9628151261915576,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/063.json
+tuning,1L_6filt,20,1800,0.0003,0.01,,1,1001,2000,100,0.5656285295494374,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/064.json
+tuning,1L_6filt,20,1800,0.0003,0.01,,2,1002,2000,100,0.93775334583776,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/065.json
+tuning,1L_6filt,20,1800,0.0003,0.003,,0,1000,2000,100,0.9447336645329604,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/066.json
+tuning,1L_6filt,20,1800,0.0003,0.003,,1,1001,2000,100,0.5086406087420241,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/067.json
+tuning,1L_6filt,20,1800,0.0003,0.003,,2,1002,2000,100,0.9568248236334597,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/068.json
+tuning,1L_6filt,20,1800,0.0003,0.03,,0,1000,2000,100,0.8912970831757266,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/069.json
+tuning,1L_6filt,20,1800,0.0003,0.03,,1,1001,2000,100,0.5823943474452249,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/070.json
+tuning,1L_6filt,20,1800,0.0003,0.03,,2,1002,2000,100,0.8942903891373384,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/071.json
+tuning,1L_6filt,20,1800,0.003,0.01,,0,1000,2000,100,0.9226266536839166,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/072.json
+tuning,1L_6filt,20,1800,0.003,0.01,,1,1001,2000,100,0.4647853486784024,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/073.json
+tuning,1L_6filt,20,1800,0.003,0.01,,2,1002,2000,100,0.8353468889557082,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/074.json
+tuning,1L_6filt,20,1800,0.003,0.003,,0,1000,2000,100,0.9112334726008479,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/075.json
+tuning,1L_6filt,20,1800,0.003,0.003,,1,1001,2000,100,0.7211211753405449,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/076.json
+tuning,1L_6filt,20,1800,0.003,0.003,,2,1002,2000,100,0.7923149392207415,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/077.json
+tuning,1L_6filt,20,1800,0.003,0.03,,0,1000,2000,100,0.3527136455802911,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/078.json
+tuning,1L_6filt,20,1800,0.003,0.03,,1,1001,2000,100,0.8611176958187241,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/079.json
+tuning,1L_6filt,20,1800,0.003,0.03,,2,1002,2000,100,0.9462900838615154,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/1L_6filt/tuning/080.json
+adaptive,2L_6filt,20,9000,0.0003,0.001,,0,1000,2000,100,0.8386943118627221,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/000.json
+adaptive,2L_6filt,20,9000,0.0003,0.001,,1,1001,2000,100,0.8934391167779323,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/001.json
+adaptive,2L_6filt,20,9000,0.0003,0.001,,2,1002,2000,100,0.8266851861801061,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/002.json
+adaptive,2L_6filt,20,9000,0.001,0.001,,0,1000,2000,100,0.8807083294928045,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/003.json
+adaptive,2L_6filt,20,9000,0.001,0.001,,1,1001,2000,100,0.8496397686614343,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/004.json
+adaptive,2L_6filt,20,9000,0.001,0.001,,2,1002,2000,100,0.783418279045844,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/005.json
+adaptive,2L_6filt,20,9000,0.003,0.001,,0,1000,2000,100,0.8507251572744765,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/006.json
+adaptive,2L_6filt,20,9000,0.003,0.001,,1,1001,2000,100,0.877348317032232,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/007.json
+adaptive,2L_6filt,20,9000,0.003,0.001,,2,1002,2000,100,0.8375186792191335,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/008.json
+adaptive,2L_6filt,20,9000,0.01,0.001,,0,1000,2000,100,0.8063612734651708,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/009.json
+adaptive,2L_6filt,20,9000,0.01,0.001,,1,1001,2000,100,0.49450444304141733,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/010.json
+adaptive,2L_6filt,20,9000,0.01,0.001,,2,1002,2000,100,0.8402116052064708,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/011.json
+adaptive,2L_6filt,20,9000,0.01,0.003,,0,1000,2000,100,0.8933894130714027,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/012.json
+adaptive,2L_6filt,20,9000,0.01,0.003,,1,1001,2000,100,0.49888664540722955,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/013.json
+adaptive,2L_6filt,20,9000,0.01,0.003,,2,1002,2000,100,0.8545892125174671,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/014.json
+adaptive,2L_6filt,20,9000,0.01,0.01,,0,1000,2000,100,0.8258049818900812,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/015.json
+adaptive,2L_6filt,20,9000,0.01,0.01,,1,1001,2000,100,0.6977367807887174,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/016.json
+adaptive,2L_6filt,20,9000,0.01,0.01,,2,1002,2000,100,0.8148629185255878,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/017.json
+adaptive,2L_6filt,20,9000,0.01,0.03,,0,1000,2000,100,0.8946460020332888,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/018.json
+adaptive,2L_6filt,20,9000,0.01,0.03,,1,1001,2000,100,0.7960061406872605,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/019.json
+adaptive,2L_6filt,20,9000,0.01,0.03,,2,1002,2000,100,0.819362195162822,round_001,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/adaptive/round_001/020.json
+tuning,2L_6filt,20,9000,0.001,0.01,,0,1000,2000,100,0.8724380440331414,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/081.json
+tuning,2L_6filt,20,9000,0.001,0.01,,1,1001,2000,100,0.6582007823782334,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/082.json
+tuning,2L_6filt,20,9000,0.001,0.01,,2,1002,2000,100,0.8383751999814878,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/083.json
+tuning,2L_6filt,20,9000,0.001,0.003,,0,1000,2000,100,0.856772118451453,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/084.json
+tuning,2L_6filt,20,9000,0.001,0.003,,1,1001,2000,100,0.5504966475291603,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/085.json
+tuning,2L_6filt,20,9000,0.001,0.003,,2,1002,2000,100,0.8558730359535596,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/086.json
+tuning,2L_6filt,20,9000,0.001,0.03,,0,1000,2000,100,0.8853284134456219,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/087.json
+tuning,2L_6filt,20,9000,0.001,0.03,,1,1001,2000,100,0.7813556359471145,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/088.json
+tuning,2L_6filt,20,9000,0.001,0.03,,2,1002,2000,100,0.9069770386467895,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/089.json
+tuning,2L_6filt,20,9000,0.0003,0.01,,0,1000,2000,100,0.7959586929236488,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/090.json
+tuning,2L_6filt,20,9000,0.0003,0.01,,1,1001,2000,100,0.8945474637722084,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/091.json
+tuning,2L_6filt,20,9000,0.0003,0.01,,2,1002,2000,100,0.8493597113399012,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/092.json
+tuning,2L_6filt,20,9000,0.0003,0.003,,0,1000,2000,100,0.7377735116148603,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/093.json
+tuning,2L_6filt,20,9000,0.0003,0.003,,1,1001,2000,100,0.5017929064416898,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/094.json
+tuning,2L_6filt,20,9000,0.0003,0.003,,2,1002,2000,100,0.8571273527991721,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/095.json
+tuning,2L_6filt,20,9000,0.0003,0.03,,0,1000,2000,100,0.7945238773625544,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/096.json
+tuning,2L_6filt,20,9000,0.0003,0.03,,1,1001,2000,100,0.8208381088293304,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/097.json
+tuning,2L_6filt,20,9000,0.0003,0.03,,2,1002,2000,100,0.7476842397351067,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/098.json
+tuning,2L_6filt,20,9000,0.003,0.01,,0,1000,2000,100,0.895090977042262,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/099.json
+tuning,2L_6filt,20,9000,0.003,0.01,,1,1001,2000,100,0.8090101879201914,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/100.json
+tuning,2L_6filt,20,9000,0.003,0.01,,2,1002,2000,100,0.8888379623922323,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/101.json
+tuning,2L_6filt,20,9000,0.003,0.003,,0,1000,2000,100,0.8985146809341227,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/102.json
+tuning,2L_6filt,20,9000,0.003,0.003,,1,1001,2000,100,0.8848645885892767,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/103.json
+tuning,2L_6filt,20,9000,0.003,0.003,,2,1002,2000,100,0.8319095128701091,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/104.json
+tuning,2L_6filt,20,9000,0.003,0.03,,0,1000,2000,100,0.8113292102586313,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/105.json
+tuning,2L_6filt,20,9000,0.003,0.03,,1,1001,2000,100,0.894200115588675,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/106.json
+tuning,2L_6filt,20,9000,0.003,0.03,,2,1002,2000,100,0.20676064163559804,,,HPC_Data/Hyperparameter_Tuning/KANs/Learning_Rate_Followups/2L_6filt/tuning/107.json
+evaluation_seed_check,1L_2filt,20,600,0.001,0.01,0,,1000,2000,100,0.9205888289234214,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/N=20, run 0/actor.pt"
+evaluation_seed_check,1L_2filt,20,600,0.001,0.01,0,,1001,2000,100,0.9290878813239,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/N=20, run 0/actor.pt"
+evaluation_seed_check,1L_2filt,20,600,0.001,0.01,0,,1002,2000,100,0.9154429577148373,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/N=20, run 0/actor.pt"
+evaluation_seed_check,1L_2filt,20,600,0.001,0.01,1,,1000,2000,100,0.877306529496661,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/N=20, run 1/actor.pt"
+evaluation_seed_check,1L_2filt,20,600,0.001,0.01,1,,1001,2000,100,0.874931130533589,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/N=20, run 1/actor.pt"
+evaluation_seed_check,1L_2filt,20,600,0.001,0.01,1,,1002,2000,100,0.875114913370611,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/N=20, run 1/actor.pt"
+evaluation_seed_check,1L_2filt,20,600,0.001,0.01,2,,1000,2000,100,0.8545573338968755,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/N=20, run 2/actor.pt"
+evaluation_seed_check,1L_2filt,20,600,0.001,0.01,2,,1001,2000,100,0.853497228118611,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/N=20, run 2/actor.pt"
+evaluation_seed_check,1L_2filt,20,600,0.001,0.01,2,,1002,2000,100,0.8581030319875228,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/1L_2filt/N=20, run 2/actor.pt"
+evaluation_seed_check,2L_2filt,20,3000,0.001,0.01,0,,1000,2000,100,0.9151682851056819,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/N=20, run 0/actor.pt"
+evaluation_seed_check,2L_2filt,20,3000,0.001,0.01,0,,1001,2000,100,0.9150233934388499,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/N=20, run 0/actor.pt"
+evaluation_seed_check,2L_2filt,20,3000,0.001,0.01,0,,1002,2000,100,0.9132595532313068,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/N=20, run 0/actor.pt"
+evaluation_seed_check,2L_2filt,20,3000,0.001,0.01,1,,1000,2000,100,0.8914716662738624,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/N=20, run 1/actor.pt"
+evaluation_seed_check,2L_2filt,20,3000,0.001,0.01,1,,1001,2000,100,0.8898772964780833,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/N=20, run 1/actor.pt"
+evaluation_seed_check,2L_2filt,20,3000,0.001,0.01,1,,1002,2000,100,0.8922795153533157,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/N=20, run 1/actor.pt"
+evaluation_seed_check,2L_2filt,20,3000,0.001,0.01,2,,1000,2000,100,0.7572288546467667,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/N=20, run 2/actor.pt"
+evaluation_seed_check,2L_2filt,20,3000,0.001,0.01,2,,1001,2000,100,0.732225831436104,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/N=20, run 2/actor.pt"
+evaluation_seed_check,2L_2filt,20,3000,0.001,0.01,2,,1002,2000,100,0.7618696385040047,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_2filt/N=20, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,0,,0,2000,100,0.868498435327351,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,1,,1,2000,100,0.8041680644688318,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,2,,2,2000,100,0.909536187060963,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,3,,3,2000,100,0.8708595796131553,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,4,,4,2000,100,0.8630525661268779,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,5,,5,2000,100,0.7837584543988366,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,6,,6,2000,100,0.8566835721769108,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,7,,7,2000,100,0.8058432187206133,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,8,,8,2000,100,0.8988804934876039,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,10,2700,0.001,0.01,9,,9,2000,100,0.8651096111627049,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=10, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,0,,0,2000,100,0.9013809134231677,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,1,,1,2000,100,0.8724067732230507,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,2,,2,2000,100,0.8461480109442462,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,3,,3,2000,100,0.8307673388419755,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,4,,4,2000,100,0.8909294207977502,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,5,,5,2000,100,0.8658023441672225,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,6,,6,2000,100,0.8411916354273157,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,7,,7,2000,100,0.9009769423580434,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,8,,8,2000,100,0.7063986161225564,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,12,3672,0.001,0.01,9,,9,2000,100,0.6492473642624275,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=12, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,0,,0,2000,100,0.847606971387862,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,1,,1,2000,100,0.7704398374842004,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,2,,2,2000,100,0.8849165989641028,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,3,,3,2000,100,0.8602603252128093,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,4,,4,2000,100,0.8761464872074715,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,5,,5,2000,100,0.7390027023810305,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,6,,6,2000,100,0.7156493660189932,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,7,,7,2000,100,0.9069556008604595,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,8,,8,2000,100,0.8719146789356512,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,15,5400,0.001,0.01,9,,9,2000,100,0.8124540198837275,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=15, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,0,,0,2000,100,0.8276234218187581,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,1,,1,2000,100,0.7286746103335625,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,2,,2,2000,100,0.7792657546012295,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,3,,3,2000,100,0.5944185461492858,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,4,,4,2000,100,0.5909492889739206,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,5,,5,2000,100,0.9252240328154453,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,6,,6,2000,100,0.821923242938271,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,7,,7,2000,100,0.7772283911185697,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,8,,8,2000,100,0.35622977065502165,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,2,252,0.001,0.01,9,,9,2000,100,0.705143496261522,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=2, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,20,9000,0.001,0.01,0,,0,2000,100,0.9099781157628801,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 0/actor.pt"
+evaluation_seed_check,2L_6filt,20,9000,0.001,0.01,0,,1000,2000,100,0.8933396039426758,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 0/actor.pt"
+evaluation_seed_check,2L_6filt,20,9000,0.001,0.01,0,,1001,2000,100,0.8918254000290662,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 0/actor.pt"
+evaluation_seed_check,2L_6filt,20,9000,0.001,0.01,0,,1002,2000,100,0.8933175764812116,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,20,9000,0.001,0.01,1,,1,2000,100,0.8822599694019534,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 1/actor.pt"
+evaluation_seed_check,2L_6filt,20,9000,0.001,0.01,1,,1000,2000,100,0.8833058532990623,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 1/actor.pt"
+evaluation_seed_check,2L_6filt,20,9000,0.001,0.01,1,,1001,2000,100,0.8794584060222809,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 1/actor.pt"
+evaluation_seed_check,2L_6filt,20,9000,0.001,0.01,1,,1002,2000,100,0.8849728293331759,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,20,9000,0.001,0.01,2,,2,2000,100,0.8761918145880605,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 2/actor.pt"
+evaluation_seed_check,2L_6filt,20,9000,0.001,0.01,2,,1000,2000,100,0.8590557577836857,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 2/actor.pt"
+evaluation_seed_check,2L_6filt,20,9000,0.001,0.01,2,,1001,2000,100,0.8520047311655717,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 2/actor.pt"
+evaluation_seed_check,2L_6filt,20,9000,0.001,0.01,2,,1002,2000,100,0.8619486839524229,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,20,9000,0.001,0.01,3,,3,2000,100,0.8164992861365247,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,20,9000,0.001,0.01,4,,4,2000,100,0.8797349801243548,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,20,9000,0.001,0.01,5,,5,2000,100,0.8728056841864311,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,20,9000,0.001,0.01,7,,7,2000,100,0.9163639432679547,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,20,9000,0.001,0.01,8,,8,2000,100,0.7402031903727913,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,20,9000,0.001,0.01,9,,9,2000,100,0.8063774074283495,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=20, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,0,,0,2000,100,0.6973541706179783,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,1,,1,2000,100,0.8687646588323763,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,2,,2,2000,100,0.8989390239880628,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,3,,3,2000,100,0.7090129338963433,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,4,,4,2000,100,0.7865457805504436,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,5,,5,2000,100,0.7426717352879848,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,6,,6,2000,100,0.7881761052128812,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,7,,7,2000,100,0.9226385155340268,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,8,,8,2000,100,0.9096518819886107,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,3,432,0.001,0.01,9,,9,2000,100,0.8673931718345993,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=3, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,0,,0,2000,100,0.6894549001349928,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,1,,1,2000,100,0.8347369093785355,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,2,,2,2000,100,0.8451239905555907,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,3,,3,2000,100,0.6768116188164293,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,4,,4,2000,100,0.9120699671797451,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,5,,5,2000,100,0.8120678568351236,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,6,,6,2000,100,0.8060527978563797,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,7,,7,2000,100,0.8165917108995846,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,8,,8,2000,100,0.8862701083421863,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,4,648,0.001,0.01,9,,9,2000,100,0.8278709089823955,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=4, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,0,,0,2000,100,0.8376410306777909,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,1,,1,2000,100,0.5964315159652965,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,2,,2,2000,100,0.83956392199156,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,3,,3,2000,100,0.8413841291849739,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,4,,4,2000,100,0.898819150388229,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,5,,5,2000,100,0.833734144015779,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,6,,6,2000,100,0.7137616453153051,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,7,,7,2000,100,0.9080188738693584,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,8,,8,2000,100,0.8573983501484606,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,5,900,0.001,0.01,9,,9,2000,100,0.4995674947228611,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=5, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,0,,0,2000,100,0.9212605649100467,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,1,,1,2000,100,0.9000107625444187,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,2,,2,2000,100,0.8082410439353616,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,3,,3,2000,100,0.8911502131810797,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,4,,4,2000,100,0.8469362207773118,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,5,,5,2000,100,0.8489531522429501,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,6,,6,2000,100,0.854144565724448,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,7,,7,2000,100,0.8380353865144556,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,8,,8,2000,100,0.834978138373628,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,6,1188,0.001,0.01,9,,9,2000,100,0.8813311288679718,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=6, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,0,,0,2000,100,0.8995648727645404,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,1,,1,2000,100,0.8924827806598086,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,2,,2,2000,100,0.8800190754900191,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,3,,3,2000,100,0.9089280636186347,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,4,,4,2000,100,0.6894449620095336,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,5,,5,2000,100,0.8479225995382574,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,6,,6,2000,100,0.8956039288232351,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,7,,7,2000,100,0.8252759824421462,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,8,,8,2000,100,0.8947265557799581,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,7,1512,0.001,0.01,9,,9,2000,100,0.8498344614215597,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=7, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,0,,0,2000,100,0.8203060305685839,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,1,,1,2000,100,0.8446128864740048,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,2,,2,2000,100,0.7181359797404674,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,3,,3,2000,100,0.8302309215888107,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,4,,4,2000,100,0.9037153860822269,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,5,,5,2000,100,0.8761297503552822,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,6,,6,2000,100,0.8517496438283111,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,7,,7,2000,100,0.8703265407276652,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,8,,8,2000,100,0.8552562465313436,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,8,1872,0.001,0.01,9,,9,2000,100,0.8771419620655223,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=8, run 9/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,0,,0,2000,100,0.8243726541102844,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 0/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,1,,1,2000,100,0.8791842104981478,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 1/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,2,,2,2000,100,0.7085300996329431,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 2/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,3,,3,2000,100,0.8964901939564068,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 3/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,4,,4,2000,100,0.7892948688898856,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 4/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,5,,5,2000,100,0.8263091109765361,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 5/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,6,,6,2000,100,0.8643181690301998,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 6/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,7,,7,2000,100,0.8318712696054905,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 7/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,8,,8,2000,100,0.835129649195923,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 8/actor.pt"
+sweep_archived_checkpoint_rescore,2L_6filt,9,2268,0.001,0.01,9,,9,2000,100,0.6747193119386704,,,"HPC_Data/Hyperparameter_Tuning/KANs/Architecture_Sweep/2L_6filt/N=9, run 9/actor.pt"

@@ -18,13 +18,13 @@ from pv_support import (
     evaluate_actor_power,
     find_power_curve,
     job_setting,
-    reward_mlp_matched_penalty_training as reward_pv_training,
+    reward_matched_penalty_training as reward_pv_training,
     step_agent,
 )
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-RESULTS_DIR = SCRIPT_DIR / 'HPC_Data' / 'PhyKAN_architecture_sweep'
+RESULTS_DIR = SCRIPT_DIR / 'HPC_Data' / 'Hyperparameter_Tuning' / 'KANs' / 'Architecture_Sweep'
 ARCHITECTURES = {
     '1L_2filt': (1, 2),
     '2L_2filt': (2, 2),

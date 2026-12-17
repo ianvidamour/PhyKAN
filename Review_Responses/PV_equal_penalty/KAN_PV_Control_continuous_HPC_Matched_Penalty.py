@@ -168,8 +168,10 @@ if __name__ == '__main__':
     inp = int(sys.argv[1])
     N = Ns[inp%12]
     run = inp//12
+    results_dir = script_dir / 'HPC_Data' / 'Control' / 'Matched_Penalty' / 'KANs' / '1L_6filt'
+    actor_path = results_dir / f'Actor network, PV Control, Matched_Penalty, N={N}, run {run}.pt'
     # Add catch to see if file already created + skip (fix crashed runs)
-    if os.path.isfile('Actor network, PV Control, Matched_Penalty, N='+str(N)+', run '+str(run)+'.pt'):
+    if actor_path.is_file():
         print('Run completed succesfully')
     else:
         
@@ -244,7 +246,8 @@ if __name__ == '__main__':
                 Rs[episode, step] = reward
             print(episode, Rs[episode].sum())
     
-        torch.save(actor_network, 'Actor network, PV Control, Matched_Penalty, N='+str(N)+', run '+str(run)+'.pt')
-        torch.save(critic_network, 'Critic network, PV Control, Matched_Penalty, N='+str(N)+', run '+str(run)+'.pt')
-        torch.save(prediction_network, 'Prediction network, PV Control, Matched_Penalty, N='+str(N)+', run '+str(run)+'.pt')
+        results_dir.mkdir(parents=True, exist_ok=True)
+        torch.save(actor_network, actor_path)
+        torch.save(critic_network, results_dir / f'Critic network, PV Control, Matched_Penalty, N={N}, run {run}.pt')
+        torch.save(prediction_network, results_dir / f'Prediction network, PV Control, Matched_Penalty, N={N}, run {run}.pt')
         

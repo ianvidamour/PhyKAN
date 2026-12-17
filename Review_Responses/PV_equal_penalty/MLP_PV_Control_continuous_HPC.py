@@ -173,8 +173,11 @@ if __name__ == '__main__':
 
     network_width, run = job_setting(args.job, MLP_NETWORK_WIDTHS)
     penalty_marker = ', Matched_Penalty' if args.matched_penalty else ''
+    results_dir = script_dir / 'HPC_Data' / 'Control'
+    results_dir = results_dir / ('Matched_Penalty' if args.matched_penalty else 'Original_Penalty')
+    results_dir = results_dir / 'MLPs' / '2L'
     actor_path = (
-        f'MLP Actor network 2L, PV Control{penalty_marker}, '
+        results_dir / f'MLP Actor network 2L, PV Control{penalty_marker}, '
         f'N={network_width}, run {run}.pt'
     )
     if Path(actor_path).is_file():
@@ -234,10 +237,12 @@ if __name__ == '__main__':
             current_inputs = torch.from_numpy(replay_buffer[ks, :Nactions + Nstate])
             q_values = critic_network.forward(current_inputs)
             actions = replay_buffer[ks, :Nactions]
-            new_actions = actor_network(torch.from_numpy(replay_buffer[ks, Nactions + Nstate:Nactions + Nstate * 2]))
-            new_inputs = torch.cat((new_actions, torch.from_numpy(replay_buffer[ks, Nactions + Nstate:Nactions + Nstate * 2])), dim=1)
-            new_q = prediction_network.forward(new_inputs)
-            targets = (torch.from_numpy(replay_buffer[ks, -1]).unsqueeze(-1) + gamma * new_q).double()
+            with torch.no_grad():
+                new_states = torch.from_numpy(replay_buffer[ks, Nactions + Nstate:Nactions + Nstate * 2])
+                new_actions = actor_network(new_states)
+                new_inputs = torch.cat((new_actions, new_states), dim=1)
+                new_q = prediction_network.forward(new_inputs)
+                targets = (torch.from_numpy(replay_buffer[ks, -1]).unsqueeze(-1) + gamma * new_q).double()
             critic_network.train(current_inputs, targets)
             with torch.no_grad():
                 for l in range(prediction_network.Nlayers):
@@ -250,14 +255,15 @@ if __name__ == '__main__':
         print(episode, Rs[episode].sum())
         actor_network.critic_model = critic_network
 
+    results_dir.mkdir(parents=True, exist_ok=True)
     torch.save(actor_network, actor_path)
     torch.save(
         critic_network,
-        f'MLP Critic network 2L, PV Control{penalty_marker}, N={network_width}, run {run}.pt',
+        results_dir / f'MLP Critic network 2L, PV Control{penalty_marker}, N={network_width}, run {run}.pt',
     )
     torch.save(
         prediction_network,
-        f'MLP Prediction network 2L, PV Control{penalty_marker}, N={network_width}, run {run}.pt',
+        results_dir / f'MLP Prediction network 2L, PV Control{penalty_marker}, N={network_width}, run {run}.pt',
     )
 
     

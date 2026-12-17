@@ -1,0 +1,19 @@
+{
+  "hidden_layers": 1,
+  "filters_per_edge": 6,
+  "width": 20,
+  "actor_parameters": 1800,
+  "actor_lr": 0.001,
+  "critic_lr": 0.01,
+  "training_seed": 30,
+  "evaluation_seed": 4030,
+  "training_episodes": 100,
+  "evaluation_episodes": 100,
+  "recorded_steps": 50,
+  "voltage_boundary_penalty": -1.0,
+  "reward_function": "reward_kan_training",
+  "clip_training_voltage": true,
+  "clip_evaluation_voltage": false,
+  "normalised_power": 0.6415556601386408,
+  "elapsed_seconds": 65.26002892300312
+}

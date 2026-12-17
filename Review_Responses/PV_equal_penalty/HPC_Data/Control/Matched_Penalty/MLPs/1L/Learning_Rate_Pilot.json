@@ -1,0 +1,27 @@
+{
+  "hidden_layers": 1,
+  "voltage_boundary_penalty": -1.0,
+  "actor_lr": 0.0001,
+  "critic_lr": 0.001,
+  "training_seed": 0,
+  "evaluation_seed": 1000,
+  "training_episodes": 100,
+  "evaluation_episodes": 100,
+  "results": [
+    {
+      "width": 10,
+      "actor_parameters": 61,
+      "normalised_power": 0.625800973706673
+    },
+    {
+      "width": 100,
+      "actor_parameters": 601,
+      "normalised_power": 0.598106630129099
+    },
+    {
+      "width": 1000,
+      "actor_parameters": 6001,
+      "normalised_power": 0.5936378560708975
+    }
+  ]
+}

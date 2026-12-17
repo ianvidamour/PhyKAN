@@ -3,9 +3,12 @@ import unittest
 import numpy as np
 import torch
 
+from KAN_PV_Control_architecture_sweep import reward_pv_training
+from PV_LR_Tuning.pv_lr_models import REWARD as lr_training_reward
 from pv_support import (
     KAN_NETWORK_WIDTHS,
     MAX_VOLTAGE,
+    MIN_VOLTAGE,
     add_experience,
     evaluate_actor_power,
     find_power_curve,
@@ -49,6 +52,14 @@ class TestPVSupport(unittest.TestCase):
         self.assertEqual(find_power_curve(power, current, 0.7), (50.0, 5.0, 0.05))
         self.assertEqual(find_power_curve(power, current, 100.0), (40.0, 4.0, 0.04))
 
+    def test_lookup_reports_non_finite_voltage_as_numerical_failure(self):
+        curve = np.array([0.0, 1.0])
+
+        for voltage in (np.nan, np.inf, -np.inf):
+            with self.subTest(voltage=voltage):
+                with self.assertRaisesRegex(FloatingPointError, 'Non-finite voltage'):
+                    find_power_curve(curve, curve, voltage)
+
     def test_reward_variants_are_distinct(self):
         self.assertAlmostEqual(
             reward_kan_training(0.6, 0.5, MAX_VOLTAGE + 1.0),
@@ -82,6 +93,14 @@ class TestPVSupport(unittest.TestCase):
             reward_interpolation(0.6, 0.5, MAX_VOLTAGE + 1.0),
             -9.04,
         )
+
+    def test_tuning_rewards_apply_minus_one_at_and_beyond_voltage_boundaries(self):
+        for reward in (reward_pv_training, lr_training_reward):
+            for voltage in (MIN_VOLTAGE - 1, MIN_VOLTAGE, MAX_VOLTAGE, MAX_VOLTAGE + 1):
+                with self.subTest(reward=reward, voltage=voltage):
+                    self.assertEqual(reward(0.5, 0.5, voltage), -0.5)
+            self.assertEqual(reward(0.5, 0.5, 100.0), 0.5)
+            self.assertEqual(reward(-0.25, -0.5, 100.0), -0.25)
 
     def test_training_and_evaluation_voltage_clipping_are_explicit(self):
         state = np.array([198.0, 2.0, 0.0, 0.2])

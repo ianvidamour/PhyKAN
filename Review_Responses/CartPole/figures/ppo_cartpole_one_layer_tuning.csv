@@ -1,0 +1,13 @@
+family,width,actor_parameters,setting,actor_lr,critic_lr,seeds,evaluated_seeds,mean_steps,solved_seeds
+PhyKAN with output gains,2,62,Common rates,0.001,0.001,10,10,173.28,2
+PhyKAN with output gains,2,62,Tuned rates,0.01,0.03,10,10,204.07999999999998,3
+PhyKAN with output gains,3,93,Common rates,0.001,0.001,10,10,373.46999999999997,7
+PhyKAN with output gains,3,93,Tuned rates,0.01,0.03,10,10,266.46,5
+PhyKAN with output gains,4,124,Common rates,0.001,0.001,10,10,283.885,5
+PhyKAN with output gains,4,124,Tuned rates,0.01,0.03,10,10,453.4,9
+Tanh MLP,10,61,Common rates,0.001,0.001,10,10,414.45500000000004,8
+Tanh MLP,10,61,Tuned rates,0.001,0.05,10,10,455.005,9
+Tanh MLP,15,91,Common rates,0.001,0.001,10,10,147.385,2
+Tanh MLP,15,91,Tuned rates,0.001,0.05,10,10,500.0,10
+Tanh MLP,20,121,Common rates,0.001,0.001,10,10,273.485,5
+Tanh MLP,20,121,Tuned rates,0.001,0.05,10,10,500.0,10

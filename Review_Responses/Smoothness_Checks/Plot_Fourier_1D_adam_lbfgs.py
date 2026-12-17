@@ -20,6 +20,8 @@ def load_comparison(path):
     with path.open(newline='') as stream:
         for row in csv.DictReader(stream):
             model = row['model']
+            if model == 'kan_shallow':
+                continue
             budget, alpha = int(row['trainable_parameters']), float(row['alpha'])
             seed, mse = int(row['seed']), float(row['best_mse'])
             if seed in samples[model][budget, alpha] or not np.isfinite(mse) or mse <= 0:

@@ -1,0 +1,4 @@
+hidden_layers,width,actor_lr,critic_lr,seeds,evaluated_seeds,numerical_failures,fully_capped_seeds,mean_evaluation_steps,seed_sd_evaluation_steps,capped_evaluation_episodes
+1,4,0.01,0.03,10,10,0,9,453.4,147.36213896384646,180
+2,4,0.001,0.001,10,10,0,10,500.0,0.0,200
+3,3,0.01,0.03,10,10,0,8,428.8,150.9863569995647,160

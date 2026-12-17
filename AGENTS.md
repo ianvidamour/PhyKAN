@@ -4,6 +4,10 @@
 
 ## Agent skills
 
+### Delegation
+
+Use the [delegate-work skill](.agents/skills/delegate-work/SKILL.md) to delegate batches of routine, checkable work and focused first-pass reviews as described there.
+
 ### Issue tracker
 
 Issues and specs live in GitHub Issues for `ianvidamour/PhyKAN`. Read `docs/agents/issue-tracker.md` before working with tickets or publishing specs.

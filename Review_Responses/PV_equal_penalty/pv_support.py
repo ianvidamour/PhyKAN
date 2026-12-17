@@ -9,6 +9,7 @@ import torch
 MAX_POWER = 1000.0
 MIN_VOLTAGE = 0.0
 MAX_VOLTAGE = 200.0
+MATCHED_VOLTAGE_BOUNDARY_PENALTY = -1.0
 VOLTAGE_SAMPLES_PER_VOLT = 5.0
 VOLTAGE_SCALE = 200.0
 CURRENT_SCALE = 9.0
@@ -59,6 +60,8 @@ def find_power_curve(power_data, current_data, voltage):
         raise ValueError('PV lookup data require at least two points')
 
     position = voltage_value * VOLTAGE_SAMPLES_PER_VOLT
+    if not np.isfinite(position):
+        raise FloatingPointError(f'Non-finite voltage lookup position for {voltage_value} V')
     lower_index = int(np.clip(int(position), 0, point_count - 2))
     remainder = position % 1.0
     lower_power = power_series[lower_index]
@@ -73,7 +76,9 @@ def find_power_curve(power_data, current_data, voltage):
 def reward_kan_training(ratio, previous_ratio, voltage):
     power_ratio = to_scalar(ratio)
     improvement_bonus = power_ratio**2 if power_ratio > to_scalar(previous_ratio) else 0.0
-    voltage_penalty = -1.0 if not MIN_VOLTAGE < to_scalar(voltage) < MAX_VOLTAGE else 0.0
+    voltage_penalty = (
+        MATCHED_VOLTAGE_BOUNDARY_PENALTY if not MIN_VOLTAGE < to_scalar(voltage) < MAX_VOLTAGE else 0.0
+    )
     return float(power_ratio + improvement_bonus + voltage_penalty)
 
 
@@ -85,12 +90,17 @@ def reward_mlp_training(ratio, previous_ratio, voltage):
     return float(power_ratio + improvement_bonus + voltage_penalty)
 
 
-def reward_mlp_matched_penalty_training(ratio, previous_ratio, voltage):
+def reward_matched_penalty_training(ratio, previous_ratio, voltage):
     power_ratio = to_scalar(ratio)
     improved = power_ratio > to_scalar(previous_ratio) and power_ratio > 0
     improvement_bonus = power_ratio**2 if improved else 0.0
-    voltage_penalty = -1.0 if not MIN_VOLTAGE < to_scalar(voltage) < MAX_VOLTAGE else 0.0
+    voltage_penalty = (
+        MATCHED_VOLTAGE_BOUNDARY_PENALTY if not MIN_VOLTAGE < to_scalar(voltage) < MAX_VOLTAGE else 0.0
+    )
     return float(power_ratio + improvement_bonus + voltage_penalty)
+
+
+reward_mlp_matched_penalty_training = reward_matched_penalty_training
 
 
 def reward_kan_evaluation(ratio, previous_ratio, voltage):

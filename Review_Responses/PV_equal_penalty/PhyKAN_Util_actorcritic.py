@@ -50,7 +50,7 @@ class PhyKAN_critic(nn.Module):
         self.high_pass_lookup = torch.tensor(high_pass_lookup)
     
     def sig(self, x):
-        return 1/(1+torch.exp(-x/self.sigmoid_s))
+        return torch.sigmoid(x/self.sigmoid_s)
         
     # Redefined for torch & assuming trainable parameters
     def band_pass_discrete(self, Xin, params, mask):
@@ -396,7 +396,7 @@ class PhyKAN_actor(nn.Module):
         self.high_pass_lookup = torch.tensor(high_pass_lookup)
     
     def sig(self, x):
-        return 1/(1+torch.exp(-x/self.sigmoid_s))
+        return torch.sigmoid(x/self.sigmoid_s)
         
     # Redefined for torch & assuming trainable parameters
     def band_pass_discrete(self, Xin, params, mask):

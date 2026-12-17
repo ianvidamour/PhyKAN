@@ -49,6 +49,10 @@ def evaluate_saved_runs(script_dir, show=True):
             actor_path = (
                 script_dir
                 / 'HPC_Data'
+                / 'Control'
+                / 'Matched_Penalty'
+                / 'KANs'
+                / '1L_6filt'
                 / f'Actor network, PV Control, Matched_Penalty, N={network_width}, run {run}.pt'
             )
             actor_network = torch.load(

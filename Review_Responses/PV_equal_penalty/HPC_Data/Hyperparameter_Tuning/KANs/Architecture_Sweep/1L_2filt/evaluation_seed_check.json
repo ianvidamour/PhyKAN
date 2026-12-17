@@ -1,0 +1,39 @@
+{
+  "architecture": "1L_2filt",
+  "width": 20,
+  "actor_parameters": 600,
+  "evaluation_seeds": [
+    1000,
+    1001,
+    1002
+  ],
+  "evaluation_episodes": 100,
+  "recorded_steps": 50,
+  "clip_evaluation_voltage": false,
+  "checkpoints": [
+    {
+      "checkpoint_run": 0,
+      "scores": [
+        0.9206105607397039,
+        0.9290886276857604,
+        0.9154582433157883
+      ]
+    },
+    {
+      "checkpoint_run": 1,
+      "scores": [
+        0.877306528558234,
+        0.8749311288470186,
+        0.8751149171732289
+      ]
+    },
+    {
+      "checkpoint_run": 2,
+      "scores": [
+        0.8545573401095846,
+        0.8534972260269146,
+        0.8581028259476859
+      ]
+    }
+  ]
+}

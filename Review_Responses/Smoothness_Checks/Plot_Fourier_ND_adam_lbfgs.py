@@ -4,8 +4,6 @@
 
 import argparse
 from collections import defaultdict
-from itertools import product
-from math import isfinite
 from pathlib import Path
 from statistics import median
 
@@ -15,18 +13,13 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from matplotlib.ticker import FixedLocator, LogLocator
 
-from Fourier_MLP_lbfgs_sweep import Fit, load_manifest, read_results
 from Fourier_ND_adam_lbfgs_sweep import (ALPHAS, OUTPUTS, SEEDS, SINGLE_HIDDEN_MODELS,
                                        STUDIES, read_saved_cases)
 from Fourier_ND_benchmark import BUDGETS
-from Fourier_result_paths import MLP_ADAM_LBFGS_RESULTS, REVIEW_RESPONSES_ROOT, result_directory
+from Fourier_result_paths import REVIEW_RESPONSES_ROOT, result_directory
+from Plot_Fourier_KAN_MLP_comparison import collect_scores, plot_nd
 
 
-BRANCHES = {
-    'Direct PhyKAN · 1-hidden-layer MLPs': ('kan_shallow', 'sigmoid', 'silu', 'relu'),
-    'One-hidden-node PhyKAN · 2-hidden-layer MLPs': ('kan_hidden', 'sigmoid_2', 'silu_2', 'relu_2'),
-}
-RELU_ALPHAS = (1, 2, 4)
 SERIES = {
     'kan': ('PhyKAN', '#172b45', '-', 'o'),
     'sigmoid': ('Sigmoid', '#107f79', '-', 's'),
@@ -53,60 +46,6 @@ def read_study_scores(path, cases):
     if any(values.keys() != set(SEEDS) for values in scores.values()):
         raise ValueError('Expected the same three seeds in every depth setting.')
     return scores
-
-
-def read_relu_scores(root):
-    folder = result_directory(root, MLP_ADAM_LBFGS_RESULTS)
-    completed = read_results(folder / 'runs.csv', load_manifest(root))
-    scores = defaultdict(dict)
-    for dimensions, budgets in BUDGETS.items():
-        for budget, model, alpha, seed in product(budgets, ('relu', 'relu_2'), RELU_ALPHAS, SEEDS):
-            fit = Fit(dimensions, budget, model, alpha, seed)
-            error = float(completed[fit]['best_mse'])
-            if not isfinite(error) or error <= 0:
-                raise ValueError(f'Expected positive, finite ReLU MSE for {fit}.')
-            scores[dimensions, budget, model, alpha][seed] = error
-    return scores
-
-
-def plot_depth(scores, destination):
-    fig = Figure(figsize=(16.8, 10.5), facecolor='white')
-    grid = fig.add_gridspec(len(BUDGETS), 5, width_ratios=(1, 1, .12, 1, 1),
-                           left=.067, right=.981, bottom=.184, top=.837, hspace=.33, wspace=.12)
-    fig.text(.067, .954, 'Fourier fit error across model depths',
-             fontsize=20, weight='bold', color='#172b45')
-    fig.text(.067, .926, 'Clean 2D–5D targets · Adam warm-up followed by L-BFGS',
-             fontsize=11, color='#536578')
-    axes = []
-    for (heading, models), first_column in zip(BRANCHES.items(), (0, 3)):
-        left = grid[0, first_column].get_position(fig).x0
-        right = grid[0, first_column + 1].get_position(fig).x1
-        fig.text((left + right) / 2, .877, heading, ha='center',
-                 fontsize=12, weight='bold', color='#172b45')
-        for i, (dimensions, budgets) in enumerate(BUDGETS.items()):
-            for j, budget in enumerate(budgets):
-                ax = fig.add_subplot(grid[i, first_column + j], sharey=axes[0] if axes else None)
-                axes.append(ax)
-                plot_panel(ax, scores, dimensions, budget, models,
-                           title=f'{dimensions}D  ·  {budget} nominal parameters',
-                           relu_alphas=RELU_ALPHAS,
-                           show_y=first_column + j == 0, show_x=i == len(BUDGETS) - 1)
-
-    errors = [error for seeds in scores.values() for error in seeds.values()]
-    axes[0].set_ylim(min(errors) * .68, max(errors) * 1.55)
-    fig.text(.025, .515, 'Best in-sample MSE (log scale)', rotation=90, va='center', fontsize=11)
-    fig.text(.524, .134, 'Fourier decay exponent α  ·  larger values give smoother targets',
-             ha='center', fontsize=10.5)
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc='center', bbox_to_anchor=(.524, .095), ncol=4,
-               frameon=False, fontsize=10, columnspacing=2.4)
-    caption = (
-        'Markers show the median best training MSE. Faint bars span the full range across three paired seeds. ReLU diamonds appear at its archived α values (1, 2 and 4).\n'
-        'Each fit used 1,280 Sobol points from a synthetic additive target with 100 harmonics, zero label noise and 500 Adam steps at 0.01 before L-BFGS.\n'
-        'Actual parameter counts differ from nominal by at most six. Within each branch, the three MLP activations have identical trainable parameter counts.'
-    )
-    fig.text(.067, .028, caption, fontsize=8.5, color='#536578', linespacing=1.45)
-    fig.savefig(destination, dpi=200)
 
 
 def plot_single_hidden(scores, cases, destination):
@@ -306,6 +245,12 @@ if __name__ == '__main__':
     else:
         filename = 'smoothness_by_model.png'
     destination = args.output or folder / filename
+    if args.study == 'depth':
+        scores = collect_scores(args.source_dir)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        plot_nd(destination.parent, scores, destination=destination)
+        print(f'Saved {destination}')
+        raise SystemExit(0)
     cases = list(STUDIES[args.study]())
     if args.study == '5d_layout':
         completed = read_complete_runs(folder / 'runs.csv', cases)
@@ -313,11 +258,7 @@ if __name__ == '__main__':
             plot_five_dimensional_layouts(completed, destination)
         else:
             plot_best_layouts_by_width(completed, destination)
-    else:
+    elif args.study == 'single_hidden':
         scores = read_study_scores(folder / 'runs.csv', cases)
-        if args.study == 'single_hidden':
-            plot_single_hidden(scores, cases, destination)
-        else:
-            scores.update(read_relu_scores(args.source_dir))
-            plot_depth(scores, destination)
+        plot_single_hidden(scores, cases, destination)
     print(f'Saved {destination}')

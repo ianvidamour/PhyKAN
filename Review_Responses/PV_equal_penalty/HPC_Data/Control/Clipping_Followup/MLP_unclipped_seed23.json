@@ -1,0 +1,31 @@
+{
+  "model": "MLP",
+  "hidden_layers": 1,
+  "filters_per_edge": null,
+  "width": 100,
+  "actor_parameters": 601,
+  "clip_training_voltage": false,
+  "clip_evaluation_voltage": false,
+  "boundary_penalty": -1.0,
+  "actor_lr": 0.001,
+  "critic_lr": 0.01,
+  "training_seed": 23,
+  "evaluation_seed": 3023,
+  "training_episodes": 500,
+  "evaluation_episodes": 100,
+  "recorded_steps": 50,
+  "initial_evaluation": {
+    "normalised_power": 0.5954681458393903,
+    "out_of_range_step_fraction": 0.0298,
+    "episode_fraction_with_excursion": 0.05,
+    "min_voltage": 0.28689711022966763,
+    "max_voltage": 207.3426263017403
+  },
+  "final_evaluation": {
+    "normalised_power": 0.8435335526395579,
+    "out_of_range_step_fraction": 0.0,
+    "episode_fraction_with_excursion": 0.0,
+    "min_voltage": 16.74937652982102,
+    "max_voltage": 196.57956661980492
+  }
+}

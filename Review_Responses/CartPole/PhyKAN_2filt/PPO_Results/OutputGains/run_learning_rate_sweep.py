@@ -31,11 +31,11 @@ REFERENCE_RATE = 0.01
 SEEDS = range(10)
 
 
-def run_folder(job, sweep_dir, *, width=WIDTH, depth=DEPTH):
+def run_folder(job, sweep_dir, *, width=WIDTH, depth=DEPTH, mlp=False):
     actor_lr, critic_lr, seed = job
-    if depth == DEPTH and actor_lr == critic_lr == MIDPOINT_RATE:
+    if not mlp and depth == DEPTH and actor_lr == critic_lr == MIDPOINT_RATE:
         return OUTPUTS / 'Sweep_1L' / f'N={width}, Seed={seed}'
-    if depth == DEPTH and actor_lr == critic_lr == REFERENCE_RATE:
+    if not mlp and depth == DEPTH and actor_lr == critic_lr == REFERENCE_RATE:
         sweep_dir = SWEEP_DIR
     return sweep_dir / f'Actor LR={actor_lr:g}, Critic LR={critic_lr:g}' / f'Seed={seed}'
 
@@ -52,12 +52,25 @@ def completed_result(job, sweep_dir, *, width=WIDTH, depth=DEPTH):
     return None
 
 
-def read_result(job, job_dir, *, width=WIDTH, depth=DEPTH):
+def read_result(job, job_dir, *, width=WIDTH, depth=DEPTH, mlp=False):
     actor_lr, critic_lr, seed = job
-    suffix = f'Output Gains, N={width}, Seed={seed}'
+    variant = '' if mlp else 'Output Gains, '
+    suffix = f'{variant}N={width}, Seed={seed}'
     shape = [4] + [width] * depth + [1]
-    verify_checkpoint(job_dir, suffix, shape, shape, scale=1, critic_has_gains=True)
     checkpoint = torch.load(job_dir / f'PPO Networks, {suffix}.pt', weights_only=True)
+    if mlp:
+        assert checkpoint['steps'] == TRAINING_STEPS and checkpoint['value_scale'] == 1, job_dir
+        assert checkpoint['shape'] == checkpoint['critic_shape'] == shape, job_dir
+        assert 'actor_output_gains' not in checkpoint and 'critic_output_gains' not in checkpoint, job_dir
+        for name in ('actor_filters', 'critic_filters'):
+            expected_shapes = [
+                size for inputs, outputs in zip(shape[:-1], shape[1:])
+                for size in ((outputs, inputs), (outputs,))
+            ]
+            assert [tuple(tensor.shape) for tensor in checkpoint[name]] == expected_shapes, job_dir
+            assert all(torch.isfinite(tensor).all() for tensor in checkpoint[name]), job_dir
+    else:
+        verify_checkpoint(job_dir, suffix, shape, shape, scale=1, critic_has_gains=True)
     for model, learning_rate in (('actor', actor_lr), ('critic', critic_lr)):
         groups = checkpoint[f'{model}_optimizer']['param_groups']
         assert groups and all(group['lr'] == learning_rate for group in groups), job_dir
@@ -73,28 +86,30 @@ def seed_result(job, job_dir, evaluation):
         'status': 'completed' if evaluation is not None else 'numerical_failure',
         'mean_evaluation_steps': evaluation.mean() if evaluation is not None else None,
         'episodes_at_cap': int((evaluation == EPISODE_LIMIT).sum()) if evaluation is not None else None,
-        'path': str(job_dir.relative_to(OUTPUTS)),
+        'path': os.path.relpath(job_dir, OUTPUTS),
     }
 
 
-def run_job(job, baseline_initialisation, sweep_dir, *, width=WIDTH, depth=DEPTH):
+def run_job(job, baseline_initialisation, sweep_dir, *, width=WIDTH, depth=DEPTH, mlp=False):
     actor_lr, critic_lr, seed = job
-    job_dir = run_folder(job, sweep_dir, width=width, depth=depth)
+    job_dir = run_folder(job, sweep_dir, width=width, depth=depth, mlp=mlp)
     job_dir.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, 'OMP_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'}
+    trainer = TRAINER.with_stem(f'{TRAINER.stem}_MLP') if mlp else TRAINER
     command = [
-        sys.executable, '-B', str(TRAINER), '--width', str(width), '--hidden-layers', str(depth),
+        sys.executable, '-B', str(trainer), '--width', str(width), '--hidden-layers', str(depth),
         '--seed', str(seed), '--steps', str(TRAINING_STEPS), '--eval-episodes', str(EVALUATION_EPISODES),
-        '--actor-init', 'orthogonal-steep', '--actor-init-gain', '1.3', '--output-gains',
         '--actor-lr', str(actor_lr), '--critic-lr', str(critic_lr), '--output-dir', str(job_dir),
     ]
+    if not mlp:
+        command.extend(('--actor-init', 'orthogonal-steep', '--actor-init-gain', '1.3', '--output-gains'))
     log_path = job_dir / 'training.log'
     with log_path.open('w') as log:
         process = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT)
     if process.returncode:
         log_text = log_path.read_text()
         if ('is non-finite' in log_text and 'clip_grad_norm_' in log_text
-                and log_text.splitlines()[0] == baseline_initialisation[seed]):
+                and (mlp or log_text.splitlines()[0] == baseline_initialisation[seed].rstrip('\n'))):
             (job_dir / 'numerical_failure.txt').write_text(log_text.splitlines()[-1] + '\n')
             print(f'Numerical failure at {job_dir.relative_to(OUTPUTS)}. See {log_path}', flush=True)
             return True
@@ -103,7 +118,7 @@ def run_job(job, baseline_initialisation, sweep_dir, *, width=WIDTH, depth=DEPTH
 
     with log_path.open() as log:
         assert log.readline() == baseline_initialisation[seed], job_dir
-    result = read_result(job, job_dir, width=width, depth=depth)
+    result = read_result(job, job_dir, width=width, depth=depth, mlp=mlp)
     (job_dir / 'completed.txt').touch()
     print(
         f'Completed {job_dir.relative_to(OUTPUTS)}. '

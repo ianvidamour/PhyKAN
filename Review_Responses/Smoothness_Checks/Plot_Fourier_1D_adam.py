@@ -10,14 +10,13 @@ from pathlib import Path
 
 import numpy as np
 from matplotlib.figure import Figure
-from matplotlib.ticker import FixedLocator, LogLocator
+from matplotlib.ticker import FixedLocator, LogLocator, MaxNLocator
 
 from Fourier_result_paths import REVIEW_RESPONSES_ROOT, result_directory
 
 
 MODELS = (
-    ('kan_shallow', 'Single-edge PhyKAN', 'Fourier_1D_KAN_results_12x12', 'filters', '#172b45', '-', 'o'),
-    ('kan_hidden', 'Two-edge PhyKAN', 'Fourier_1D_KAN_hidden_results_12x10', 'filters', '#416b9a', '--', 'v'),
+    ('kan_hidden', '[1,1,1] PhyKAN', 'Fourier_1D_KAN_hidden_results_12x10', 'filters', '#172b45', '--', 'v'),
     ('sigmoid', 'Sigmoid MLP', 'Fourier_1D_MLP_sigmoid_results_12x12', 'width', '#107f79', '-', 's'),
     ('silu', 'SiLU MLP', 'Fourier_1D_MLP_results_12x12', 'width', '#a0592d', '-', '^'),
     ('relu', 'ReLU MLP', 'Fourier_1D_MLP_relu_results_12x12', 'width', '#895792', '-', 'D'),
@@ -59,29 +58,29 @@ def load_checkpoint(path, size_column, steps):
 
 
 def plot_comparison(output, results, *, subtitle, training_note, best_mse=False):
-    alphas, first_model = results[0]
-    budgets = sorted(first_model)
+    alphas = results[0][0]
+    budgets = sorted(set.intersection(*(set(percentiles) for _, percentiles in results)))
+    if not budgets:
+        raise ValueError('No trainable parameter count is shared by all 1D models.')
     nrows = (len(budgets) + 1) // 2
-    fig = Figure(figsize=(10.8, 1.9 * nrows + 3.5), facecolor='white')
+    fig = Figure(figsize=(11, 1.8 * nrows + 3.3), facecolor='white')
     axes = fig.subplots(nrows, 2, sharex=True, sharey=True, squeeze=False)
-    fig.subplots_adjust(left=.105, right=.974, top=.906, bottom=.148, hspace=.34, wspace=.11)
-    fig.text(.105, .964, '1D Fourier fits at equal parameter budgets',
+    fig.subplots_adjust(left=.105, right=.98, top=.89, bottom=.18, hspace=.37, wspace=.15)
+    fig.text(.105, .962, '1D Fourier smoothness at shared parameter counts',
              fontsize=20, weight='bold', color='#172b45')
-    fig.text(.105, .939, subtitle, fontsize=11, color='#536578')
+    fig.text(.105, .936, subtitle, fontsize=11, color='#536578')
 
     handles = {}
     for ax, budget in zip(axes.flat, budgets):
-        ax.set_title(f'1D  ·  {budget} trainable parameters', loc='left',
+        ax.set_title(f'{budget} trainable parameters', loc='left',
                      fontsize=9.5, weight='bold', pad=7, color='#172b45')
         ax.set_yscale('log')
         ax.set_axisbelow(True)
         for (model, label, _, _, colour, linestyle, marker), (_, percentiles) in zip(MODELS, results):
-            if budget not in percentiles:
-                continue
-            lower, median, upper = percentiles[budget]
+            lower, medians, upper = percentiles[budget]
             ax.vlines(alphas, lower, upper, color=colour, alpha=.28, linewidth=.95)
             filled_marker = model == 'relu'
-            line, = ax.plot(alphas, median, color=colour, linestyle=linestyle, marker=marker,
+            line, = ax.plot(alphas, medians, color=colour, linestyle=linestyle, marker=marker,
                             linewidth=1.4, markersize=4.5 if filled_marker else 3.3,
                             markerfacecolor=colour if filled_marker else 'white', markeredgewidth=.8)
             handles[label] = line
@@ -92,37 +91,32 @@ def plot_comparison(output, results, *, subtitle, training_note, best_mse=False)
             spine.set_color('#ccd5de')
     for ax in list(axes.flat)[len(budgets):]:
         ax.set_visible(False)
+    if len(budgets) > 1 and len(budgets) % 2:
+        axes[-2, -1].tick_params(labelbottom=True)
 
-    ticks = (1, 1.5, 2, 2.5, 3, 3.5, 4)
-    axes[0, 0].set_xticks(ticks, labels=[f'{tick:g}' for tick in ticks])
+    axes[0, 0].xaxis.set_major_locator(MaxNLocator(nbins=7))
     axes[0, 0].xaxis.set_minor_locator(FixedLocator(alphas))
     axes[0, 0].yaxis.set_major_locator(LogLocator(base=10))
     error_label = 'Best in-sample MSE' if best_mse else 'In-sample MSE'
     fig.text(.039, .527, f'{error_label} (log scale)', rotation=90, va='center', fontsize=11)
-    fig.text(.54, .113, 'Fourier decay exponent α  ·  larger values give smoother targets',
-             ha='center', fontsize=10.5)
     labels = [label for _, label, *_ in MODELS if label in handles]
-    fig.legend([handles[label] for label in labels], labels, loc='center', bbox_to_anchor=(.54, .079),
+    fig.supxlabel('Fourier decay α  ·  larger values give smoother targets', x=.54, y=.127, fontsize=11)
+    fig.legend([handles[label] for label in labels], labels, loc='center', bbox_to_anchor=(.54, .091),
                ncol=len(labels), frameon=False, fontsize=9, columnspacing=1.45)
     caption = (
-        f'Markers show the median {error_label.lower()}. '
-        'Faint bars span the 25th–75th percentiles across 10 matched seeds.\n'
+        f'Markers show median {error_label.lower()}. Bars span the 25th–75th percentiles across 10 seeds.\n'
         f'{training_note}\n'
-        'The two-edge PhyKAN appears at budgets that allow the filters to be split equally between both edges.'
+        'Each panel compares one-hidden-layer models at the same trainable parameter count.'
     )
-    fig.text(.105, .023, caption, fontsize=8.4, color='#536578', linespacing=1.45)
+    fig.text(.105, .025, caption, fontsize=8.1, color='#536578', linespacing=1.35)
     fig.savefig(output, dpi=200)
 
 
 def validate_grid(results):
     alphas, percentiles = results[0]
-    budgets = set(percentiles)
     for (model, label, *_), (model_alphas, model_percentiles) in zip(MODELS, results):
-        expected_budgets = budgets
-        if model == 'kan_hidden':
-            expected_budgets = {budget for budget in budgets if budget % 6 == 0}
-        if model_alphas != alphas or model_percentiles.keys() != expected_budgets:
-            raise ValueError(f'{label} has unexpected Fourier decay values or parameter counts.')
+        if model_alphas != alphas or not model_percentiles:
+            raise ValueError(f'{label} has unexpected Fourier decay values or no parameter counts.')
 
 
 if __name__ == '__main__':

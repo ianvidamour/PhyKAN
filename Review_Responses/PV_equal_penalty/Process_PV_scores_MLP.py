@@ -124,6 +124,10 @@ def evaluate_saved_runs(script_dir, show=True, matched_penalty=False):
                 actor_path = (
                     script_dir
                     / 'HPC_Data'
+                    / 'Control'
+                    / 'Matched_Penalty'
+                    / 'MLPs'
+                    / '2L'
                     / (
                         'MLP Actor network 2L, PV Control, Matched_Penalty, '
                         f'N={network_width}, run {run}.pt'
@@ -132,7 +136,11 @@ def evaluate_saved_runs(script_dir, show=True, matched_penalty=False):
             else:
                 actor_path = (
                     script_dir
-                    / 'HPC Data'
+                    / 'HPC_Data'
+                    / 'Control'
+                    / 'Original_Penalty'
+                    / 'MLPs'
+                    / '2L'
                     / f'MLP Actor network 2L, PV Control, N={network_width}, run {run}.pt'
                 )
             actor_network = torch.load(

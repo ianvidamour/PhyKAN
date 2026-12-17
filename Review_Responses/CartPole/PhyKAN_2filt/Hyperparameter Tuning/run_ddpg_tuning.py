@@ -14,14 +14,15 @@ OUTPUT_DIR = Path(__file__).resolve().parent
 
 
 def main(trainer_module, variant, *, network_sizes=NETWORK_SIZES,
-         learning_rates=LEARNING_RATES, trainer_dir=OUTPUT_DIR.parent):
+         learning_rates=LEARNING_RATES, trainer_dir=OUTPUT_DIR.parent,
+         output_dir=OUTPUT_DIR):
     grid = tuple(product(network_sizes, learning_rates, learning_rates, REPEATS))
     parser = argparse.ArgumentParser(description=f'Tune CartPole DDPG learning rates ({variant}).')
     parser.add_argument('--job', type=int, choices=range(len(grid)), metavar='INDEX',
                         help=f'Run one job (0 to {len(grid) - 1}). Default is the full grid.')
     parser.add_argument('--dry-run', action='store_true', help='Print the selected jobs without training')
     parser.add_argument('--threads', type=int, help='Number of Torch threads per job')
-    parser.add_argument('--output-dir', type=Path, default=OUTPUT_DIR)
+    parser.add_argument('--output-dir', type=Path, default=output_dir)
     args = parser.parse_args()
     if args.threads is not None and args.threads < 1:
         parser.error('threads must be positive')

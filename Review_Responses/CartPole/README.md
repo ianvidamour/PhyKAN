@@ -15,6 +15,105 @@ scientific evidence, not interchangeable outputs.
   training settings as `SiLU_DDPG/`. Results default to its `Model_Data/`
   directory and include `Activation=ReLU` in every filename.
 
+## Simulation data layout
+
+Simulation outputs are grouped first by study, then by model family and the
+architecture or experimental change where that study tunes those factors.
+The tree below shows the data-bearing directories; individual run files are
+intentionally collapsed because some sweeps contain hundreds of seed-level
+files.
+
+```text
+CartPole/
+├── Hyperparameter Tuning/
+│   ├── KANs/
+│   │   └── DDPG/
+│   │       ├── 6-filter 2-hidden-layers/   # saved 6-filter KAN network checkpoints
+│   │       └── 2-filter 3-hidden-layers/   # default destination for its tuning runner
+│   └── MLPs/
+│       └── DDPG/
+│           ├── ReLU/3-hidden-layers/       # default destination for ReLU tuning
+│           └── SiLU/3-hidden-layers/       # default destination for SiLU tuning
+├── PhyKAN_2filt/
+│   ├── DDPG_Results/                       # two-filter DDPG sweep
+│   ├── PPO_Results/
+│   │   ├── Sweep/                          # PhyKAN PPO, 3 hidden layers
+│   │   ├── Sweep_1L/                       # PhyKAN PPO, 1 hidden layer
+│   │   ├── Sweep_2L/                       # PhyKAN PPO, 2 hidden layers
+│   │   ├── MLP_Sweep/                      # Tanh MLP PPO, 3 hidden layers
+│   │   ├── MLP_Sweep_1L/
+│   │   ├── MLP_Sweep_2L/
+│   │   ├── Action_Noise/
+│   │   ├── Actor_Initialisation/
+│   │   ├── Audit_Corrected/
+│   │   ├── Continuation/
+│   │   ├── Continuation_FeedbackExploration/
+│   │   ├── Continuation_GAE099/
+│   │   ├── Continuation_HigherLR/
+│   │   ├── Continuation_KL002/
+│   │   ├── Continuation_LongHorizon/
+│   │   ├── Continuation_ValueScale/
+│   │   ├── Continuation_WideStarts/
+│   │   ├── Critic_Fit/
+│   │   ├── Critic_Learning_Rate/
+│   │   ├── Critic_Swap/
+│   │   ├── Isolation/
+│   │   ├── OutputGains/
+│   │   ├── Small_PhyKAN_Diagnosis/
+│   │   ├── Tuning/
+│   │   └── Value_Scale/
+│   └── MLP_CartPole_HPC_Tuning/
+│       ├── ReLU_DDPG/Model_Data/
+│       └── SiLU_DDPG/Model_Data/
+├── PPO_Activation_Normalisation/
+│   ├── PPO_Results/Sweep/
+│   ├── PPO_Results/Sweep_1L/
+│   ├── PPO_Results/Sweep_2L/
+│   └── Validation/                         # 1L/, 2L/, 3L/
+├── PPO_Minibatch_Normalisation/
+│   ├── PPO_Results/Sweep/
+│   ├── PPO_Results/Sweep_1L/
+│   ├── PPO_Results/Sweep_2L/
+│   └── Validation/                         # 1L/, 2L/, 3L/, Resume/
+├── ReLU_DDPG/Model_Data/                   # ReLU MLP DDPG runs and sweep logs
+├── SiLU_DDPG/Model_Data/                   # SiLU MLP DDPG runs
+└── figures/                                # derived plots and summary tables
+```
+
+The KAN DDPG tuning archive contains 1,500 `.pt` actor/critic checkpoints for
+the 6-filter, two-hidden-layer study: widths 5, 10 and 30; actor/critic learning
+rates from the 5×5 grid; and 10 runs per setting. The original zip is kept next
+to the extracted checkpoints. That archive does not include trial-length
+arrays. The runner can create actor, critic, and trial-length outputs for new
+runs in the same directory.
+
+The KAN tuning runners are in `PhyKAN_2filt/Hyperparameter Tuning/`. Their
+defaults map to `Hyperparameter Tuning/KANs/DDPG/<filter-count and layer-count>/`.
+The MLP tuning runners are in
+`PhyKAN_2filt/MLP_CartPole_HPC_Tuning/Hyperparameter Tuning/`; their defaults
+map to `Hyperparameter Tuning/MLPs/DDPG/<activation>/3-hidden-layers/`. Both
+families still accept `--output-dir` to select a deliberate alternate location.
+Widths, learning rates, and run numbers remain in filenames so each result can
+be traced to its grid setting. Existing completed PPO and DDPG studies remain
+under their established experiment directories, described below.
+
+| Experiment | Model family / variant | Saved data location | Producer or entry point |
+| --- | --- | --- | --- |
+| DDPG actor/critic learning-rate grid | KAN, 6 filters, 2 hidden layers | `Hyperparameter Tuning/KANs/DDPG/6-filter 2-hidden-layers/` | `PhyKAN_2filt/Hyperparameter Tuning/KAN_CartPole_continuous_HPC_2L_tuning.py` |
+| DDPG actor/critic learning-rate grid | KAN, 2 filters, 3 hidden layers | `Hyperparameter Tuning/KANs/DDPG/2-filter 3-hidden-layers/` | `PhyKAN_2filt/Hyperparameter Tuning/KAN_CartPole_continuous_HPC_tuning.py` |
+| DDPG actor/critic learning-rate grid | MLP, ReLU or SiLU, 3 hidden layers | `Hyperparameter Tuning/MLPs/DDPG/<activation>/3-hidden-layers/` | `PhyKAN_2filt/MLP_CartPole_HPC_Tuning/Hyperparameter Tuning/NN_CartPole_continuous_HPC*_tuning.py` |
+| DDPG width sweep | two-filter PhyKAN | `PhyKAN_2filt/DDPG_Results/` | `PhyKAN_2filt/run_ddpg_sweep.py` |
+| DDPG width sweep | SiLU MLP | `SiLU_DDPG/Model_Data/` | `SiLU_DDPG/NN_CartPole_continuous_HPC.py` |
+| DDPG activation comparison | ReLU MLP | `ReLU_DDPG/Model_Data/` | `ReLU_DDPG/NN_CartPole_continuous_HPC_ReLU.py` |
+| PPO architecture sweeps | PhyKAN and Tanh MLP | `PhyKAN_2filt/PPO_Results/{Sweep*,MLP_Sweep*}/` | `PhyKAN_2filt/run_ppo_sweep.py`, `run_ppo_mlp_sweep.py` |
+| PPO normalization comparison | PhyKAN, activation or minibatch normalization | respective `PPO_*_Normalisation/PPO_Results/` and `Validation/` | each folder's `run_ppo_sweep.py` and `summarise_sweep.py` |
+| PPO follow-ups | PhyKAN, action noise, initialization, continuation, critic, value scale, output gains | matching named subfolders under `PhyKAN_2filt/PPO_Results/` | `PhyKAN_2filt/run_ppo_*.py` |
+
+For scripts that take an output directory, relative paths are interpreted from
+the caller's working directory; the defaults above are resolved from the
+script location. Keep seed, width, layer count, and hyperparameters in either
+the directory name or the output filename when adding a new study.
+
 The two-filter and SiLU environment source files are byte-identical. The filter
 lookup arrays in `PhyKAN_2filt/` are also byte-identical to
 `Review_Responses/shared/filters/`.
@@ -267,25 +366,31 @@ The run outputs and summaries are under `PPO_Results/Actor_Initialisation/`.
 
 ### Optimised PhyKAN PPO learning rates
 
-The selected rates for the expanded learning-rate grids use output gains and
-are ranked by seeds solved, with ties broken by mean evaluation length.
+The selected rates use output gains. The actor and critic each sweep
+`0.0001, 0.001, 0.005, 0.01, 0.03, 0.05, 0.1`, including the original
+0.001/0.001 setting. Rate pairs are ranked by seeds solved, with ties broken
+by mean evaluation length.
 
 | Architecture | Actor rate | Critic rate | Seeds solved | Mean evaluation steps |
 | --- | ---: | ---: | ---: | ---: |
 | 1 layer, width 4 | 0.01 | 0.03 | 9/10 | 453.4 |
-| 2 layers, width 4 | 0.01 | 0.03 | 9/10 | 451.6 |
+| 2 layers, width 4 | 0.001 | 0.001 | 10/10 | 500.0 |
+| 2 layers, width 4 | 0.001 | 0.03 | 10/10 | 500.0 |
 | 3 layers, width 3 | 0.01 | 0.03 | 8/10 | 428.8 |
 
-The separate 0.001/0.001 reference for the two-layer, width-4 model solved
-10/10 seeds. The table records the selections within the expanded grids.
-
-[Learning-rate heatmaps](figures/ppo_cartpole_learning_rate_heatmaps.pdf).
+[Learning-rate heatmaps](figures/ppo_cartpole_learning_rate_heatmaps_broad.pdf).
 Actor and critic rates are equally spaced as discrete settings. Colour and
 cell labels show the number of seeds solved out of 10, and the outlines mark
-the selected settings. Each seed used 100,000 training steps. A seed solved
-the task when all 20 deterministic evaluation episodes reached 500 steps.
-From this directory, regenerate the figure with
-`../../.venv/bin/python plot_ppo_learning_rate_heatmaps.py`.
+the best grid scores, including exact ties. Each seed used 100,000 training
+steps. A seed solved the task when all 20 deterministic evaluation episodes
+reached 500 steps.
+
+The [broad sweep](PhyKAN_2filt/PPO_Results/OutputGains/run_broad_learning_rate_sweeps.py)
+reused 850 runs and trained 620 new ones to complete the three 49-pair grids.
+The [selected settings](PhyKAN_2filt/PPO_Results/OutputGains/Learning_Rate_Broad/optimised_settings.csv)
+record one pair per architecture and retain 0.001/0.001 for the two-layer model
+among its two co-winners. From this directory, regenerate the figure with
+`../../.venv/bin/python plot_ppo_learning_rate_heatmaps.py --broad`.
 
 ## Reproducibility commands
 

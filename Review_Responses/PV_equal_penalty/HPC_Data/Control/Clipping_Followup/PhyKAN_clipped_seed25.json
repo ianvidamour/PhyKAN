@@ -1,0 +1,31 @@
+{
+  "model": "PhyKAN",
+  "hidden_layers": 1,
+  "filters_per_edge": 2,
+  "width": 20,
+  "actor_parameters": 600,
+  "clip_training_voltage": true,
+  "clip_evaluation_voltage": false,
+  "boundary_penalty": -1.0,
+  "actor_lr": 0.001,
+  "critic_lr": 0.03,
+  "training_seed": 25,
+  "evaluation_seed": 3025,
+  "training_episodes": 500,
+  "evaluation_episodes": 100,
+  "recorded_steps": 50,
+  "initial_evaluation": {
+    "normalised_power": 0.6151660500616203,
+    "out_of_range_step_fraction": 0.0112,
+    "episode_fraction_with_excursion": 0.02,
+    "min_voltage": -4.055351095792326,
+    "max_voltage": 198.43455098399792
+  },
+  "final_evaluation": {
+    "normalised_power": 0.8248740380866532,
+    "out_of_range_step_fraction": 0.0,
+    "episode_fraction_with_excursion": 0.0,
+    "min_voltage": 18.42278198703419,
+    "max_voltage": 196.22867972266255
+  }
+}
