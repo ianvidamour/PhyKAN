@@ -1,0 +1,409 @@
+// One PPO training cycle (a rollout, then ten passes) for any actor that common/network.py builds:
+// PhyKAN or MLP, any shape, any normalisation. It follows common/ppo.py step by step; the
+// checks compare the two. The task comes from the experiment folder, included at build time
+// (build.sh: -include <experiment>/<task>.hpp), so this file holds no task.
+//
+// Actor description, passed by bridge.py:
+//   spec[0] network      0 = PhyKAN, 1 = MLP
+//   spec[1] depth        number of hidden layers L
+//   spec[2] filters      PhyKAN filters per edge K
+//   spec[3] normalisation 0 = none, 1 = fixed scale, 2 = learned scale (batch norm)
+//   spec[4] learn_shift  beta learned
+//   spec[5] hidden_bias  MLP hidden layers have biases (only without normalisation)
+//   spec[6] output_bias  PhyKAN scalar added to the output
+//   spec[7] activation   MLP: 0 = SiLU, 1 = ReLU
+//   spec[8 ...]          layer sizes: inputs, L hidden widths, outputs (1)
+//   scale                the fixed scale (normalisation 1)
+// Parameter order, as PyTorch lists network.py's parameters: PhyKAN output bias (if any), hidden
+// layers, normalisations (gamma, beta), output layer; then log sigma; then the critic (SiLU 4-64-64-1).
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <vector>
+using namespace std;
+namespace {
+constexpr int M = 1024, B = 64, W = 64, C = 4 * W + W + W * W + W + W + 1;
+constexpr double eps = 1e-5, ln10 = 2.302585092994045684, clock_hz = 4e6 / 3.14159265358979323846;
+inline double sq(double v) { return v * v; }
+inline double logistic(double z) { return 1. / (1. + exp(-z)); }
+// Frequency presented to the filters for an activity in [0, 1]; jac = d frequency / d activity.
+inline double frequency(double activity, double *jac = nullptr) {
+    const double t = exp(ln10 * (3.65 + 1.5 * activity)) / clock_hz;
+    if (jac) *jac = clock_hz * 1.5 * ln10 * t / (1 + t * t);
+    return clock_hz * atan(t);
+}
+struct Stats { double mean, var; };
+Stats moments(const double *v, int n, int stride) {
+    double a = 0, b = 0;
+    for (int i = 0; i < n; i++) a += v[i * stride];
+    a /= n;
+    for (int i = 0; i < n; i++) b += sq(v[i * stride] - a);
+    return {a, b / n};
+}
+// One band-pass filter: gain * |high-pass| * |low-pass| at frequency nu.
+struct Filter {
+    double gain, low, h2, l2, dg, dlogl, dlogh;
+    void load(const double *p) {
+        double g = logistic(2 * p[0]), l = logistic(2 * p[1]), h = logistic(2 * p[2]);
+        gain = 3 * (g - .5); low = exp(ln10 * (3.65 + 1.9 * l)); l2 = low * low;
+        h2 = sq(exp(ln10 * (3.65 + 1.9 * h)));
+        dg = 6 * g * (1 - g); dlogl = 3.8 * ln10 * l * (1 - l); dlogh = 3.8 * ln10 * h * (1 - h);
+    }
+    double value(double nu) const { return gain * low * nu / sqrt((nu * nu + h2) * (nu * nu + l2)); }
+    // Adds the raw-parameter gradient to d[0..2]; returns d value / d nu times dz.
+    double backward(double nu, double dz, double *d) const {
+        const double xx = nu * nu, a = h2 / (xx + h2), b = xx / (xx + l2);
+        const double base = dz * low * nu / sqrt((xx + h2) * (xx + l2));
+        d[0] += base * dg; d[1] += base * gain * b * dlogl; d[2] -= base * gain * a * dlogh;
+        return base * gain * (a - b) / nu;
+    }
+};
+
+struct Spec {
+    int network, depth, filters, norm, learn_shift, hidden_bias, output_bias, activation;
+    vector<int> sizes;
+    double scale;
+    Spec(const int *s, double fixed_scale) : network(s[0]), depth(s[1]), filters(s[2]), norm(s[3]),
+        learn_shift(s[4]), hidden_bias(s[5]), output_bias(s[6]), activation(s[7]),
+        sizes(s + 8, s + 8 + s[1] + 2), scale(fixed_scale) {}
+    bool phykan() const { return network == 0; }
+    // Number of raw values of the layer from sizes[l] to sizes[l+1].
+    int layer_size(int l, bool bias) const {
+        const int in = sizes[l], out = sizes[l + 1];
+        return phykan() ? in * out * filters * 3 : in * out + (bias ? out : 0);
+    }
+    int norm_size(int l) const {
+        const int w = sizes[l + 1];
+        return (norm == 2 ? w : 0) + (norm && learn_shift ? w : 0);
+    }
+    int count() const {
+        int n = 0;
+        for (int l = 0; l < depth; l++) n += layer_size(l, hidden_bias) + norm_size(l);
+        return n + layer_size(depth, !phykan()) + (phykan() && output_bias ? 1 : 0);
+    }
+};
+
+// The actor for one set of parameters, with room for batches of up to M states.
+struct Actor {
+    const Spec &sp;
+    const double *p;
+    int L;
+    vector<int> wofs, nofs;               // parameter offsets of layers and normalisations
+    int bias_at;
+    vector<vector<Filter>> f;             // PhyKAN filters per layer, [in][out][K]
+    // Workspace per hidden layer, [state][unit]; a[0] holds the conditioned inputs.
+    vector<vector<double>> a, z, sd, dadu, d;
+    vector<vector<Stats>> batch;          // batch moments per hidden layer
+    Actor(const Spec &s, const double *params, int nmax) : sp(s), p(params), L(s.depth),
+        wofs(L + 1), nofs(L), f(L + 1), a(L + 1), z(L), sd(L), dadu(L), d(L + 1), batch(L) {
+        bias_at = 0;
+        int o = sp.phykan() && sp.output_bias ? 1 : 0;
+        for (int l = 0; l < L; l++) { wofs[l] = o; o += sp.layer_size(l, sp.hidden_bias); }
+        for (int l = 0; l < L; l++) { nofs[l] = o; o += sp.norm_size(l); }
+        wofs[L] = o;
+        if (sp.phykan())
+            for (int l = 0; l <= L; l++) {
+                f[l].resize(sp.sizes[l] * sp.sizes[l + 1] * sp.filters);
+                for (size_t i = 0; i < f[l].size(); i++) f[l][i].load(p + wofs[l] + 3 * i);
+            }
+        for (int l = 0; l <= L; l++) { a[l].resize(nmax * sp.sizes[l]); d[l].resize(nmax * sp.sizes[l]); }
+        for (int l = 0; l < L; l++) {
+            const int w = sp.sizes[l + 1];
+            z[l].resize(nmax * w); sd[l].resize(nmax * w); dadu[l].resize(nmax * w); batch[l].resize(w);
+        }
+    }
+    double gamma(int l, int j) const { return sp.norm == 2 ? p[nofs[l] + j] : sp.scale; }
+    double beta(int l, int j) const {
+        if (!sp.learn_shift) return 0.;
+        return p[nofs[l] + (sp.norm == 2 ? sp.sizes[l + 1] : 0) + j];
+    }
+    // Sum into out[s][j] (width `out`) from the activities act[s][i] of layer l.
+    void sums(int l, const double *act, int n, double *out) const {
+        const int in = sp.sizes[l], w = sp.sizes[l + 1], K = sp.filters;
+        const bool bias = l < L ? sp.hidden_bias : !sp.phykan();
+        for (int s = 0; s < n; s++)
+            for (int j = 0; j < w; j++) {
+                double v = (!sp.phykan() && bias) ? p[wofs[l] + in * w + j] : 0.;
+                for (int i = 0; i < in; i++) {
+                    if (sp.phykan()) {
+                        double edge = 0;
+                        for (int k = 0; k < K; k++) edge += f[l][(i * w + j) * K + k].value(act[s * in + i]);
+                        v += edge;
+                    } else v += p[wofs[l] + j * in + i] * act[s * in + i];
+                }
+                out[s * w + j] = v;
+            }
+    }
+    // Forward pass for n states (observations obs[s][inputs]).
+    // stored: moments to use (nullptr: moments of this batch). store: write the batch moments there.
+    void forward(const double *obs, int n, const Stats *stored, double *y, Stats *store = nullptr) {
+        const int in = sp.sizes[0];
+        for (int s = 0; s < n * in; s++) a[0][s] = sp.phykan() ? frequency(logistic(2 * obs[s])) : obs[s];
+        int unit = 0;
+        for (int l = 0; l < L; l++) {
+            const int w = sp.sizes[l + 1];
+            sums(l, a[l].data(), n, z[l].data());
+            for (int j = 0; j < w; j++, unit++) {
+                Stats st{0., 1.};
+                if (sp.norm) {
+                    st = stored ? stored[unit] : moments(z[l].data() + j, n, w);
+                    batch[l][j] = st;
+                    if (store) store[unit] = st;
+                }
+                const double inv = 1. / sqrt(st.var + eps);
+                for (int s = 0; s < n; s++) {
+                    const int q = s * w + j;
+                    double u = z[l][q];
+                    if (sp.norm) { sd[l][q] = (u - st.mean) * inv; u = gamma(l, j) * sd[l][q] + beta(l, j); }
+                    if (sp.phykan()) {
+                        const double h = logistic(2 * u);
+                        double jac;
+                        a[l + 1][q] = frequency(h, &jac);
+                        dadu[l][q] = jac * 2 * h * (1 - h);
+                    } else if (sp.activation == 0) {
+                        const double g = logistic(u);
+                        a[l + 1][q] = u * g; dadu[l][q] = g * (1 + u * (1 - g));
+                    } else {
+                        a[l + 1][q] = u > 0 ? u : 0.; dadu[l][q] = u > 0 ? 1. : 0.;
+                    }
+                }
+            }
+        }
+        sums(L, a[L].data(), n, y);
+        if (sp.phykan() && sp.output_bias) for (int s = 0; s < n; s++) y[s] += p[bias_at];
+    }
+    // Gradient of sum_s dy[s] * y[s] after forward(); batch: moments came from the batch.
+    void backward(const double *dy, int n, bool batch_moments, double *g) {
+        const int K = sp.filters;
+        for (int l = L; l >= 0; l--) {
+            const int in = sp.sizes[l], w = sp.sizes[l + 1];
+            const double *dout = l == L ? dy : d[l].data();     // gradient w.r.t. this layer's sums
+            if (l < L) {                                        // through normalisation and activation
+                double *dz = d[l + 1].data();                   // reused: d[l+1] held d/d activity
+                for (int j = 0; j < w; j++) {
+                    const double inv = 1. / sqrt(batch[l][j].var + eps);
+                    double avg = 0, inner = 0;
+                    for (int s = 0; s < n; s++) {
+                        const int q = s * w + j;
+                        double du = dz[q] * dadu[l][q];
+                        if (sp.norm) {
+                            if (sp.norm == 2) g[nofs[l] + j] += du * sd[l][q];
+                            if (sp.learn_shift) g[nofs[l] + (sp.norm == 2 ? w : 0) + j] += du;
+                            du *= gamma(l, j);
+                            avg += du; inner += du * sd[l][q];
+                        }
+                        dz[q] = du;
+                    }
+                    if (sp.norm) {
+                        if (!batch_moments) avg = inner = 0.;
+                        for (int s = 0; s < n; s++) {
+                            const int q = s * w + j;
+                            dz[q] = inv * (dz[q] - avg / n - sd[l][q] * (inner / n));
+                        }
+                    }
+                }
+                dout = dz;
+            }
+            if (l == L && sp.phykan() && sp.output_bias) for (int s = 0; s < n; s++) g[bias_at] += dy[s];
+            // Layer l: from activities a[l] (width in) to sums (width w), gradient dout.
+            double *dprev = l > 0 ? d[l].data() : nullptr;
+            if (dprev) fill(dprev, dprev + n * in, 0.);
+            const bool bias = l < L ? sp.hidden_bias : !sp.phykan();
+            for (int s = 0; s < n; s++)
+                for (int j = 0; j < w; j++) {
+                    const double dj = dout[s * w + j];
+                    if (!sp.phykan() && bias) g[wofs[l] + in * w + j] += dj;
+                    for (int i = 0; i < in; i++) {
+                        const double x = a[l][s * in + i];
+                        if (sp.phykan()) {
+                            double back = 0;
+                            for (int k = 0; k < K; k++) {
+                                const int idx = (i * w + j) * K + k;
+                                back += f[l][idx].backward(x, dj, g + wofs[l] + 3 * idx);
+                            }
+                            if (dprev) dprev[s * in + i] += back;
+                        } else {
+                            g[wofs[l] + j * in + i] += dj * x;
+                            if (dprev) dprev[s * in + i] += dj * p[wofs[l] + j * in + i];
+                        }
+                    }
+                }
+        }
+    }
+};
+
+// Critic: SiLU MLP 4-64-64-1, matrix products through the caller's BLAS.
+using Gemm = void (*)(const char *, const char *, const int *, const int *, const int *, const double *,
+                      const double *, const int *, const double *, const int *, const double *, double *, const int *);
+Gemm mm;
+void product(char ta, char tb, int m, int n, int k, const double *a, const double *b, double *y) {
+    double one = 1, zero = 0;
+    int lda = ta == 'N' ? k : m, ldb = tb == 'N' ? n : k;
+    mm(&tb, &ta, &n, &m, &k, &one, b, &ldb, a, &lda, &zero, y, &n);
+}
+struct Critic { double w1[W][4], b1[W], w2[W * W], b2[W], out[W], bias; };
+static_assert(sizeof(Critic) == C * sizeof(double));
+void values(const Critic &net, const double *obs, int n, double *val, Critic *g = nullptr, const double *target = nullptr) {
+    double a[B * W], j[B * W], b[B * W];
+    for (int i = 0; i < n; i++) for (int h = 0; h < W; h++) {
+        double x = net.b1[h];
+        for (int q = 0; q < 4; q++) x += net.w1[h][q] * obs[4 * i + q];
+        double s = logistic(x);
+        a[i * W + h] = x * s; j[i * W + h] = s * (1 + x * (1 - s));
+    }
+    product('N', 'T', n, W, W, a, net.w2, b);
+    for (int i = 0; i < n; i++) {
+        double y = net.bias, act[W];
+        for (int h = 0; h < W; h++) {
+            double x = b[i * W + h] + net.b2[h];
+            double s = logistic(x);
+            act[h] = x * s; y += net.out[h] * act[h];
+            b[i * W + h] = s * (1 + x * (1 - s));
+        }
+        val[i] = y;
+        if (g) {
+            double dv = 2 * (y - target[i]) / n;
+            g->bias += dv;
+            for (int h = 0; h < W; h++) { g->out[h] += dv * act[h]; b[i * W + h] *= dv * net.out[h]; g->b2[h] += b[i * W + h]; }
+        }
+    }
+    if (!g) return;
+    product('T', 'N', W, W, n, b, a, g->w2);
+    product('N', 'N', n, W, W, b, net.w2, a);
+    for (int i = 0; i < n; i++) for (int h = 0; h < W; h++) {
+        double d = a[i * W + h] * j[i * W + h]; g->b1[h] += d;
+        for (int q = 0; q < 4; q++) g->w1[h][q] += d * obs[4 * i + q];
+    }
+}
+// Adam with the gradient norm clipped at 0.5, as torch.nn.utils.clip_grad_norm_ and torch.optim.Adam.
+void adam(double *w, double *m, double *v, const double *grad, int n, int t, double lr) {
+    double norm = 0;
+    for (int i = 0; i < n; i++) norm += grad[i] * grad[i];
+    const double clip = min(1., .5 / (sqrt(norm) + 1e-6));
+    double rate = lr / (1 - pow(.9, t)), scale_v = 1. / sqrt(1 - pow(.999, t));
+    for (int i = 0; i < n; i++) {
+        double d = clip * grad[i];
+        m[i] = .9 * m[i] + .1 * d;
+        v[i] = .999 * v[i] + .001 * d * d;
+        w[i] -= rate * m[i] / (scale_v * sqrt(v[i]) + 1e-8);
+    }
+}
+}  // namespace
+
+extern "C" void blas(Gemm f) { mm = f; }
+extern "C" int parameter_count(const int *spec) { return Spec(spec, 0.).count(); }
+
+// Deterministic test episodes from the given starts, each at most max_steps long; writes their lengths.
+// (Training episodes stay capped at task::MAX_STEPS.)
+extern "C" void evaluate(const int *spec, double scale, const double *task_params, const double *w,
+                         const Stats *stats, const task::State *starts, int n, int max_steps, int *lengths) {
+    const Spec sp(spec, scale);
+    Actor actor(sp, w, 1);
+    for (int i = 0; i < n; i++) {
+        task::State x = starts[i];
+        int t = 0;
+        double o[task::OBS], y;
+        do {
+            ++t;
+            task::observe(x, o);
+            actor.forward(o, 1, sp.norm ? stats : nullptr, &y);
+            if (task::advance(x, tanh(y), task_params)) break;
+        } while (t < max_steps);
+        lengths[i] = t;
+    }
+}
+
+// One rollout of n steps, then `epochs` passes over it in minibatches given by `order`.
+// w, m, v: parameters and Adam moments (actor, log sigma, critic). stats: stored moments.
+// counters: steps in the current episode, starts used, Adam step. Returns 0, or an error code.
+extern "C" int cycle(const int *spec, double scale, const double *task_params,
+                     double *w, double *m, double *v, Stats *stats, task::State *state, int *counters,
+                     const task::State *starts, const double *noise, const int *order, int n, int epochs,
+                     double alr, double clr, double min_log_sd, double *episodes_done, int *lengths) {
+    constexpr int O = task::OBS;
+    static_assert(O == 4, "the critic takes four inputs");
+    const Spec sp(spec, scale);
+    const int A = sp.count() + 1;                 // actor parameters and log sigma
+    if (!mm || n > M || n < 2) return 1;
+    int &age = counters[0], &reset = counters[1], &t = counters[2];
+    vector<double> x(M * O), next(M * O), u(M), logp(M), r(M), pred(M), future(M), adv(M), target(M);
+    vector<char> fail(M), end(M);
+    const Stats *acting = sp.norm ? stats : nullptr;
+    {
+        Actor actor(sp, w, 1);
+        int count = 0;
+        for (int i = 0; i < n; i++) {
+            task::observe(*state, &x[i * O]);
+            double mean;
+            actor.forward(&x[i * O], 1, acting, &mean);
+            u[i] = mean + exp(w[A - 1]) * noise[i];
+            logp[i] = -.5 * sq(noise[i]) - w[A - 1];
+            fail[i] = task::advance(*state, tanh(u[i]), task_params);
+            task::observe(*state, &next[i * O]);
+            r[i] = task::reward(*state, fail[i]);
+            ++age; end[i] = fail[i] || age == task::MAX_STEPS;
+            if (end[i]) { lengths[count++] = age; *state = starts[++reset]; age = 0; }
+        }
+        episodes_done[0] = count;
+    }
+    const Critic &critic = *reinterpret_cast<Critic *>(w + A);
+    for (int i = 0; i < n; i += B) {
+        int len = min(B, n - i);
+        values(critic, &x[i * O], len, &pred[i]);
+        values(critic, &next[i * O], len, &future[i]);
+    }
+    double following = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        double delta = r[i] + (fail[i] ? 0 : .99 * future[i]) - pred[i];
+        adv[i] = delta + (end[i] ? 0 : .99 * .95 * following); following = adv[i];
+        target[i] = pred[i] + adv[i];
+    }
+    Stats st = moments(adv.data(), n, 1);
+    for (int i = 0; i < n; i++) adv[i] = (adv[i] - st.mean) / (sqrt(st.var) + 1e-8);
+    vector<double> ga(A), obs(B * O), mean(B), dy(B), goals(B), result(B);
+    for (int pass = 0; pass < epochs; pass++) {
+        for (int b = 0; b < n; b += B) {
+            const int size = min(n - b, B);
+            const int *idx = order + pass * n + b;
+            for (int j = 0; j < size; j++) {
+                copy_n(&x[idx[j] * O], O, &obs[j * O]);
+                goals[j] = target[idx[j]];
+            }
+            // Clipped PPO loss; moments from this minibatch when normalised.
+            fill(ga.begin(), ga.end(), 0.);
+            Actor actor(sp, w, B);
+            actor.forward(obs.data(), size, nullptr, mean.data());
+            const double logsd = w[A - 1], invsd = exp(-logsd);
+            for (int j = 0; j < size; j++) {
+                const int q = idx[j];
+                const double z = (u[q] - mean[j]) * invsd;
+                const double ratio = exp(-.5 * z * z - logsd - logp[q]);
+                double dl = -adv[q] * ratio / size;
+                if ((adv[q] > 0 && ratio > 1.2) || (adv[q] < 0 && ratio < .8)) dl = 0.;
+                ga[A - 1] += dl * (z * z - 1);
+                dy[j] = dl * z * invsd;
+            }
+            actor.backward(dy.data(), size, sp.norm != 0, ga.data());
+            Critic g{};
+            values(*reinterpret_cast<Critic *>(w + A), obs.data(), size, result.data(), &g, goals.data());
+            t++;
+            adam(w, m, v, ga.data(), A, t, alr);
+            w[A - 1] = max(min_log_sd, min(1., w[A - 1]));
+            adam(w + A, m + A, v + A, reinterpret_cast<double *>(&g), C, t, clr);
+        }
+    }
+    if (sp.norm) {                                    // store moments of the rollout states
+        Actor actor(sp, w, M);
+        actor.forward(x.data(), n, nullptr, pred.data(), stats);
+    }
+    for (int i = 0; i < A + C; i++) if (!isfinite(w[i])) return 2;
+    return 0;
+}
+
+// Actor outputs for n observations with stored moments (nullptr: moments of these observations).
+extern "C" void outputs(const int *spec, double scale, const double *w, const Stats *stats,
+                        const double *obs, int n, double *y) {
+    const Spec sp(spec, scale);
+    Actor actor(sp, w, n);
+    actor.forward(obs, n, sp.norm ? stats : nullptr, y);
+}

@@ -1,0 +1,7 @@
+# The method and its result
+
+**a**, The process. For each setup and each training budget separately, the learning rate is picked with 25 new networks per rate (each trained for exactly the budget, tested from 100 starting positions for 50 s, scored by an exponential decay with its number of drops d, P^d with penalty P = 0.9; the rate with the highest mean score wins). Then 450 new networks are trained at the chosen rate and tested from the same 100 starting positions for 100 s each. No network or seed is shared between picking and the final networks. Full detail: cartpole/METHODOLOGY.md.
+
+**b**, Percentage of the 450 final networks that never drop the pole from any of the 100 starts, per training budget. PhyKAN 19 with the fixed normalisation rule (teal) against the three SiLU setups (black and grey). Bars: 95% Wilson intervals. Points are shifted slightly sideways so the bars do not overlap. Labels mark budgets where PhyKAN fixed has significantly more no-drop networks than SiLU setups: Fisher's exact test on the no-drop counts, two-sided, Holm-corrected over the 18 comparisons (3 SiLU setups × 6 budgets).
+
+Data: extracted_data/final_networks.tsv (one row per final network: setup, budget, chosen rate, run, drops out of 100), made by extract_data.py from cartpole/results/budget/repeat_1/standard_12deg/. make_figure.py checks that its p-values equal cartpole/results/budget/results450.json.

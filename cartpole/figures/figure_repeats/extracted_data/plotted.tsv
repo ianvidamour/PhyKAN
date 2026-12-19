@@ -1,0 +1,26 @@
+# no-drop networks of 450 per repeat, chosen rates, Fisher p and Holm p over 24 (from results/budget/repeats.json)
+setup	budget_k	nodrop_1	nodrop_2	rate_1	rate_2	fisher	fisher_holm
+PhyKAN fixed	50	377	389	0.01	0.01	0.303	1
+PhyKAN fixed	100	405	412	0.003	0.003	0.49	1
+PhyKAN fixed	150	431	434	0.003	0.003	0.731	1
+PhyKAN fixed	200	439	444	0.003	0.003	0.328	1
+PhyKAN fixed	250	440	437	0.001	0.001	0.674	1
+PhyKAN fixed	300	448	448	0.003	0.001	1	1
+SiLU none	50	364	375	0.1	0.1	0.384	1
+SiLU none	100	404	383	0.1	0.03	0.0439	0.877
+SiLU none	150	419	417	0.03	0.03	0.897	1
+SiLU none	200	423	411	0.03	0.1	0.159	1
+SiLU none	250	424	433	0.01	0.03	0.211	1
+SiLU none	300	431	429	0.01	0.01	0.872	1
+SiLU fixed 1	50	369	378	0.01	0.03	0.478	1
+SiLU fixed 1	100	416	388	0.01	0.03	0.00338	0.0709
+SiLU fixed 1	150	421	429	0.01	0.01	0.308	1
+SiLU fixed 1	200	418	429	0.003	0.01	0.156	1
+SiLU fixed 1	250	427	430	0.003	0.01	0.755	1
+SiLU fixed 1	300	422	433	0.01	0.01	0.125	1
+SiLU BN	50	400	322	0.01	0.003	6.6e-11	1.58e-09
+SiLU BN	100	427	393	0.01	0.003	9.04e-05	0.00208
+SiLU BN	150	412	401	0.03	0.03	0.259	1
+SiLU BN	200	424	431	0.003	0.003	0.359	1
+SiLU BN	250	427	402	0.003	0.03	0.00277	0.061
+SiLU BN	300	432	434	0.003	0.01	0.862	1

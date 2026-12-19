@@ -1,0 +1,76 @@
+"""What every CartPole script shares: the named setups, results folders, building a network, saving a record.
+
+A setup is a dict: network ('phykan' or 'mlp'), normalisation ('fixed', 'batchnorm' or 'none'), value (the
+scale, or None), shape (e.g. '4-1-1-1'), activation ('silu' or 'relu'; ignored by PhyKAN), angle_limit
+(degrees), start_range. Runners add their own keys (backend, test lengths).
+"""
+import math
+import os
+from pathlib import Path
+
+import numpy as np
+
+from cartpole.cartpole import STANDARD_ANGLE, STANDARD_START
+from common import seeds
+from common.constants import GAMMA
+from common.network import Network
+
+HERE = Path(__file__).resolve().parent
+RESULTS = HERE / "results"
+
+# label -> (network, normalisation, value, shape, activation)
+SETUPS = {
+    "PhyKAN fixed": ("phykan", "fixed", GAMMA, "4-1-1-1", "silu"),
+    "PhyKAN BN 0.197": ("phykan", "batchnorm", GAMMA, "4-1-1-1", "silu"),
+    "PhyKAN BN 1": ("phykan", "batchnorm", 1.0, "4-1-1-1", "silu"),
+    "SiLU fixed 0.394": ("mlp", "fixed", 2 * GAMMA, "4-2-2-1", "silu"),
+    "SiLU fixed 1": ("mlp", "fixed", 1.0, "4-2-2-1", "silu"),
+    "SiLU BN": ("mlp", "batchnorm", 1.0, "4-2-2-1", "silu"),
+    "SiLU none": ("mlp", "none", None, "4-2-2-1", "silu"),
+    "ReLU fixed 1": ("mlp", "fixed", 1.0, "4-2-2-1", "relu"),
+    "ReLU BN": ("mlp", "batchnorm", 1.0, "4-2-2-1", "relu"),
+    "ReLU none": ("mlp", "none", None, "4-2-2-1", "relu"),
+}
+
+
+def make_setup(label, angle_limit=12.0, start_range=STANDARD_START, **extra):
+    network, normalisation, value, shape, activation = SETUPS[label]
+    return dict(network=network, normalisation=normalisation, value=value, shape=shape, angle_limit=angle_limit,
+                start_range=start_range, activation=activation, **extra)
+
+
+def radians(degrees):
+    """12 degrees is the paper code's 0.2095 rad."""
+    return STANDARD_ANGLE if degrees == 12 else math.radians(degrees)
+
+
+def task_folder(degrees, start_range=STANDARD_START):
+    name = "standard_12deg" if degrees == 12 else f"swing_{degrees:g}deg"
+    return name if start_range == STANDARD_START else f"{name}_starts{start_range:g}"
+
+
+def setup_path(setup):
+    """<network>/<normalisation>_<value>/<shape>, e.g. phykan/fixed_0.197/4-1-1-1 or silu/no_normalisation/4-2-2-1."""
+    net = "phykan" if setup["network"] == "phykan" else setup["activation"]
+    value, kind = setup["value"], setup["normalisation"]
+    norm = ("no_normalisation" if kind == "none" else
+            f"fixed_{value:.3g}" if kind == "fixed" else f"batchnorm_from_{value:.3g}")
+    return Path(net) / norm / setup["shape"]
+
+
+def run_file(folder, stage, rate, run):
+    return folder / stage / f"lr{rate:.12g}" / f"{run}.npz"
+
+
+def build(setup, run):
+    """The actor of one run: its start depends only on the run number."""
+    return Network(setup["network"], setup["shape"], setup["normalisation"], setup["value"],
+                   seed=seeds.ACTOR + run, activation=setup["activation"])
+
+
+def save_record(path, **arrays):
+    """Write one network's file atomically (a half-written file never has the final name)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".part.npz")
+    np.savez_compressed(temp, **arrays)
+    os.replace(temp, path)

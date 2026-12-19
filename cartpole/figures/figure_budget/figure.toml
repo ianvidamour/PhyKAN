@@ -1,0 +1,13 @@
+# The method: (a) the process, (b) no-drop networks per training budget, 450 new networks per point.
+[canvas]
+height = "auto"
+
+[layout]
+rows = 2
+cols = 1
+row_heights_in = [1.85, 2.55]
+row_heights_in_reason = "the diagram needs room for six lines of text per box; the result panel needs height to separate four lines between 80 and 100%"
+margin_top_in = 0.30
+margin_top_in_reason = "panel a is a diagram with no title above its frame, so only the letter needs room"
+hspace_in = 0.55
+hspace_in_reason = "panel b's title sits between the rows; the diagram above has no x-axis labels"

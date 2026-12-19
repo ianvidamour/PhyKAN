@@ -1,0 +1,253 @@
+{
+ "seed": 2000000,
+ "nodrop": {
+  "PhyKAN fixed": [
+   372,
+   400,
+   428,
+   428,
+   433,
+   445
+  ],
+  "SiLU none": [
+   355,
+   389,
+   416,
+   412,
+   424,
+   431
+  ],
+  "SiLU fixed 1": [
+   358,
+   404,
+   407,
+   410,
+   408,
+   401
+  ],
+  "SiLU BN": [
+   386,
+   417,
+   385,
+   411,
+   409,
+   412
+  ]
+ },
+ "drops": {
+  "PhyKAN fixed": [
+   7028,
+   4450,
+   1795,
+   1020,
+   1008,
+   204
+  ],
+  "SiLU none": [
+   7335,
+   3557,
+   1377,
+   1103,
+   2580,
+   1900
+  ],
+  "SiLU fixed 1": [
+   7298,
+   2508,
+   1199,
+   1652,
+   1277,
+   287
+  ],
+  "SiLU BN": [
+   4377,
+   1472,
+   2017,
+   978,
+   739,
+   1102
+  ]
+ },
+ "comparisons": [
+  {
+   "budget": 50000,
+   "silu": "SiLU none",
+   "nodrop": [
+    372,
+    355
+   ],
+   "fisher": 0.17578978251044447,
+   "fisher_holm": 1.0
+  },
+  {
+   "budget": 50000,
+   "silu": "SiLU fixed 1",
+   "nodrop": [
+    372,
+    358
+   ],
+   "fisher": 0.26822599935356645,
+   "fisher_holm": 1.0
+  },
+  {
+   "budget": 50000,
+   "silu": "SiLU BN",
+   "nodrop": [
+    372,
+    386
+   ],
+   "fisher": 0.23446423622588283,
+   "fisher_holm": 1.0
+  },
+  {
+   "budget": 100000,
+   "silu": "SiLU none",
+   "nodrop": [
+    400,
+    389
+   ],
+   "fisher": 0.31070908865435903,
+   "fisher_holm": 1.0
+  },
+  {
+   "budget": 100000,
+   "silu": "SiLU fixed 1",
+   "nodrop": [
+    400,
+    404
+   ],
+   "fisher": 0.7461307088116852,
+   "fisher_holm": 1.0
+  },
+  {
+   "budget": 100000,
+   "silu": "SiLU BN",
+   "nodrop": [
+    400,
+    417
+   ],
+   "fisher": 0.06475213870021755,
+   "fisher_holm": 0.5180171096017404
+  },
+  {
+   "budget": 150000,
+   "silu": "SiLU none",
+   "nodrop": [
+    428,
+    416
+   ],
+   "fisher": 0.12838550838650267,
+   "fisher_holm": 0.8986985587055187
+  },
+  {
+   "budget": 150000,
+   "silu": "SiLU fixed 1",
+   "nodrop": [
+    428,
+    407
+   ],
+   "fisher": 0.009542284671805214,
+   "fisher_holm": 0.11450741606166256
+  },
+  {
+   "budget": 150000,
+   "silu": "SiLU BN",
+   "nodrop": [
+    428,
+    385
+   ],
+   "fisher": 1.4010127087381546e-06,
+   "fisher_holm": 2.2416203339810474e-05
+  },
+  {
+   "budget": 200000,
+   "silu": "SiLU none",
+   "nodrop": [
+    428,
+    412
+   ],
+   "fisher": 0.04423023922282514,
+   "fisher_holm": 0.39807215300542625
+  },
+  {
+   "budget": 200000,
+   "silu": "SiLU fixed 1",
+   "nodrop": [
+    428,
+    410
+   ],
+   "fisher": 0.02456716749095387,
+   "fisher_holm": 0.27023884240049256
+  },
+  {
+   "budget": 200000,
+   "silu": "SiLU BN",
+   "nodrop": [
+    428,
+    411
+   ],
+   "fisher": 0.033109029084395655,
+   "fisher_holm": 0.3310902908439566
+  },
+  {
+   "budget": 250000,
+   "silu": "SiLU none",
+   "nodrop": [
+    433,
+    424
+   ],
+   "fisher": 0.2107876800236069,
+   "fisher_holm": 1.0
+  },
+  {
+   "budget": 250000,
+   "silu": "SiLU fixed 1",
+   "nodrop": [
+    433,
+    408
+   ],
+   "fisher": 0.0010664875575531695,
+   "fisher_holm": 0.015997313363297544
+  },
+  {
+   "budget": 250000,
+   "silu": "SiLU BN",
+   "nodrop": [
+    433,
+    409
+   ],
+   "fisher": 0.0015843400249479277,
+   "fisher_holm": 0.022180760349270988
+  },
+  {
+   "budget": 300000,
+   "silu": "SiLU none",
+   "nodrop": [
+    445,
+    431
+   ],
+   "fisher": 0.005934478446891089,
+   "fisher_holm": 0.07714821980958415
+  },
+  {
+   "budget": 300000,
+   "silu": "SiLU fixed 1",
+   "nodrop": [
+    445,
+    401
+   ],
+   "fisher": 1.2657312136565627e-10,
+   "fisher_holm": 2.278316184581813e-09
+  },
+  {
+   "budget": 300000,
+   "silu": "SiLU BN",
+   "nodrop": [
+    445,
+    412
+   ],
+   "fisher": 1.3435141591687516e-07,
+   "fisher_holm": 2.2839740705868776e-06
+  }
+ ]
+}

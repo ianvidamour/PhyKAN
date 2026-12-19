@@ -1,0 +1,22 @@
+# no-drop networks of 450 (panels a-c) and chosen learning rates (panel d); sources in CAPTION.md
+panel	setup	50k	100k	150k	200k	250k	300k
+a	PhyKAN fixed	377	405	431	439	440	448
+a	SiLU none	364	404	419	423	424	431
+a	SiLU fixed 1	369	416	421	418	427	422
+a	SiLU BN	400	427	412	424	427	432
+b	PhyKAN fixed	372	400	428	428	433	445
+b	SiLU none	355	389	416	412	424	431
+b	SiLU fixed 1	358	404	407	410	408	401
+b	SiLU BN	386	417	385	411	409	412
+c	PhyKAN fixed	389	412	434	444	437	448
+c	SiLU none	375	383	417	411	433	429
+c	SiLU fixed 1	378	388	429	429	430	433
+c	SiLU BN	322	393	401	431	402	434
+rate repeat 1	PhyKAN fixed	0.01	0.003	0.003	0.003	0.001	0.003
+rate repeat 1	SiLU none	0.1	0.1	0.03	0.03	0.01	0.01
+rate repeat 1	SiLU fixed 1	0.01	0.01	0.01	0.003	0.003	0.01
+rate repeat 1	SiLU BN	0.01	0.01	0.03	0.003	0.003	0.003
+rate repeat 2	PhyKAN fixed	0.01	0.003	0.003	0.003	0.001	0.001
+rate repeat 2	SiLU none	0.1	0.03	0.03	0.1	0.03	0.01
+rate repeat 2	SiLU fixed 1	0.03	0.03	0.01	0.01	0.01	0.01
+rate repeat 2	SiLU BN	0.003	0.003	0.03	0.003	0.03	0.01

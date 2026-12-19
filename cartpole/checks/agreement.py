@@ -1,0 +1,52 @@
+"""Check that the compiled trainer does exactly what the plain PyTorch code does.
+
+For each setup: one training of 1024 steps (one rollout, ten PPO passes) and one of 848 steps (a
+rollout shorter than the minibatch grid), once with common/ppo.py and once with the C++ trainer,
+from the same start. Pass: every parameter (actor, log sigma, critic) and stored statistic agree
+to 1e-12, and the episodes are identical.
+
+    python cartpole/checks/agreement.py
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from common import ppo, seeds                 # noqa: E402
+from common.constants import GAMMA            # noqa: E402
+from common.fast_trainer import bridge        # noqa: E402
+from common.network import Network            # noqa: E402
+from cartpole.cartpole import Task            # noqa: E402
+
+SETUPS = [("phykan", "fixed", GAMMA, "4-1-1-1"), ("mlp", "fixed", 2 * GAMMA, "4-2-2-1"),
+          ("mlp", "fixed", 1.0, "4-2-2-1"), ("phykan", "batchnorm", GAMMA, "4-1-1-1"),
+          ("phykan", "batchnorm", 1.0, "4-1-1-1"), ("mlp", "batchnorm", 1.0, "4-2-2-1"),
+          ("phykan", "none", None, "4-1-1-1"), ("mlp", "none", None, "4-2-2-1"),
+          # other shapes, to check the general code
+          ("phykan", "fixed", GAMMA, "4-3-3-3-1"), ("mlp", "batchnorm", 1.0, "4-5-4-1"),
+          ("phykan", "none", None, "4-2-1")]
+
+
+def main(seed=42, rate=0.003):
+    torch.set_num_threads(1)
+    task, ok = Task(), True
+    for net, norm, value, shape in SETUPS:
+        for steps in (1024, 848):
+            a = Network(net, shape, norm, value, seed=seeds.ACTOR + seed)
+            r = ppo.train(a, task, rate, seed, steps)
+            b = Network(net, shape, norm, value, seed=seeds.ACTOR + seed)
+            f = bridge.train(b, task, rate, seed, steps)
+            err = abs(f["full"] - bridge.pack(a, r["log_std"], r["critic"])).max()
+            serr = abs(f["stats"][-1] - a.statistics()).max() if a.normalised else 0.0
+            same = np.array_equal(r["episode_length"], f["episodes"])
+            good = err < 1e-12 and serr < 1e-12 and same
+            ok &= good
+            print(f"{net:7}{norm:10}{shape:10}{steps:5} steps  parameters {err:.0e}  statistics {serr:.0e}  "
+                  f"episodes {'identical' if same else 'DIFFER'}  {'pass' if good else 'FAIL'}", flush=True)
+    return ok
+
+
+if __name__ == "__main__":
+    sys.exit(0 if main() else 1)

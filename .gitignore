@@ -1,0 +1,7 @@
+# Per-network result files (weights and test lengths): kept outside git, in the data zip
+*.npz
+# Built trainer: make it with sh common/fast_trainer/build.sh
+*.so
+__pycache__/
+*.pyc
+.mplconfig/

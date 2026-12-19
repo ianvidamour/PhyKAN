@@ -1,0 +1,4 @@
+Copied unchanged from https://github.com/eleni-vasilaki/figkit: the package folder figkit/,
+its regression suite tests/demo_figure/ and LICENSE.
+Commit and date: d438d99b588bd10c4950ea8c2e74acb4a20103a5 2026-08-28
+Regression suite: python common/figkit/tests/demo_figure/make_figure.py (exits non-zero on failure).

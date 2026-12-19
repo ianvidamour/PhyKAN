@@ -1,0 +1,15 @@
+# The two repeats compared, one panel per setup: no-drop networks of 450 in repeat 1 and repeat 2.
+[canvas]
+height = "auto"
+
+[layout]
+rows = 2
+cols = 2
+row_heights_in = [2.45, 2.45]
+row_heights_in_reason = "each panel separates four lines between 70 and 100% and carries a two-line title"
+margin_top_in = 0.55
+margin_top_in_reason = "the top panels' two-line titles sit above their frames"
+hspace_in = 0.85
+hspace_in_reason = "the x-axis labels of the top row and the two-line titles of the bottom row sit between the rows"
+wspace_in = 0.75
+wspace_in_reason = "each panel has its own y-axis label and tick numbers"
