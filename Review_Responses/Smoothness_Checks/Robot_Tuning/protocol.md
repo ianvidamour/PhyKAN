@@ -22,3 +22,11 @@ Choose the alternative with lower geometric mean noisy validation MSE at 100,000
 Fix initialisation seed 81000 + run and a common GPU draw stream (1701) because the source fixes the NumPy split but leaves Torch randomness unspecified. The accelerated implementation uses the real magnitude of the two complex factors and a sorted nearest-cutoff lookup. Verify the forward values, gradients and gradients including stability against the original PyTorch code in both modes. Re-score saved filters using the repository CPU model. Floating-point reduction order, discrete rounding near boundaries and the GPU Adam implementation can change individual trajectories. No bit-for-bit replication of historical learning curves is assumed.
 
 The superseded 8,000-step continuous screen was interrupted. It contributes no results or model choices.
+
+## Additional schedule check
+
+The original and late-decay screening runs agreed on the first logged validation score but diverged before the rate was changed. A short independent replay of the first 1,001 updates did not reproduce the discrepancy. Its cause remains unresolved. Keep the original screening decision fixed. Repeat the schedule comparison at k = 0.05 on the same three screening splits by saving the filters and Adam moments at 40,000 updates and continuing the two schedules from this common state with the same remaining batches. This is a sensitivity check on noisy validation data. It adds no independent test data.
+
+## Retrospective selection analysis
+
+After seeing the mixed confirmation results, check whether choosing the lower validation MSE within a matched pair predicts the lower final clean error. Apply the same rule using validation at 8,000 and 80,000 steps for comparison. The fixed-width comparison remains primary. After scoring the confirmation fits, selection_check.py also examines the screening pairs. Report those separately because the screen determined which architecture advanced. The validation rule needs a prospective repeat.

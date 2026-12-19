@@ -36,6 +36,7 @@ def score(folder, name, noise, runs, test=True):
         path = HERE/folder/f'{noise}_{name}{suffix}.pt'
         for run in runs:
             net = restore(path,run)
+            assert torch.load(path,weights_only=True,map_location='cpu')['steps']==stop
             ids = np.random.RandomState(run).permutation(15000)[12000:]
             expected = frame[(frame.run==run)&(frame.steps==stop)].iloc[0]
             inputs = torch.cat((x[ids],x[15000:])) if test else x[ids]
@@ -64,12 +65,17 @@ def main():
     final = checked[(checked.steps==STEPS)&~checked.discrete]
     rank = np.log(final.validation).groupby(final.name).mean().drop('original')
     assert rank.idxmin()==winner
+    paired = pd.concat([score('paired',name,.05,[0,1,2],False)
+                        for name in ('original','late_decay')])
+    paired.to_csv(HERE/'paired_check.csv',index=False)
     result = pd.concat([score('confirmation',name,k,RUNS)
                         for k in LEVELS for name in ('original',winner)])
-    result.to_csv(HERE/'test.csv',index=False)
-    for data in (checked,result):
+    assert len(result)==108 and np.isfinite(result.mse).all()
+    for data in (checked,paired,result):
         relative = (data.gpu_validation/data.validation-1).abs()
         print('Largest relative difference in validation MSE',relative.groupby(data.discrete).max())
+        assert relative[~data.discrete].max()<.001
+    result.to_csv(HERE/'test.csv',index=False)
 
 
 if __name__=='__main__':

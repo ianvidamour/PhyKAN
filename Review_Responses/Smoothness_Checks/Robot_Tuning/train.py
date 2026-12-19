@@ -22,7 +22,7 @@ def rate(name, step):
     return .01*.99**decay_count*multiplier
 
 
-def run(name, noise, runs, directory):
+def run(name, noise, runs, directory, shared=False):
     width,depth = CASES[name]
     directory.mkdir(exist_ok=True)
     csv = directory/f'{noise}_{name}.csv'
@@ -69,6 +69,23 @@ def run(name, noise, runs, directory):
             torch.save(state,pt if stop==STEPS else directory/f'{noise}_{name}_{stop}.pt')
 
     previous = 0
+    if shared and name=='late_decay':
+        # Reuse the exact optimiser and filter state before the rate change.
+        checkpoint = torch.load(directory/f'{noise}_branch.pt', weights_only=True)
+        previous = checkpoint['step']
+        assert previous==40000 and checkpoint['runs']==runs
+        with torch.no_grad():
+            for p,v in zip(net.params,checkpoint['filters'],strict=True):
+                p.copy_(v)
+        opt.load_state_dict(checkpoint['adam'])
+        lr = opt.param_groups[0]['lr']
+        index.fill_(previous)
+        assert int(opt.state[net.params[0]]['step'].item())==previous
+        assert torch.equal(draws[previous:previous+10],checkpoint['next_draws'])
+        earlier = pd.read_csv(directory/f'{noise}_original.csv',float_precision='round_trip')
+        rows.append(earlier[earlier.steps<=previous].assign(name=name))
+        import shutil
+        shutil.copyfile(directory/f'{noise}_original_8000.pt',directory/f'{noise}_late_decay_8000.pt')
     for discrete, end in ((False,SWITCH),(True,STEPS)):
         # Warm-up updates are part of the budget. Capture itself executes no update.
         for _ in range(3):
@@ -89,6 +106,10 @@ def run(name, noise, runs, directory):
                 graph.replay()
             previous = stop
             measure(stop,discrete,loss,stability)
+            if shared and name=='original' and stop==40000:
+                torch.save(dict(step=stop,runs=runs,adam=opt.state_dict(),
+                                filters=[p.detach() for p in net.params],
+                                next_draws=draws[stop:stop+10].clone()),directory/f'{noise}_branch.pt')
     (directory/f'{noise}_{name}.progress').replace(csv)
 
 
