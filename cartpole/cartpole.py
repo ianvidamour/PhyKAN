@@ -14,6 +14,8 @@ import math
 
 import numpy as np
 
+from common.seeds import words
+
 MAX_STEPS = 500
 STANDARD_ANGLE = 0.2095
 STANDARD_START = 0.05
@@ -33,7 +35,7 @@ def _integrate(force, x, xd, th, thd):
 
 class CartPole:
     def __init__(self, seed, angle_limit=STANDARD_ANGLE, start_range=STANDARD_START):
-        self.rng = np.random.RandomState(seed)
+        self.rng = np.random.RandomState(words(seed))
         self.angle_limit = angle_limit
         self.start_range = start_range
 

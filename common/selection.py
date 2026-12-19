@@ -15,7 +15,6 @@ TEST_NETWORKS = 450            # new networks at the chosen rate, for measuring
 TEST_STARTS = 100
 PICK_TEST_STEPS = 500          # test episode cap when picking the rate (500 steps = 50 s simulated)
 FINAL_TEST_STEPS = 1000        # test episode cap for the final networks (100 s; training episodes stay at 500)
-TEST_SEED = 1_000_000          # seed of the test starts; no training stream uses it (they use < 600,000)
 PENALTY = 0.9                  # P: score = P ** drops, so every drop multiplies the score by P
 
 

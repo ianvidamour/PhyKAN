@@ -29,15 +29,16 @@ SETUPS = [("phykan", "fixed", GAMMA, "4-1-1-1"), ("mlp", "fixed", 2 * GAMMA, "4-
           ("phykan", "none", None, "4-2-1")]
 
 
-def main(seed=42, rate=0.003):
+def main(rate=0.003):
     torch.set_num_threads(1)
+    s = seeds.network_seeds((seeds.NETWORK, 0, 0, 0, 0, 42))   # repeat 0: no experiment uses it
     task, ok = Task(), True
     for net, norm, value, shape in SETUPS:
         for steps in (1024, 848):
-            a = Network(net, shape, norm, value, seed=seeds.ACTOR + seed)
-            r = ppo.train(a, task, rate, seed, steps)
-            b = Network(net, shape, norm, value, seed=seeds.ACTOR + seed)
-            f = bridge.train(b, task, rate, seed, steps)
+            a = Network(net, shape, norm, value, seed=s["actor"])
+            r = ppo.train(a, task, rate, s, steps)
+            b = Network(net, shape, norm, value, seed=s["actor"])
+            f = bridge.train(b, task, rate, s, steps)
             err = abs(f["full"] - bridge.pack(a, r["log_std"], r["critic"])).max()
             serr = abs(f["stats"][-1] - a.statistics()).max() if a.normalised else 0.0
             same = np.array_equal(r["episode_length"], f["episodes"])

@@ -2,8 +2,8 @@
 
     python cartpole/checks/reproduce.py
 
-1. Rule      hand-made cases of the score, the rate choice and the Holm correction; run numbers unique and
-             clear of every other seed.
+1. Rule      hand-made cases of the score, the rate choice and the Holm correction; every seed of repeats
+             1 to 3 (all networks, all streams, the test starts) distinct, and the same each time it is made.
 2. Picks     every stored learning-rate choice recomputed from the stored networks: same rate, same means.
 3. Networks  networks retrained from scratch are bit-identical to the stored ones: weights, normalisation
              statistics and test episode lengths. Per setup, one picking network and one final network
@@ -25,7 +25,7 @@ from cartpole import run_budget as rb                                       # no
 from cartpole.analysis import budget450                                     # noqa: E402
 from common import seeds                                                    # noqa: E402
 from common.selection import (RATES, HIGHER_RATE, BUDGETS, TUNING_NETWORKS, TEST_NETWORKS,  # noqa: E402
-                              PICK_TEST_STEPS, FINAL_TEST_STEPS, TEST_SEED, choose, drop_score)
+                              PICK_TEST_STEPS, FINAL_TEST_STEPS, choose, drop_score)
 from common.stats import holm                                               # noqa: E402
 
 torch.set_num_threads(1)
@@ -43,13 +43,17 @@ def rule():
     ok &= choose({0.001: [1.0] * 20 + [0.0] * 5, 0.003: [1.0] * 22 + [0.0] * 3, 0.01: [1.0] * 21 + [0.0] * 4})[0] == 0.003
     ok &= choose({0.001: [1.0] * 25, 0.003: [1.0] * 25, 0.01: [0.5] * 25})[0] == 0.001
     ok &= holm([0.01, 0.04, 0.03]) == [0.03, 0.06, 0.06]
-    runs = [rb.run_number(repeat, b, "tuning", r, k) for repeat in rb.BASE for b in BUDGETS
-            for r in RATES + [HIGHER_RATE] for k in range(1, TUNING_NETWORKS + 1)]
-    runs += [rb.run_number(repeat, b, "test", k=k) for repeat in rb.BASE for b in BUDGETS for k in range(1, 1500)]
-    ok &= len(set(runs)) == len(runs) and 0 < min(runs) and max(runs) < 100_000
-    ok &= seeds.WARMUP + 100_000 <= TEST_SEED
-    return report("1 Rule", ok, f"scores, choice, Holm; {len(runs)} run numbers unique, below 100,000, "
-                  "test seed clear of the training seeds")
+    places = [rb.address(repeat, b, "tuning", r, k) for repeat in (1, 2, 3) for b in BUDGETS
+              for r in RATES + [HIGHER_RATE] for k in range(1, TUNING_NETWORKS + 1)]
+    places += [rb.address(repeat, b, "test", k=k) for repeat in (1, 2, 3) for b in BUDGETS
+               for k in range(1, TEST_NETWORKS + 1)]
+    ok &= len(set(places)) == len(places)
+    every = [v for a in places for v in seeds.network_seeds(a).values()] + [rb.test_seed(r) for r in (1, 2, 3)]
+    every.append(seeds.single_seed((seeds.NEW_TEST_STARTS, 1)))
+    ok &= len(set(every)) == len(every)
+    ok &= seeds.network_seeds(places[0]) == seeds.network_seeds(places[0])
+    return report("1 Rule", ok, f"scores, choice, Holm; {len(every):,} seeds of {len(places):,} networks "
+                  "and the test starts all distinct")
 
 
 def picks():
@@ -57,8 +61,8 @@ def picks():
     for where in sorted((su.RESULTS / "budget" / "repeat_1").glob("*/*/*/*/budget_*/choice.json")):
         info = json.loads(where.read_text())
         rates = RATES + ([HIGHER_RATE] if str(HIGHER_RATE) in info["tuning"] else [])
-        runs = {r: [rb.run_number(1, info["budget"], "tuning", r, k) for k in range(1, TUNING_NETWORKS + 1)] for r in rates}
-        chosen, rep = choose({r: rb.scores(where.parent, "tuning", r, runs[r], info["pick_test_steps"]) for r in rates})
+        ks = range(1, TUNING_NETWORKS + 1)
+        chosen, rep = choose({r: rb.scores(where.parent, "tuning", r, ks, info["pick_test_steps"]) for r in rates})
         n += 1
         if chosen != info["chosen"] or any(rep[r]["mean"] != info["tuning"][str(r)]["mean"] for r in rates):
             bad.append(str(where.parent.relative_to(su.RESULTS)))
@@ -77,19 +81,19 @@ def networks():
         setup = su.make_setup(label, pick_test_steps=PICK_TEST_STEPS, final_test_steps=FINAL_TEST_STEPS)
         where = rb.folder(1, setup, 50_000)
         rate = json.loads((where / "choice.json").read_text())["chosen"]
-        run = rb.run_number(1, 50_000, "tuning", rate, 1)
-        same = identical(rb.train_network(setup, rate, run, 50_000, PICK_TEST_STEPS), su.run_file(where, "tuning", rate, run))
-        run = rb.run_number(1, 50_000, "test", k=1)
-        same &= identical(rb.train_network(setup, rate, run, 50_000, FINAL_TEST_STEPS), su.run_file(where, "test", rate, run))
+        a = rb.address(1, 50_000, "tuning", rate, 1)
+        same = identical(rb.train_network(setup, rate, a, 50_000, PICK_TEST_STEPS, 1), su.run_file(where, "tuning", rate, 1))
+        a = rb.address(1, 50_000, "test", k=1)
+        same &= identical(rb.train_network(setup, rate, a, 50_000, FINAL_TEST_STEPS, 1), su.run_file(where, "test", rate, 1))
         ok &= same
         results.append(f"{label}: {'identical' if same else 'DIFFER'}")
     setup = su.make_setup("PhyKAN fixed", pick_test_steps=PICK_TEST_STEPS, final_test_steps=FINAL_TEST_STEPS)
     where = rb.folder(1, setup, 50_000)
     rate = json.loads((where / "choice.json").read_text())["chosen"]
-    run = rb.run_number(1, 50_000, "test", k=100)                 # from the second batch of final networks
-    same = identical(rb.train_network(setup, rate, run, 50_000, FINAL_TEST_STEPS), su.run_file(where, "test", rate, run))
+    a = rb.address(1, 50_000, "test", k=100)                      # from the second batch of final networks
+    same = identical(rb.train_network(setup, rate, a, 50_000, FINAL_TEST_STEPS, 1), su.run_file(where, "test", rate, 100))
     ok &= same
-    results.append(f"final network {run}: {'identical' if same else 'DIFFER'}")
+    results.append(f"final network 100: {'identical' if same else 'DIFFER'}")
     return report("3 Networks", ok, "; ".join(results))
 
 

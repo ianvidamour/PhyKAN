@@ -21,7 +21,7 @@ import json  # noqa: E402
 import numpy as np  # noqa: E402
 from figkit import config, layout, modload, schematic, style, tables  # noqa: E402
 
-from common.stats import fisher, holm, wilson  # noqa: E402
+from common.stats import fisher, holm_within, wilson  # noqa: E402
 
 theme = modload.load_module("cartpole_theme", _REPO_ROOT / "figures" / "theme.py")
 CONFIG = config.load(FIGURE_DIR)
@@ -37,7 +37,7 @@ STEPS = [  # (title, body) of each box of panel a, left to right
     ("1. Pick learning rate", "6 rates, 25 new\nnetworks per rate,\ntrained for the budget\n\ntest: 100 starts × 50 s\nscore $P^{\\,d}$, d = drops\n(penalty P = 0.9)\nhighest mean wins"),
     ("2. Train new networks", "450 new networks\nat the chosen rate,\nsame budget\n\nnone of them\nused in step 1"),
     ("3. Test them", "the same 100 starts\nfor every network,\n100 s each\n\nno drop = the pole\nnever falls"),
-    ("4. Compare", "PhyKAN fixed against\neach SiLU setup,\nat every budget\n\nno-drop counts:\nFisher's exact test,\nHolm over 18"),
+    ("4. Compare", "PhyKAN fixed against\neach SiLU setup,\nat every budget\n\nno-drop counts:\nFisher's exact test,\nHolm over 3\nwithin each budget"),
 ]
 
 
@@ -81,7 +81,7 @@ def result(ax, drops):
                     label=theme.BUDGET[s]["label"], capsize=0, elinewidth=0.8, zorder=3 if s == REFERENCE else 2,
                     **theme.budget_kw(s))
     tests = [(b, s, fisher(nodrop[REFERENCE][i], nodrop[s][i], NETWORKS)) for i, b in enumerate(budgets) for s in OTHERS]
-    adjusted = holm([p for *_, p in tests])
+    adjusted = holm_within([p for *_, p in tests], [b for b, *_ in tests])
     stored = json.loads((_REPO_ROOT / "results" / "budget" / "results450.json").read_text())
     assert [c["fisher_holm"] for c in stored["comparisons"]] == adjusted, "figure and analysis disagree"
     for i, b in enumerate(budgets):

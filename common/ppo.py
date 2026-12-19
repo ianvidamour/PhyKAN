@@ -21,7 +21,6 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import seeds
 from .network import Network
 from .normalisation import DTYPE
 
@@ -33,7 +32,7 @@ _HALF_LOG_2PI = 0.5 * math.log(2 * math.pi)
 
 def make_critic(seed, inputs=4):
     shape = f"{inputs}" + SETTINGS["critic_shape"][1:]
-    return Network("mlp", shape, "none", seed=seeds.CRITIC + seed)
+    return Network("mlp", shape, "none", seed=seed)
 
 
 def log_prob(mean, log_std, latent):
@@ -55,7 +54,7 @@ def gae(rewards, values, next_values, terminal, episode_end, gamma, lam):
 @torch.no_grad()
 def warmup_states(task, seed, count):
     """States visited with uniformly random actions, for the first calibration."""
-    env = task.make(seeds.WARMUP + seed)
+    env = task.make(seed)
     state, states, steps = env.reset(), [], 0
     for _ in range(count):
         states.append(task.observe(state))
@@ -101,19 +100,20 @@ def update(actor, critic, log_std, actor_opt, critic_opt, obs, latents, old_log_
     return skipped
 
 
-def train(actor, task, lr, seed, steps, **overrides):
-    """Train `actor` (a Network) on `task` for `steps` steps. Returns a dict (the trained actor stays in `actor`)."""
+def train(actor, task, lr, seeds, steps, **overrides):
+    """Train `actor` (a Network) on `task` for `steps` steps. seeds: {stream: seed} (common/seeds.py).
+    Returns a dict (the trained actor stays in `actor`)."""
     cfg = {**SETTINGS, **overrides}
     start = time.perf_counter()
-    critic = make_critic(seed, task.inputs)
+    critic = make_critic(seeds["critic"], task.inputs)
     log_std = torch.nn.Parameter(torch.tensor(math.log(cfg["initial_std"]), dtype=DTYPE))
     actor_opt = torch.optim.Adam([*actor.parameters(), log_std], lr=lr)
     critic_opt = torch.optim.Adam(critic.parameters(), lr=cfg["critic_lr"])
-    noise_rng = torch.Generator().manual_seed(seeds.NOISE + seed)
-    batch_rng = torch.Generator().manual_seed(seeds.MINIBATCH + seed)
+    noise_rng = torch.Generator().manual_seed(seeds["noise"])
+    batch_rng = torch.Generator().manual_seed(seeds["minibatch"])
     if actor.normalised:
-        actor.calibrate(warmup_states(task, seed, cfg["warmup"]))
-    env = task.make(seed)
+        actor.calibrate(warmup_states(task, seeds["warmup"], cfg["warmup"]))
+    env = task.make(seeds["starts"])
     state, episode_steps = env.reset(), 0
     log = {k: [] for k in ("episode_length", "update_step", "log_sigma", "skipped")}
     done = 0

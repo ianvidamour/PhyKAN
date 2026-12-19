@@ -11,7 +11,6 @@ from pathlib import Path
 import numpy as np
 
 from cartpole.cartpole import STANDARD_ANGLE, STANDARD_START
-from common import seeds
 from common.constants import GAMMA
 from common.network import Network
 
@@ -58,14 +57,15 @@ def setup_path(setup):
     return Path(net) / norm / setup["shape"]
 
 
-def run_file(folder, stage, rate, run):
-    return folder / stage / f"lr{rate:.12g}" / f"{run}.npz"
+def run_file(folder, stage, rate, k):
+    """File of network number k (1, 2, ...) of one stage and rate."""
+    return folder / stage / f"lr{rate:.12g}" / f"net{k:04d}.npz"
 
 
-def build(setup, run):
-    """The actor of one run: its start depends only on the run number."""
+def build(setup, seed):
+    """The actor, started from its own seed (the network's "actor" seed, common/seeds.py)."""
     return Network(setup["network"], setup["shape"], setup["normalisation"], setup["value"],
-                   seed=seeds.ACTOR + run, activation=setup["activation"])
+                   seed=seed, activation=setup["activation"])
 
 
 def save_record(path, **arrays):

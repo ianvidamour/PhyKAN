@@ -25,7 +25,7 @@ PhyKAN_normalisation/
 │   ├── network.py               the network frame for both (shape, normalisation, output)
 │   ├── normalisation.py         fixed / batchnorm / none, one class
 │   ├── constants.py             the rule's constants (scale 0.19708...)
-│   ├── seeds.py                 the seed of every random stream of a run
+│   ├── seeds.py                 every seed, from one root number (numpy SeedSequence)
 │   ├── selection.py             the method's settings, the network score, the rate choice
 │   ├── stats.py                 paired sign-flip test, Fisher, Holm, Wilson intervals
 │   ├── ppo.py                   PPO in plain PyTorch (reference)

@@ -13,8 +13,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from common import seeds
 from common.ppo import SETTINGS, make_critic, warmup_states
+from common.seeds import words
 
 NORM = {"none": 0, "fixed": 1, "batchnorm": 2}
 ACTIVATION = {"silu": 0, "relu": 1}
@@ -72,8 +72,9 @@ def evaluate(actor, task, weights, stats, tests, max_steps, experiment="cartpole
     return out
 
 
-def train(actor, task, lr, seed, steps, tests=None, test_steps=None, experiment="cartpole"):
+def train(actor, task, lr, seeds, steps, tests=None, test_steps=None, experiment="cartpole"):
     """Train `actor` on `task` with the compiled trainer for `steps` steps, then test the controller once.
+    seeds: {stream: seed} of this network (common/seeds.py).
     tests: starting states of the test (default: none).
     test_steps: length cap of a test episode (default: the task's, as in training).
     Returns the run's record; each array has one entry per test point (here one, at the end)."""
@@ -84,17 +85,17 @@ def train(actor, task, lr, seed, steps, tests=None, test_steps=None, experiment=
     ints, scale = spec(actor)
     P = actor.parameter_count()
     assert k.parameter_count(ints.ctypes.data) == P
-    critic = make_critic(seed, task.inputs)
+    critic = make_critic(seeds["critic"], task.inputs)
     if actor.normalised:
-        actor.calibrate(warmup_states(task, seed, cfg["warmup"]))
+        actor.calibrate(warmup_states(task, seeds["warmup"], cfg["warmup"]))
     w = pack(actor, torch.tensor(math.log(cfg["initial_std"]), dtype=torch.float64), critic)
     m, v = np.zeros_like(w), np.zeros_like(w)
     stats = actor.statistics().copy()
     params = np.array(task.params, dtype="d")
-    noise_rng = torch.Generator().manual_seed(seeds.NOISE + seed)
-    shuffle = torch.Generator().manual_seed(seeds.MINIBATCH + seed)
+    noise_rng = torch.Generator().manual_seed(seeds["noise"])
+    shuffle = torch.Generator().manual_seed(seeds["minibatch"])
     r = getattr(task, "start_range", .05)     # training episode starts, uniform in [-r, r]
-    starts = np.random.RandomState(seed).uniform(-r, r, (checkpoints[-1] + 1, 4))
+    starts = np.random.RandomState(words(seeds["starts"])).uniform(-r, r, (checkpoints[-1] + 1, 4))
     tests = np.zeros((0, 4)) if tests is None else np.ascontiguousarray(tests, dtype="d")
     state = starts[0].copy()
     counters = np.zeros(3, dtype=np.int32)

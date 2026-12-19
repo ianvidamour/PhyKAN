@@ -1,18 +1,44 @@
-"""Seeds of one run. Every random stream of a network follows from its run number:
+"""Every seed of the experiment, from one root number, with numpy's SeedSequence (the method numpy recommends).
 
-    stream                                   seed
-    training episode starts                  run
-    actor start weights                      ACTOR + run
-    critic start weights                     CRITIC + run
-    action noise during training             NOISE + run
-    minibatch order                          MINIBATCH + run
-    warm-up states (first normalisation)     WARMUP + run
+ROOT was drawn once at random with np.random.SeedSequence().entropy and is never changed.
 
-Run numbers stay below 100,000, so the streams never overlap. The test starts use one fixed seed
-(common/selection.py, TEST_SEED = 1,000,000), the same for every network.
+Each thing that needs randomness has an address, a short tuple of whole numbers saying where it sits:
+    a network:        (NETWORK, repeat, budget index, stage, rate index, network number)
+                      stage 0 = picking the rate, stage 1 = final networks (rate index 0: the final networks
+                      do not depend on the chosen rate, so every setup's network k shares its seeds)
+    the test starts:  (TEST_STARTS, repeat)
+SeedSequence(ROOT, spawn_key=address) mixes the root and the address (multiplications and bit folds,
+designed so that any change in either gives unrelated output) and hands out the seeds. The same address
+always gives the same seeds; a different address, or another repeat, gives unrelated ones.
+
+Seeds have 64 bits: with tens of thousands of seeds, 32-bit seeds would repeat by chance (about even odds
+for 70,000), 64-bit ones practically never. PyTorch takes a 64-bit seed directly; numpy's RandomState takes
+it as two 32-bit words (words()).
+
+A network needs six seeds, one per random stream (STREAMS). Setups share addresses: PhyKAN and SiLU
+network k of the same repeat, budget and stage train from the same starts and noise (paired comparisons).
 """
-ACTOR = 100_000
-CRITIC = 200_000
-NOISE = 300_000
-MINIBATCH = 400_000
-WARMUP = 500_000
+import numpy as np
+
+ROOT = 48850747171690900142348779888597910173
+
+NETWORK, TEST_STARTS, NEW_TEST_STARTS = 0, 1, 2      # first entry of an address: what it belongs to
+STREAMS = ("starts", "actor", "critic", "noise", "minibatch", "warmup")
+
+
+def network_seeds(address, root=ROOT):
+    """{stream: seed} of the network at this address."""
+    assert address[0] == NETWORK and len(address) == 6
+    values = np.random.SeedSequence(root, spawn_key=address).generate_state(len(STREAMS), dtype=np.uint64)
+    return dict(zip(STREAMS, map(int, values)))
+
+
+def single_seed(address, root=ROOT):
+    """One seed, for something that is not a network (the test starts)."""
+    assert address[0] != NETWORK
+    return int(np.random.SeedSequence(root, spawn_key=address).generate_state(1, dtype=np.uint64)[0])
+
+
+def words(seed):
+    """A 64-bit seed as the two 32-bit words numpy's RandomState takes."""
+    return np.array([seed & 0xFFFFFFFF, seed >> 32], dtype=np.uint32)

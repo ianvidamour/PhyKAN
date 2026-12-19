@@ -8,16 +8,17 @@ from pathlib import Path
 import numpy as np, torch
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[3]))
 from cartpole import setups as su
+from common import seeds
 from common.fast_trainer import bridge
 from common import ppo
 from cartpole.cartpole import Task
 torch.set_num_threads(1)
-net, norm, value, shape, rate, run = sys.argv[1], sys.argv[2], (None if sys.argv[3] == "-" else float(sys.argv[3])), sys.argv[4], float(sys.argv[5]), 77
+net, norm, value, shape, rate, s = sys.argv[1], sys.argv[2], (None if sys.argv[3] == "-" else float(sys.argv[3])), sys.argv[4], float(sys.argv[5]), seeds.network_seeds((seeds.NETWORK, 0, 0, 0, 0, 77))
 setup = dict(network=net, normalisation=norm, value=value, shape=shape, angle_limit=12.0, activation="silu", backend="fast")
 task = Task(su.radians(12.0))
 for n in [int(x) for x in sys.argv[6].split(",")]:
-    f = bridge.train(su.build(setup, run), task, rate, run, n)
-    a = su.build(setup, run); r = ppo.train(a, task, rate, run, n)
+    f = bridge.train(su.build(setup, s["actor"]), task, rate, s, n)
+    a = su.build(setup, s["actor"]); r = ppo.train(a, task, rate, s, n)
     err = abs(f["full"] - bridge.pack(a, r["log_std"], r["critic"])).max()
     e1, e2 = np.array(r["episode_length"]), np.array(f["episodes"]); m = min(len(e1), len(e2))
     first = next((i for i in range(m) if e1[i] != e2[i]), None)

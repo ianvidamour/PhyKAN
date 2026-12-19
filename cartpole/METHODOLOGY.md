@@ -161,8 +161,8 @@ to exactly its budget.
 
 ## 4. The test
 
-- **100 starting positions,** the same for every network, setup and budget. They are drawn like
-  training starts (uniform in ±0.05) from seed 1,000,000, which no training stream uses.
+- **100 starting positions,** the same for every network, setup and budget of a repeat. They are drawn like
+  training starts (uniform in ±0.05), from the repeat's own test-start seed (section 7).
 - **The controller acts without noise:** the action is tanh of the network's output.
 - **A drop** is a test episode that fails before its end.
 - **Test length:**
@@ -198,26 +198,35 @@ Every pick is stored in `choice.json`, with the mean and standard error of every
 
 ## 7. Seeds
 
-Every network has its own run number, and all its random streams follow from it (`common/seeds.py`):
+**What needs randomness.** Training one network uses randomness in six places: the actor's start
+weights, the critic's start weights, the starting positions of the training episodes, the noise on the
+actions, the order of the minibatches, and the states that set the first normalisation. Each of these
+streams needs its own seed, and no two networks should share a seed. The test starts need one more.
 
-| Stream | Seed |
-|---|---|
-| Training episode starts | run |
-| Network start weights | 100000 + run |
-| Critic start weights | 200000 + run |
-| Action noise | 300000 + run |
-| Minibatch order | 400000 + run |
-| Warm-up states (normalisation start) | 500000 + run |
+**One root number.** We derive every seed from a single root number, drawn once at random with numpy
+(`np.random.SeedSequence().entropy`) and recorded in `common/seeds.py`. We did not choose it. Each
+network has an address that says where it sits in the experiment: (repeat, budget, picking or final,
+rate, network number k). The final networks do not depend on the chosen rate, so their address has no
+rate. The test starts have the address (test starts, repeat).
 
-Run number = 50,000 + 2500 × (budget index) + one of:
-- **picking:** 100 × (rate index) + k, with k = 1…25 (0.3 has rate index 6);
-- **final networks:** 1000 + k, with k = 1…450.
+**From root and address to seeds.** numpy's `SeedSequence` takes the root and the address and mixes
+them, by repeated multiplication with large odd constants and folding of the high bits onto the low
+bits, so that a change in any input changes the output completely. From the mixed state it hands out
+one 64-bit seed per stream. The same root and address always give the same seeds, which makes every
+network reproducible, and any other address gives unrelated seeds. This is the method numpy
+recommends for many independent streams. We use 64-bit seeds because with some 70,000 seeds, 32-bit
+ones would coincide by chance with odds near even; with 64 bits a coincidence is practically
+impossible. The code checks that all 67,504 seeds of the first three repeats are distinct.
 
-So:
-- No run number is shared between rates, budgets, or picking and final networks.
-- The four setups use the same run numbers. Their networks still differ, because the network types
-  differ.
-- The repeat with new seeds will use base 75,000 instead of 50,000.
+**Repeats.** A repeat is one complete run of the method. Changing the repeat number changes every
+seed, the test starts included, so a second repeat tests whether the conclusions survive a new draw of
+all the randomness. Repeat 1 gives the main result and repeat 2 the stability check; any further
+repeat only needs its number.
+
+**Paired setups.** The four setups use the same addresses, so PhyKAN network k and SiLU network k of
+the same repeat, budget and stage train from the same episode starts and the same noise. Their
+networks still differ, because the network types differ. This pairing is what the paired test in
+section 9 uses.
 
 ## 8. The two measures
 
@@ -231,13 +240,21 @@ measures mostly agree.
 
 ## 9. Statistical tests
 
-At each budget, PhyKAN fixed is compared with each SiLU setup: 3 setups × 6 budgets = 18 comparisons.
+At each budget, PhyKAN fixed is compared with each SiLU setup. Each budget is its own system,
+trained for a different length and with its own chosen learning rates, and asks its own question.
+So the correction for multiple comparisons is made within each budget, over its 3 comparisons.
 
 - **On no-drop networks:** Fisher's exact test [1], two-sided, on the counts out of 450.
-  Holm-corrected over the 18 [2].
+  Holm-corrected over the 3 comparisons at that budget [2].
 - **On the score:** paired sign-flip permutation test [3] on the per-network score differences. The
-  pairs are networks with the same run number. Two-sided, 100,000 random flips, seed 0.
-  Holm-corrected over the 18 [2].
+  pairs are networks with the same network number (section 7). Two-sided, 100,000 random flips, seed 0.
+  Holm-corrected over the 3 comparisons at that budget [2].
+- **Over several repeats:** within each repeat, given the total number of no-drop networks of the two
+  setups, the count of PhyKAN fixed follows the hypergeometric distribution of Fisher's test if the
+  setups do not differ. The repeats are independent, so the total count over repeats has the
+  convolution of these distributions, which we compute exactly and compare with the observed total
+  (the exact Cochran–Mantel–Haenszel test; with one repeat it is Fisher's test). Holm within each
+  budget, as above (`common/stats.py`, `cmh_exact`).
 - The plan fixed the score test before the runs. The no-drop test was added because the figure
   shows no-drop counts. At 300k both tests give the same verdict.
 
@@ -256,7 +273,7 @@ References:
 
 - **Reproduction** (`cartpole/checks/reproduce.py`, about 1 minute; run after any change to the code):
   - the score, the rate choice and the Holm correction on hand-made cases;
-  - every run number unique and below 100,000, and the test seed clear of every training seed;
+  - every seed of repeats 1 to 3 (all networks, all streams, the test starts) distinct;
   - all 42 stored learning-rate choices recomputed from the stored networks: same rate, same means;
   - networks retrained from scratch are bit-identical to the stored ones (weights, normalisation
     statistics, test episode lengths): one picking and one final network per setup, and one final
@@ -311,7 +328,5 @@ normalisation statistics, training episode lengths and test episode lengths.
 
 ## 12. Not done yet
 
-- **The repeat with new seeds** (base 75,000), to check that the process is stable: about the same
-  rates winning and statistically equivalent results.
 - **Mean episode length as an alternative measure,** to see whether it changes any result.
 - **ReLU MLPs** (code ready, not run) and **larger networks**.

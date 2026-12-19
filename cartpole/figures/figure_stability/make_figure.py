@@ -23,7 +23,7 @@ import numpy as np  # noqa: E402
 from figkit import config, layout, modload, style  # noqa: E402
 
 from common.selection import BUDGETS  # noqa: E402
-from common.stats import fisher, holm, wilson  # noqa: E402
+from common.stats import fisher, holm_within, wilson  # noqa: E402
 
 theme = modload.load_module("cartpole_theme", _REPO_ROOT / "figures" / "theme.py")
 CONFIG = config.load(FIGURE_DIR)
@@ -48,7 +48,7 @@ def load(name):
     d = json.loads((RESULTS / name).read_text())
     nodrop = {s: np.array(d["nodrop"][s]) for s in SETUPS}
     tests = [(b, s, fisher(nodrop[REFERENCE][i], nodrop[s][i], NETWORKS)) for i, b in enumerate(BUDGET_K) for s in OTHERS]
-    adjusted = holm([p for *_, p in tests])
+    adjusted = holm_within([p for *_, p in tests], [b for b, *_ in tests])
     assert np.allclose([c["fisher_holm"] for c in d["comparisons"]], adjusted), f"{name}: figure and analysis disagree"
     ahead = {b: sum(1 for (bb, s, _), p in zip(tests, adjusted)
                     if bb == b and p < 0.05 and nodrop[REFERENCE][BUDGET_K.index(b)] > nodrop[s][BUDGET_K.index(b)])
