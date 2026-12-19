@@ -1,0 +1,17 @@
+{
+  "seed": 0,
+  "condition": "swapped_actor_init",
+  "width": 20,
+  "filters": 6,
+  "actor_parameters": 1800,
+  "actor_lr": 0.001,
+  "critic_lr": 0.01,
+  "episodes": 300,
+  "historical_evaluation_seed": 1000,
+  "historical_evaluation_score": 0.9026626664699106,
+  "torch_version": "2.9.1+cu128",
+  "actor_initialisation_seed": 1,
+  "critic_initialisation_seed": 0,
+  "critic_action_scale": 1.0,
+  "elapsed_seconds": 328.02423235500464
+}

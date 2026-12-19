@@ -1,0 +1,14 @@
+{
+  "phase": "complete",
+  "updated_utc": "2026-12-18T11:59:44.645346+00:00",
+  "heatmap_runs": 27,
+  "width_runs": 120,
+  "winning_rates": {
+    "actor_lr": 0.001,
+    "critic_lr": 0.003,
+    "repeats": 3,
+    "primary_mean": 0.9560161064551709,
+    "primary_sd": 0.00836725630118685,
+    "second_bank_mean": 0.945544861894437
+  }
+}

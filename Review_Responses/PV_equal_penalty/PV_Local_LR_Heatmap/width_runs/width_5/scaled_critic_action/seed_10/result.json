@@ -1,0 +1,18 @@
+{
+  "seed": 10,
+  "condition": "scaled_critic_action",
+  "width": 5,
+  "filters": 6,
+  "actor_parameters": 450,
+  "actor_lr": 0.001,
+  "critic_lr": 0.003,
+  "episodes": 2000,
+  "historical_evaluation_seed": 1010,
+  "historical_evaluation_score": 0.9004864930664861,
+  "torch_version": "2.9.1+cu128",
+  "actor_initialisation_seed": 10,
+  "critic_initialisation_seed": 10,
+  "critic_action_scale": 10.0,
+  "exploration_fraction": 0.0,
+  "elapsed_seconds": 924.8647388489917
+}

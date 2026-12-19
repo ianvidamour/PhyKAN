@@ -1,0 +1,8 @@
+{
+  "actor_lr": 0.001,
+  "critic_lr": 0.003,
+  "repeats": 3,
+  "primary_mean": 0.9560161064551709,
+  "primary_sd": 0.00836725630118685,
+  "second_bank_mean": 0.945544861894437
+}

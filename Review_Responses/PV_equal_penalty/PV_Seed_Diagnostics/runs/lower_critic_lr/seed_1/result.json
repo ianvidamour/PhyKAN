@@ -1,0 +1,14 @@
+{
+  "seed": 1,
+  "condition": "lower_critic_lr",
+  "width": 20,
+  "filters": 6,
+  "actor_parameters": 1800,
+  "actor_lr": 0.001,
+  "critic_lr": 0.003,
+  "episodes": 2000,
+  "historical_evaluation_seed": 1001,
+  "historical_evaluation_score": 0.9536710848055899,
+  "torch_version": "2.9.1+cu128",
+  "elapsed_seconds": 1846.783167978996
+}
