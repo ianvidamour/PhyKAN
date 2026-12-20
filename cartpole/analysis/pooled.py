@@ -1,7 +1,8 @@
 """All repeats pooled (cartpole/METHODOLOGY.md, section 9).
 
     python cartpole/analysis/pooled.py --repeats 3   pools repeats 1-3 (results450.json, results450_repeat{2,3}.json)
-                                                     and writes pooled.json
+                                                     and writes pooled.json (the default)
+    python cartpole/analysis/pooled.py --repeats 6   pools repeats 1-6 and writes pooled_6.json
 
 Per setup and budget: no-drop networks summed over the repeats, and per repeat.
 PhyKAN fixed against each SiLU setup at each budget: exact Cochran-Mantel-Haenszel test on the no-drop counts
@@ -40,8 +41,9 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeats", type=int, default=3)
-    out = analyse(ap.parse_args().repeats)
-    OUT.write_text(json.dumps(out, indent=1) + "\n")
+    count = ap.parse_args().repeats
+    out = analyse(count)
+    (OUT if count == 3 else OUT.with_name(f"pooled_{count}.json")).write_text(json.dumps(out, indent=1) + "\n")
     print(f"repeats {out['repeats']}: no-drop networks of {out['networks']}")
     for n, v in out["nodrop"].items():
         print(f"{n:13}", "  ".join(f"{x:5d}" for x in v))

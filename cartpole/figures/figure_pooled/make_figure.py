@@ -61,9 +61,12 @@ def result(ax, d):
         better = [(s, p) for (bb, s, _), p in zip(tests, adjusted)
                   if bb == b and p < 0.05 and nodrop[REFERENCE][i] > nodrop[s][i]]
         if better:
-            which = "all three SiLU" if len(better) == 3 else " and ".join(s for s, _ in better)
+            names = [s for s, _ in better]
+            which = ("all three SiLU" if len(names) == 3 else names[0] if len(names) == 1
+                     else f"{names[0]} and\n{names[1].replace('SiLU ', '')}")
             worst = max(p for _, p in better)
-            p = "p < 0.01" if worst < 0.01 else f"p = {worst:.1g}"
+            shown = f"{worst:.1g}" if f"{worst:.1g}" != "0.05" else f"{worst:.4g}"   # never show 0.05 for p < 0.05
+            p = "p < 0.01" if worst < 0.01 else f"p = {shown}"
             ax.annotate(f"PhyKAN better than\n{which} ({p})", xy=(b, 100 * nodrop[REFERENCE][i] / n + 0.9),
                         xytext=(b, 101.5), ha="center", va="bottom", fontsize=S["box_text_size"],
                         arrowprops=dict(arrowstyle="-", color=schematic.MUTED, lw=0.6))
@@ -76,9 +79,13 @@ def result(ax, d):
     ax.legend(**{**style.LEGEND, "loc": "lower right"})
 
 
-def main():
-    d = json.loads((_REPO_ROOT / "results" / "budget" / "pooled.json").read_text())
-    assert d["repeats"] == [1, 2, 3]
+def main(count=3):
+    name = "pooled.json" if count == 3 else f"pooled_{count}.json"
+    d = json.loads((_REPO_ROOT / "results" / "budget" / name).read_text())
+    assert d["repeats"] == list(range(1, count + 1))
+    budget_figure.STEPS[3] = (budget_figure.STEPS[3][0],
+                              budget_figure.STEPS[3][1].replace("3 times\n(3 repeats", f"{count} times\n({count} repeats"))
+    budget_figure.STEPS[4] = (budget_figure.STEPS[4][0], budget_figure.STEPS[4][1].replace("3 repeats", f"{count} repeats"))
     fig = layout.new_figure(CONFIG)
     gs = layout.grid(fig, CONFIG["layout"])
     ax_a, ax_b = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[1, 0])
@@ -87,8 +94,12 @@ def main():
     layout.place_panel_letters(fig, {"a": ax_a, "b": ax_b})
     layout.check_label_gutters(fig)
     for ext in ("pdf", "png"):
-        fig.savefig(FIGURE_DIR / "outputs" / f"figure_pooled.{ext}", facecolor="white")
+        fig.savefig(FIGURE_DIR / "outputs" / (f"figure_pooled.{ext}" if count == 3 else f"figure_pooled_{count}.{ext}"),
+                    facecolor="white")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repeats", type=int, default=3)
+    main(ap.parse_args().repeats)
