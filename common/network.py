@@ -8,6 +8,7 @@ Parameter order (PyTorch's, used by the C++ trainer): PhyKAN output bias (a para
 network itself, so listed first), hidden layers, normalisations, output layer. An MLP's output
 layer has its own bias.
 """
+import numpy as np
 import torch
 from torch import nn
 
@@ -28,21 +29,31 @@ class Network(nn.Module):
     def __init__(self, network, shape, normalisation="none", value=None, seed=0,
                  filters=1, activation="silu", output_bias=True):
         super().__init__()
-        self.spec = dict(network=network, shape="-".join(map(str, parse_shape(shape))),
+        sizes = parse_shape(shape)
+        self.spec = dict(network=network, shape="-".join(str(v) for v in sizes),
                          normalisation=normalisation, value=value, filters=filters,
                          activation=activation, output_bias=output_bias)
-        unit = PhyKAN(filters) if network == "phykan" else MLP(activation) if network == "mlp" else None
-        if unit is None:
+        if network == "phykan":
+            unit = PhyKAN(filters)
+        elif network == "mlp":
+            unit = MLP(activation)
+        else:
             raise ValueError("network must be 'phykan' or 'mlp'")
         self.unit = unit
-        sizes = parse_shape(shape)
         hidden_bias = unit.hidden_bias and normalisation == "none"
         rng = torch.Generator().manual_seed(seed)
-        self.hidden = nn.ModuleList(unit.layer(a, b, rng, hidden_bias) for a, b in zip(sizes[:-2], sizes[1:-1]))
-        self.norms = nn.ModuleList(Normaliser(w, normalisation, value, learn_shift=unit.hidden_bias)
-                                   for w in sizes[1:-1])
+        # Hidden layer l goes from sizes[l] to sizes[l + 1]; each is followed by its normalisation.
+        hidden, norms = [], []
+        for l in range(len(sizes) - 2):
+            hidden.append(unit.layer(sizes[l], sizes[l + 1], rng, hidden_bias))
+            norms.append(Normaliser(sizes[l + 1], normalisation, value, learn_shift=unit.hidden_bias))
+        self.hidden = nn.ModuleList(hidden)
+        self.norms = nn.ModuleList(norms)
         self.output = unit.layer(sizes[-2], sizes[-1], rng, True)
-        self.bias = nn.Parameter(torch.zeros((), dtype=DTYPE)) if network == "phykan" and output_bias else None
+        if network == "phykan" and output_bias:
+            self.bias = nn.Parameter(torch.zeros((), dtype=DTYPE))
+        else:
+            self.bias = None
 
     @property
     def normalised(self):
@@ -77,10 +88,13 @@ class Network(nn.Module):
 
     def statistics(self):
         """Stored (mu, var) of every hidden unit, layer by layer: array [units, 2]."""
-        import numpy as np
         if not self.normalised:
             return np.empty((0, 2))
-        return np.array([(m, v) for n in self.norms for m, v in zip(n.mu.tolist(), n.var.tolist())], dtype="d")
+        rows = []
+        for norm in self.norms:
+            for j in range(len(norm.mu)):
+                rows.append((float(norm.mu[j]), float(norm.var[j])))
+        return np.array(rows, dtype="d")
 
     @torch.no_grad()
     def load(self, flat, statistics):

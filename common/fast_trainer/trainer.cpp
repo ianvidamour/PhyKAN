@@ -22,7 +22,10 @@
 #include <vector>
 using namespace std;
 namespace {
+// M: largest rollout. B: minibatch. W: width of the critic's hidden layers.
+// C: number of critic parameters (4-64-64-1: weights and biases of three layers).
 constexpr int M = 1024, B = 64, W = 64, C = 4 * W + W + W * W + W + W + 1;
+// eps: added to the batch variance. clock_hz: the FPAA clock warp 4e6 / pi (common/phykan.py, _WARP).
 constexpr double eps = 1e-5, ln10 = 2.302585092994045684, clock_hz = 4e6 / 3.14159265358979323846;
 inline double sq(double v) { return v * v; }
 inline double logistic(double z) { return 1. / (1. + exp(-z)); }
@@ -41,6 +44,8 @@ Stats moments(const double *v, int n, int stride) {
     return {a, b / n};
 }
 // One band-pass filter: gain * |high-pass| * |low-pass| at frequency nu.
+// low, l2: low-pass corner and its square; h2: square of the high-pass corner;
+// dg, dlogl, dlogh: derivatives of gain, log low corner and log high corner by the raw parameters.
 struct Filter {
     double gain, low, h2, l2, dg, dlogl, dlogh;
     void load(const double *p) {
@@ -67,11 +72,14 @@ struct Spec {
         learn_shift(s[4]), hidden_bias(s[5]), output_bias(s[6]), activation(s[7]),
         sizes(s + 8, s + 8 + s[1] + 2), scale(fixed_scale) {}
     bool phykan() const { return network == 0; }
+    // Does the layer from sizes[l] to sizes[l+1] have biases? Hidden layers: spec[5]; the output layer: MLP only.
+    bool has_bias(int l) const { return l < depth ? hidden_bias != 0 : !phykan(); }
     // Number of raw values of the layer from sizes[l] to sizes[l+1].
     int layer_size(int l, bool bias) const {
         const int in = sizes[l], out = sizes[l + 1];
         return phykan() ? in * out * filters * 3 : in * out + (bias ? out : 0);
     }
+    // Number of normalisation parameters (gamma if learned, beta if learned) of hidden layer l.
     int norm_size(int l) const {
         const int w = sizes[l + 1];
         return (norm == 2 ? w : 0) + (norm && learn_shift ? w : 0);
@@ -88,48 +96,50 @@ struct Actor {
     const Spec &sp;
     const double *p;
     int L;
-    vector<int> wofs, nofs;               // parameter offsets of layers and normalisations
-    int bias_at;
+    vector<int> layer_start, norm_start;  // where each layer's and each normalisation's parameters start in p
+    int output_bias_at;                   // where the PhyKAN output bias is (0: it is the first parameter)
     vector<vector<Filter>> f;             // PhyKAN filters per layer, [in][out][K]
     // Workspace per hidden layer, [state][unit]; a[0] holds the conditioned inputs.
-    vector<vector<double>> a, z, sd, dadu, d;
+    // a: activities, z: sums, standardised: (z - mu) / sqrt(var + eps), slope: d activity / d u,
+    // d: gradients during backward.
+    vector<vector<double>> a, z, standardised, slope, d;
     vector<vector<Stats>> batch;          // batch moments per hidden layer
     Actor(const Spec &s, const double *params, int nmax) : sp(s), p(params), L(s.depth),
-        wofs(L + 1), nofs(L), f(L + 1), a(L + 1), z(L), sd(L), dadu(L), d(L + 1), batch(L) {
-        bias_at = 0;
+        layer_start(L + 1), norm_start(L), f(L + 1), a(L + 1), z(L), standardised(L), slope(L), d(L + 1), batch(L) {
+        output_bias_at = 0;
         int o = sp.phykan() && sp.output_bias ? 1 : 0;
-        for (int l = 0; l < L; l++) { wofs[l] = o; o += sp.layer_size(l, sp.hidden_bias); }
-        for (int l = 0; l < L; l++) { nofs[l] = o; o += sp.norm_size(l); }
-        wofs[L] = o;
+        for (int l = 0; l < L; l++) { layer_start[l] = o; o += sp.layer_size(l, sp.hidden_bias); }
+        for (int l = 0; l < L; l++) { norm_start[l] = o; o += sp.norm_size(l); }
+        layer_start[L] = o;
         if (sp.phykan())
             for (int l = 0; l <= L; l++) {
                 f[l].resize(sp.sizes[l] * sp.sizes[l + 1] * sp.filters);
-                for (size_t i = 0; i < f[l].size(); i++) f[l][i].load(p + wofs[l] + 3 * i);
+                for (size_t i = 0; i < f[l].size(); i++) f[l][i].load(p + layer_start[l] + 3 * i);
             }
         for (int l = 0; l <= L; l++) { a[l].resize(nmax * sp.sizes[l]); d[l].resize(nmax * sp.sizes[l]); }
         for (int l = 0; l < L; l++) {
             const int w = sp.sizes[l + 1];
-            z[l].resize(nmax * w); sd[l].resize(nmax * w); dadu[l].resize(nmax * w); batch[l].resize(w);
+            z[l].resize(nmax * w); standardised[l].resize(nmax * w); slope[l].resize(nmax * w); batch[l].resize(w);
         }
     }
-    double gamma(int l, int j) const { return sp.norm == 2 ? p[nofs[l] + j] : sp.scale; }
+    double gamma(int l, int j) const { return sp.norm == 2 ? p[norm_start[l] + j] : sp.scale; }
     double beta(int l, int j) const {
         if (!sp.learn_shift) return 0.;
-        return p[nofs[l] + (sp.norm == 2 ? sp.sizes[l + 1] : 0) + j];
+        return p[norm_start[l] + (sp.norm == 2 ? sp.sizes[l + 1] : 0) + j];
     }
     // Sum into out[s][j] (width `out`) from the activities act[s][i] of layer l.
     void sums(int l, const double *act, int n, double *out) const {
         const int in = sp.sizes[l], w = sp.sizes[l + 1], K = sp.filters;
-        const bool bias = l < L ? sp.hidden_bias : !sp.phykan();
+        const bool bias = sp.has_bias(l);
         for (int s = 0; s < n; s++)
             for (int j = 0; j < w; j++) {
-                double v = (!sp.phykan() && bias) ? p[wofs[l] + in * w + j] : 0.;
+                double v = (!sp.phykan() && bias) ? p[layer_start[l] + in * w + j] : 0.;
                 for (int i = 0; i < in; i++) {
                     if (sp.phykan()) {
                         double edge = 0;
                         for (int k = 0; k < K; k++) edge += f[l][(i * w + j) * K + k].value(act[s * in + i]);
                         v += edge;
-                    } else v += p[wofs[l] + j * in + i] * act[s * in + i];
+                    } else v += p[layer_start[l] + j * in + i] * act[s * in + i];
                 }
                 out[s * w + j] = v;
             }
@@ -154,25 +164,26 @@ struct Actor {
                 for (int s = 0; s < n; s++) {
                     const int q = s * w + j;
                     double u = z[l][q];
-                    if (sp.norm) { sd[l][q] = (u - st.mean) * inv; u = gamma(l, j) * sd[l][q] + beta(l, j); }
+                    if (sp.norm) { standardised[l][q] = (u - st.mean) * inv; u = gamma(l, j) * standardised[l][q] + beta(l, j); }
                     if (sp.phykan()) {
                         const double h = logistic(2 * u);
                         double jac;
                         a[l + 1][q] = frequency(h, &jac);
-                        dadu[l][q] = jac * 2 * h * (1 - h);
+                        slope[l][q] = jac * 2 * h * (1 - h);
                     } else if (sp.activation == 0) {
                         const double g = logistic(u);
-                        a[l + 1][q] = u * g; dadu[l][q] = g * (1 + u * (1 - g));
+                        a[l + 1][q] = u * g; slope[l][q] = g * (1 + u * (1 - g));
                     } else {
-                        a[l + 1][q] = u > 0 ? u : 0.; dadu[l][q] = u > 0 ? 1. : 0.;
+                        a[l + 1][q] = u > 0 ? u : 0.; slope[l][q] = u > 0 ? 1. : 0.;
                     }
                 }
             }
         }
         sums(L, a[L].data(), n, y);
-        if (sp.phykan() && sp.output_bias) for (int s = 0; s < n; s++) y[s] += p[bias_at];
+        if (sp.phykan() && sp.output_bias) for (int s = 0; s < n; s++) y[s] += p[output_bias_at];
     }
-    // Gradient of sum_s dy[s] * y[s] after forward(); batch: moments came from the batch.
+    // Adds to g the gradient of sum_s dy[s] * y[s], after forward(). batch_moments: the moments came from
+    // the batch, so the gradient also flows through mu and var.
     void backward(const double *dy, int n, bool batch_moments, double *g) {
         const int K = sp.filters;
         for (int l = L; l >= 0; l--) {
@@ -185,12 +196,12 @@ struct Actor {
                     double avg = 0, inner = 0;
                     for (int s = 0; s < n; s++) {
                         const int q = s * w + j;
-                        double du = dz[q] * dadu[l][q];
+                        double du = dz[q] * slope[l][q];
                         if (sp.norm) {
-                            if (sp.norm == 2) g[nofs[l] + j] += du * sd[l][q];
-                            if (sp.learn_shift) g[nofs[l] + (sp.norm == 2 ? w : 0) + j] += du;
+                            if (sp.norm == 2) g[norm_start[l] + j] += du * standardised[l][q];
+                            if (sp.learn_shift) g[norm_start[l] + (sp.norm == 2 ? w : 0) + j] += du;
                             du *= gamma(l, j);
-                            avg += du; inner += du * sd[l][q];
+                            avg += du; inner += du * standardised[l][q];
                         }
                         dz[q] = du;
                     }
@@ -198,33 +209,33 @@ struct Actor {
                         if (!batch_moments) avg = inner = 0.;
                         for (int s = 0; s < n; s++) {
                             const int q = s * w + j;
-                            dz[q] = inv * (dz[q] - avg / n - sd[l][q] * (inner / n));
+                            dz[q] = inv * (dz[q] - avg / n - standardised[l][q] * (inner / n));
                         }
                     }
                 }
                 dout = dz;
             }
-            if (l == L && sp.phykan() && sp.output_bias) for (int s = 0; s < n; s++) g[bias_at] += dy[s];
+            if (l == L && sp.phykan() && sp.output_bias) for (int s = 0; s < n; s++) g[output_bias_at] += dy[s];
             // Layer l: from activities a[l] (width in) to sums (width w), gradient dout.
             double *dprev = l > 0 ? d[l].data() : nullptr;
             if (dprev) fill(dprev, dprev + n * in, 0.);
-            const bool bias = l < L ? sp.hidden_bias : !sp.phykan();
+            const bool bias = sp.has_bias(l);
             for (int s = 0; s < n; s++)
                 for (int j = 0; j < w; j++) {
                     const double dj = dout[s * w + j];
-                    if (!sp.phykan() && bias) g[wofs[l] + in * w + j] += dj;
+                    if (!sp.phykan() && bias) g[layer_start[l] + in * w + j] += dj;
                     for (int i = 0; i < in; i++) {
                         const double x = a[l][s * in + i];
                         if (sp.phykan()) {
                             double back = 0;
                             for (int k = 0; k < K; k++) {
                                 const int idx = (i * w + j) * K + k;
-                                back += f[l][idx].backward(x, dj, g + wofs[l] + 3 * idx);
+                                back += f[l][idx].backward(x, dj, g + layer_start[l] + 3 * idx);
                             }
                             if (dprev) dprev[s * in + i] += back;
                         } else {
-                            g[wofs[l] + j * in + i] += dj * x;
-                            if (dprev) dprev[s * in + i] += dj * p[wofs[l] + j * in + i];
+                            g[layer_start[l] + j * in + i] += dj * x;
+                            if (dprev) dprev[s * in + i] += dj * p[layer_start[l] + j * in + i];
                         }
                     }
                 }
@@ -325,6 +336,7 @@ extern "C" int cycle(const int *spec, double scale, const double *task_params,
     const Spec sp(spec, scale);
     const int A = sp.count() + 1;                 // actor parameters and log sigma
     if (!mm || n > M || n < 2) return 1;
+    // age: steps in the current episode; reset: starts used so far; t: Adam step (kept between rollouts).
     int &age = counters[0], &reset = counters[1], &t = counters[2];
     vector<double> x(M * O), next(M * O), u(M), logp(M), r(M), pred(M), future(M), adv(M), target(M);
     vector<char> fail(M), end(M);
@@ -346,12 +358,14 @@ extern "C" int cycle(const int *spec, double scale, const double *task_params,
         }
         episodes_done[0] = count;
     }
+    // The critic's parameters follow the actor's in w; read them as a Critic.
     const Critic &critic = *reinterpret_cast<Critic *>(w + A);
     for (int i = 0; i < n; i += B) {
         int len = min(B, n - i);
         values(critic, &x[i * O], len, &pred[i]);
         values(critic, &next[i * O], len, &future[i]);
     }
+    // Advantages by GAE (discount .99, lambda .95), from the last step back, as common/ppo.py gae().
     double following = 0;
     for (int i = n - 1; i >= 0; i--) {
         double delta = r[i] + (fail[i] ? 0 : .99 * future[i]) - pred[i];
@@ -373,19 +387,19 @@ extern "C" int cycle(const int *spec, double scale, const double *task_params,
             fill(ga.begin(), ga.end(), 0.);
             Actor actor(sp, w, B);
             actor.forward(obs.data(), size, nullptr, mean.data());
-            const double logsd = w[A - 1], invsd = exp(-logsd);
+            const double logsd = w[A - 1], invsd = exp(-logsd);     // log sigma and 1 / sigma
             for (int j = 0; j < size; j++) {
                 const int q = idx[j];
                 const double z = (u[q] - mean[j]) * invsd;
                 const double ratio = exp(-.5 * z * z - logsd - logp[q]);
                 double dl = -adv[q] * ratio / size;
-                if ((adv[q] > 0 && ratio > 1.2) || (adv[q] < 0 && ratio < .8)) dl = 0.;
+                if ((adv[q] > 0 && ratio > 1.2) || (adv[q] < 0 && ratio < .8)) dl = 0.;   // clip 0.2
                 ga[A - 1] += dl * (z * z - 1);
                 dy[j] = dl * z * invsd;
             }
             actor.backward(dy.data(), size, sp.norm != 0, ga.data());
             Critic g{};
-            values(*reinterpret_cast<Critic *>(w + A), obs.data(), size, result.data(), &g, goals.data());
+            values(critic, obs.data(), size, result.data(), &g, goals.data());
             t++;
             adam(w, m, v, ga.data(), A, t, alr);
             w[A - 1] = max(min_log_sd, min(1., w[A - 1]));

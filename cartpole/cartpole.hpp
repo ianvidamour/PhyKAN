@@ -1,5 +1,7 @@
 // CartPole for the C++ trainer: the same physics as cartpole.py, one place for each language.
 // task_params[0] = angle limit in radians (standard 0.2095).
+// Numbers in advance(): .05 = pole mass 0.1 kg x half-length 0.5 m; 1.1 = cart and pole mass (kg);
+// .5 = half-length; .1 = pole mass; 9.8 = g; .02 s = one of five sub-steps of an action.
 namespace task {
 constexpr int OBS = 4, MAX_STEPS = 500;
 struct State { double x[4]; };

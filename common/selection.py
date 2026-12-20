@@ -34,6 +34,11 @@ def summary(scores):
 def choose(scores_by_rate):
     """{rate: network scores} -> (chosen rate, {rate: summary}). The highest mean wins; an exact tie goes
     to the smaller rate."""
-    report = {r: summary(s) for r, s in sorted(scores_by_rate.items())}
-    best = max(v["mean"] for v in report.values())
-    return min(r for r, v in report.items() if v["mean"] == best), report
+    report = {}
+    for rate in sorted(scores_by_rate):
+        report[rate] = summary(scores_by_rate[rate])
+    chosen = None
+    for rate in report:                      # from the smallest rate up, so a tie keeps the smaller rate
+        if chosen is None or report[rate]["mean"] > report[chosen]["mean"]:
+            chosen = rate
+    return chosen, report

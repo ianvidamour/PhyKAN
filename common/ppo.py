@@ -35,6 +35,18 @@ def make_critic(seed, inputs=4):
     return Network("mlp", shape, "none", seed=seed)
 
 
+def start(actor, task, seeds):
+    """What both trainers (this file and fast_trainer/bridge.py) do before the first rollout: build the
+    critic, calibrate a normalised actor on random-action states, and start the two random streams of
+    training (action noise and minibatch order). Returns (critic, noise generator, minibatch generator)."""
+    critic = make_critic(seeds["critic"], task.inputs)
+    if actor.normalised:
+        actor.calibrate(warmup_states(task, seeds["warmup"], SETTINGS["warmup"]))
+    noise_rng = torch.Generator().manual_seed(seeds["noise"])
+    batch_rng = torch.Generator().manual_seed(seeds["minibatch"])
+    return critic, noise_rng, batch_rng
+
+
 def log_prob(mean, log_std, latent):
     """Log density of the pre-tanh sample (the tanh Jacobian cancels in every ratio)."""
     jacobian = 2.0 * (math.log(2.0) - latent - F.softplus(-2.0 * latent))
@@ -66,6 +78,7 @@ def warmup_states(task, seed, count):
 
 
 def _step(optimiser, params, max_norm):
+    """One Adam step with the gradient norm clipped; skipped (returns False) if the gradient is not finite."""
     norm = torch.nn.utils.clip_grad_norm_(params, max_norm)
     if not torch.isfinite(norm):
         optimiser.zero_grad()
@@ -82,6 +95,7 @@ def update(actor, critic, log_std, actor_opt, critic_opt, obs, latents, old_log_
     actor_params = [*actor.parameters(), log_std]
     skipped = 0
     for _ in range(cfg["epochs"]):
+        # a new random order of the rollout every pass, cut into minibatches of 64 (the last may be shorter)
         for b in torch.randperm(n, generator=batch_rng).split(cfg["minibatch"]):
             mean = actor(obs[b], batch=actor.normalised)
             lp = log_prob(mean, log_std.clamp(cfg["min_log_std"], cfg["max_log_std"]), latents[b])
@@ -90,32 +104,30 @@ def update(actor, critic, log_std, actor_opt, critic_opt, obs, latents, old_log_
             loss = -torch.minimum(ratio * advantages[b], clipped * advantages[b]).mean()
             actor_opt.zero_grad()
             loss.backward()
-            skipped += not _step(actor_opt, actor_params, cfg["grad_clip"])
+            if not _step(actor_opt, actor_params, cfg["grad_clip"]):
+                skipped += 1
             with torch.no_grad():
                 log_std.clamp_(cfg["min_log_std"], cfg["max_log_std"])
             value_loss = F.mse_loss(critic(obs[b]), returns[b])
             critic_opt.zero_grad()
             value_loss.backward()
-            skipped += not _step(critic_opt, list(critic.parameters()), cfg["grad_clip"])
+            if not _step(critic_opt, list(critic.parameters()), cfg["grad_clip"]):
+                skipped += 1
     return skipped
 
 
-def train(actor, task, lr, seeds, steps, **overrides):
+def train(actor, task, lr, seeds, steps):
     """Train `actor` (a Network) on `task` for `steps` steps. seeds: {stream: seed} (common/seeds.py).
     Returns a dict (the trained actor stays in `actor`)."""
-    cfg = {**SETTINGS, **overrides}
-    start = time.perf_counter()
-    critic = make_critic(seeds["critic"], task.inputs)
+    cfg = SETTINGS
+    clock = time.perf_counter()
+    critic, noise_rng, batch_rng = start(actor, task, seeds)
     log_std = torch.nn.Parameter(torch.tensor(math.log(cfg["initial_std"]), dtype=DTYPE))
     actor_opt = torch.optim.Adam([*actor.parameters(), log_std], lr=lr)
     critic_opt = torch.optim.Adam(critic.parameters(), lr=cfg["critic_lr"])
-    noise_rng = torch.Generator().manual_seed(seeds["noise"])
-    batch_rng = torch.Generator().manual_seed(seeds["minibatch"])
-    if actor.normalised:
-        actor.calibrate(warmup_states(task, seeds["warmup"], cfg["warmup"]))
     env = task.make(seeds["starts"])
     state, episode_steps = env.reset(), 0
-    log = {k: [] for k in ("episode_length", "update_step", "log_sigma", "skipped")}
+    log = dict(episode_length=[], update_step=[], log_sigma=[], skipped=[])
     done = 0
     while done < steps:
         n = min(cfg["rollout"], steps - done)
@@ -153,6 +165,8 @@ def train(actor, task, lr, seeds, steps, **overrides):
         log["update_step"].append(done)
         log["log_sigma"].append(float(log_std.detach()))
         log["skipped"].append(skipped)
-    result = {k: np.asarray(v) for k, v in log.items()}
-    result.update(seconds=time.perf_counter() - start, critic=critic, log_std=log_std)
+    result = {}
+    for key in log:
+        result[key] = np.asarray(log[key])
+    result.update(seconds=time.perf_counter() - clock, critic=critic, log_std=log_std)
     return result

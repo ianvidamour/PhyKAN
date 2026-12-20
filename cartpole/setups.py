@@ -50,10 +50,17 @@ def task_folder(degrees, start_range=STANDARD_START):
 
 def setup_path(setup):
     """<network>/<normalisation>_<value>/<shape>, e.g. phykan/fixed_0.197/4-1-1-1 or silu/no_normalisation/4-2-2-1."""
-    net = "phykan" if setup["network"] == "phykan" else setup["activation"]
+    if setup["network"] == "phykan":
+        net = "phykan"
+    else:
+        net = setup["activation"]
     value, kind = setup["value"], setup["normalisation"]
-    norm = ("no_normalisation" if kind == "none" else
-            f"fixed_{value:.3g}" if kind == "fixed" else f"batchnorm_from_{value:.3g}")
+    if kind == "none":
+        norm = "no_normalisation"
+    elif kind == "fixed":
+        norm = f"fixed_{value:.3g}"
+    else:
+        norm = f"batchnorm_from_{value:.3g}"
     return Path(net) / norm / setup["shape"]
 
 

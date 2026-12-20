@@ -69,17 +69,20 @@ def address(repeat, budget, stage, rate=None, k=1):
     return (seeds.NETWORK, repeat, b, 1, 0, k)
 
 
-def folder(repeat, setup, budget, pick=None, final=None):
+def folder(repeat, setup, budget):
     """Results of one setup and budget. Test lengths other than the defaults are part of the task folder's name."""
-    pick = setup["pick_test_steps"] if pick is None else pick
-    final = setup["final_test_steps"] if final is None else final
-    name = (su.task_folder(setup["angle_limit"], setup["start_range"])
-            + (f"_pick{pick}" if pick != PICK_TEST_STEPS else "") + (f"_final{final}" if final != FINAL_TEST_STEPS else ""))
+    name = su.task_folder(setup["angle_limit"], setup["start_range"])
+    if setup["pick_test_steps"] != PICK_TEST_STEPS:
+        name += f"_pick{setup['pick_test_steps']}"
+    if setup["final_test_steps"] != FINAL_TEST_STEPS:
+        name += f"_final{setup['final_test_steps']}"
     return su.RESULTS / "budget" / f"repeat_{repeat}" / name / su.setup_path(setup) / f"budget_{budget}"
 
 
 def test_steps(setup, stage):
-    return setup["pick_test_steps"] if stage == "tuning" else setup["final_test_steps"]
+    if stage == "tuning":
+        return setup["pick_test_steps"]
+    return setup["final_test_steps"]
 
 
 def train_network(setup, rate, where, budget, steps, repeat):
@@ -103,14 +106,18 @@ def train_one(job):
     steps = test_steps(setup, stage)
     where = address(repeat, budget, stage, rate, k)
     record = train_network(setup, rate, where, budget, steps, repeat)
+    setup_text = {}                                    # the setup, stored as text: setup_network, setup_shape, ...
+    for key in setup:
+        setup_text[f"setup_{key}"] = str(setup[key])
     su.save_record(out, rate=rate, network=k, address=np.array(where), root=str(seeds.ROOT), budget=budget,
-                   test_steps=steps, **record, **{f"setup_{key}": str(v) for key, v in setup.items()})
+                   test_steps=steps, **record, **setup_text)
     lengths = record["lengths"][-1]
     print(f"budget {budget} {stage} {rate:<7g} network {k:4d}  fails {int((lengths < steps).sum()):3d}/{len(lengths)}"
           f"  score {drop_score(lengths, steps):.3f}  {time.monotonic() - start:.0f} s", flush=True)
 
 
 def scores(where, stage, rate, networks, steps):
+    """Scores of the stored networks (numbers in `networks`) of one stage and rate, checking each file."""
     out = []
     for k in networks:
         with np.load(su.run_file(where, stage, rate, k), allow_pickle=False) as d:
@@ -120,31 +127,62 @@ def scores(where, stage, rate, networks, steps):
     return out
 
 
+def tuning_scores(where, rates, steps):
+    """{rate: scores of its picking networks} for one setup and budget."""
+    result = {}
+    for rate in rates:
+        result[rate] = scores(where, "tuning", rate, range(1, TUNING_NETWORKS + 1), steps)
+    return result
+
+
 def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START, pick=PICK_TEST_STEPS,
          final=FINAL_TEST_STEPS, test_networks=TEST_NETWORKS, only=None):
     Task(su.radians(angle_limit), start_range)          # refuses a start range at or beyond the angle limit
-    setups = [su.make_setup(label, angle_limit, start_range, pick_test_steps=pick, final_test_steps=final, backend="fast")
-              for label in su.SETUPS]
-    if only:                                            # e.g. phykan/fixed_0.197 silu/no_normalisation
-        setups = [s for s in setups if any(o in str(folder(repeat, s, budgets[0])) for o in only)]
-        assert setups, "no setup matches --only"
+    setups = []
+    for label in su.SETUPS:
+        setup = su.make_setup(label, angle_limit, start_range, pick_test_steps=pick, final_test_steps=final,
+                              backend="fast")
+        # --only, e.g. phykan/fixed_0.197 silu/no_normalisation: keep setups whose folder contains one of them
+        if only is None or any(text in str(folder(repeat, setup, budgets[0])) for text in only):
+            setups.append(setup)
+    assert setups, "no setup matches --only"
+    tuning_networks = range(1, TUNING_NETWORKS + 1)
+    final_networks = range(1, test_networks + 1)
     with mp.get_context("fork").Pool(workers) as pool:
         for budget in budgets:
-            tuning_runs = {r: list(range(1, TUNING_NETWORKS + 1)) for r in RATES + [HIGHER_RATE]}
-            test_runs = list(range(1, test_networks + 1))
-            jobs = [(s, folder(repeat, s, budget), "tuning", r, n, budget, repeat)
-                    for s in setups for r in RATES for n in tuning_runs[r]]
-            pool.map(train_one, jobs, chunksize=1)
-            first = {folder(repeat, s, budget): choose({r: scores(folder(repeat, s, budget), "tuning", r, tuning_runs[r], pick)
-                                                        for r in RATES})[0] for s in setups}
-            higher = [s for s in setups if first[folder(repeat, s, budget)] == max(RATES)]
-            pool.map(train_one, [(s, folder(repeat, s, budget), "tuning", HIGHER_RATE, n, budget, repeat)
-                                 for s in higher for n in tuning_runs[HIGHER_RATE]], chunksize=1)
-            chosen = {}
+            places = []                                 # (setup, its results folder for this budget)
             for s in setups:
-                where = folder(repeat, s, budget)
-                rates = RATES + [HIGHER_RATE] if s in higher else RATES
-                rate, report = choose({r: scores(where, "tuning", r, tuning_runs[r], pick) for r in rates})
+                places.append((s, folder(repeat, s, budget)))
+
+            # 1. Picking networks at every rate of RATES.
+            jobs = []
+            for s, where in places:
+                for r in RATES:
+                    for n in tuning_networks:
+                        jobs.append((s, where, "tuning", r, n, budget, repeat))
+            pool.map(train_one, jobs, chunksize=1)
+
+            # 2. A setup whose choice among RATES is the highest rate also tries HIGHER_RATE.
+            first, higher = {}, []
+            for s, where in places:
+                first[where] = choose(tuning_scores(where, RATES, pick))[0]
+                if first[where] == max(RATES):
+                    higher.append(where)
+            jobs = []
+            for s, where in places:
+                if where in higher:
+                    for n in tuning_networks:
+                        jobs.append((s, where, "tuning", HIGHER_RATE, n, budget, repeat))
+            pool.map(train_one, jobs, chunksize=1)
+
+            # 3. The choice, over every rate tried, written to choice.json.
+            chosen = {}
+            for s, where in places:
+                if where in higher:
+                    rates = RATES + [HIGHER_RATE]
+                else:
+                    rates = RATES
+                rate, report = choose(tuning_scores(where, rates, pick))
                 chosen[where] = rate
                 info = dict(setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT), test_starts=TEST_STARTS,
                             test_seed=test_seed(repeat),
@@ -154,15 +192,21 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                             first_choice=first[where], chosen=rate,
                             test_networks=[1, test_networks])
                 (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                print(f"budget {budget} {where.parent.relative_to(su.RESULTS / 'budget')}  chosen {rate}  " +
-                      "  ".join(f"{r:g}:{v['mean']:.3f}±{v['se']:.3f}" for r, v in report.items()), flush=True)
-            jobs = [(s, folder(repeat, s, budget), "test", chosen[folder(repeat, s, budget)], n, budget, repeat)
-                    for s in setups for n in test_runs]
+                means = []
+                for r in report:
+                    means.append(f"{r:g}:{report[r]['mean']:.3f}±{report[r]['se']:.3f}")
+                print(f"budget {budget} {where.parent.relative_to(su.RESULTS / 'budget')}  chosen {rate}  "
+                      + "  ".join(means), flush=True)
+
+            # 4. The final networks at the chosen rate, and their summary added to choice.json.
+            jobs = []
+            for s, where in places:
+                for n in final_networks:
+                    jobs.append((s, where, "test", chosen[where], n, budget, repeat))
             pool.map(train_one, jobs, chunksize=1)
-            for s in setups:
-                where = folder(repeat, s, budget)
+            for s, where in places:
                 info = json.loads((where / "choice.json").read_text())
-                info["test"] = summary(scores(where, "test", chosen[where], test_runs, final))
+                info["test"] = summary(scores(where, "test", chosen[where], final_networks, final))
                 (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
                 print(f"budget {budget} {where.parent.relative_to(su.RESULTS / 'budget')}  test at {chosen[where]}  "
                       f"mean {info['test']['mean']:.3f}  sd {info['test']['sd']:.3f}", flush=True)
