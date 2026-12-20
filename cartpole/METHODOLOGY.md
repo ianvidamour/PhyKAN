@@ -244,6 +244,12 @@ At each budget, PhyKAN fixed is compared with each SiLU setup. Each budget is it
 trained for a different length and with its own chosen learning rates, and asks its own question.
 So the correction for multiple comparisons is made within each budget, over its 3 comparisons.
 
+ReLU (added 20 December 2026, decided before any ReLU result was seen). The same three variants are
+run with ReLU: no normalisation, fixed scale 1, batch norm from 1. They answer a second question,
+PhyKAN vs ReLU, beside the first, PhyKAN vs SiLU. Each question has its own family: at each budget,
+Holm over the 3 SiLU comparisons, and separately Holm over the 3 ReLU comparisons. The three
+variants of each activation are not arbitrary extra tests; they are that model's fair versions.
+
 - **On no-drop networks:** Fisher's exact test [1], two-sided, on the counts out of 450.
   Holm-corrected over the 3 comparisons at that budget [2].
 - **On the score:** paired sign-flip permutation test [3] on the per-network score differences. The
