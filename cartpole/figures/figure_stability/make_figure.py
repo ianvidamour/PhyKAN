@@ -23,7 +23,8 @@ import numpy as np  # noqa: E402
 from figkit import config, layout, modload, style  # noqa: E402
 
 from common.selection import BUDGETS  # noqa: E402
-from common.stats import fisher, holm_within, wilson  # noqa: E402
+from cartpole.analysis import budget450  # noqa: E402
+from common.stats import wilson  # noqa: E402
 
 theme = modload.load_module("cartpole_theme", _REPO_ROOT / "figures" / "theme.py")
 CONFIG = config.load(FIGURE_DIR)
@@ -47,12 +48,10 @@ def load(name):
     """No-drop counts per setup and budget; checks the stored Fisher-Holm p-values against a recomputation."""
     d = json.loads((RESULTS / name).read_text())
     nodrop = {s: np.array(d["nodrop"][s]) for s in SETUPS}
-    tests = [(b, s, fisher(nodrop[REFERENCE][i], nodrop[s][i], NETWORKS)) for i, b in enumerate(BUDGET_K) for s in OTHERS]
-    adjusted = holm_within([p for *_, p in tests], [b for b, *_ in tests])
-    assert np.allclose([c["fisher_holm"] for c in d["comparisons"]], adjusted), f"{name}: figure and analysis disagree"
-    ahead = {b: sum(1 for (bb, s, _), p in zip(tests, adjusted)
-                    if bb == b and p < 0.05 and nodrop[REFERENCE][BUDGET_K.index(b)] > nodrop[s][BUDGET_K.index(b)])
-             for b in BUDGET_K}
+    rows = budget450.fisher_comparisons({s: list(nodrop[s]) for s in SETUPS})
+    assert np.allclose([r["fisher_holm"] for r in rows], [c["fisher_holm"] for c in d["comparisons"]]), \
+        f"{name}: figure and analysis disagree"
+    ahead = {b: len(better) for b, better in theme.better_than(rows, "fisher_holm").items()}
     return nodrop, ahead, d.get("rate")
 
 

@@ -81,9 +81,20 @@ PhyKAN with batch normalisation (from 0.197 or from 1) and SiLU with the fixed s
 | PhyKAN BN from 1 | 14 (0.001) | 26 (0.001) | 28 (0.003) | 30 (0.003) | 37 (0.003) | 38 (0.003) |
 | SiLU fixed 0.394 | 17 (0.03) | 30 (0.01) | 42 (0.01) | 47 (0.01) | 46 (0.01) | 48 (0.01) |
 
+## Supplement: how many repeats are needed
+
+![Same verdict as all six repeats, for each number of repeats](../../figures/figure_subsampling/outputs/figure_subsampling.png)
+
+We asked how many repeats would have been enough to reach the conclusions of all six. For each number of repeats k from 1 to 6, we took every set of k repeats out of the six, never the same repeat twice, because two different repeats never give exactly the same numbers. That makes 6, 15, 20, 15, 6 and 1 sets, and the method is known as subsampling (Politis, Romano and Wolf, 1999; the delete-d jackknife of Shao and Wu, 1989). For each set we ran exactly the test of the main analysis, and counted how often its verdict (PhyKAN better, SiLU better, or not significant) was the same as with all six repeats. The dashed line marks 80%, the usual standard for statistical power.
+
+The number of repeats needed depends on the size of the lead. At 250k and 300k, where PhyKAN leads by 3.3 to 5 percentage points, 3 repeats give the six-repeat verdict in every one of the 20 possible sets. At 150k and 200k, where the leads are 2.3 to 3 points, 4 to 5 repeats are needed. Leads of about 2.5 points or less at the smallest budgets are not reliably detected even with fewer than six repeats. For future studies we keep six repeats as the default; the number needed is set by the smallest lead one wants to show.
+
+Code: `cartpole/analysis/subsampling.py` (`subsampling.json`); figure: `cartpole/figures/figure_subsampling/`.
+
 ## Files
 
 - `figures/figure_pooled/`: the figure above (`figure_pooled_6`) and its caption.
+- `figures/figure_subsampling/`, `subsampling.json` (`analysis/subsampling.py`): the supplement.
 - `pooled_6.json` (`analysis/pooled.py --repeats 6`): the pooled counts, the rates and every p-value.
 - `results450.json`, `results450_repeat2.json` … `results450_repeat6.json` (`analysis/budget450.py --repeat n`): each repeat on its own.
 - `repeat_n/standard_12deg/`: every network's settings, weights and test lengths.

@@ -6,7 +6,7 @@ means PhyKAN on hardware, and nothing here ran on hardware.
 Within a family, the second variant is told apart by marker, open fill and dashed line;
 the second SiLU variant is also drawn in grey.
 """
-from figkit import style
+from figkit import schematic, style
 from figkit.palettes import COLORS
 
 PHYKAN = COLORS["teal"]
@@ -38,3 +38,43 @@ def budget_kw(name):
     s = BUDGET[name]
     return dict(color=s["color"], marker=s["marker"], ls=s["ls"], mfc=s["color"] if s["filled"] else "white",
                 mec=s["color"], **LINE_KW)
+
+
+def better_label(names, worst_p):
+    """Text above a budget where PhyKAN is significantly better than the SiLU setups in names (worst_p: the largest
+    of their corrected p-values). A p just below 0.05 is never shown rounded to 0.05."""
+    if len(names) == 3:
+        which = "all three SiLU"
+    elif len(names) == 1:
+        which = names[0]
+    else:
+        which = names[0] + " and\n" + names[1].replace("SiLU ", "")
+    if worst_p < 0.01:
+        p = "p < 0.01"
+    elif f"{worst_p:.1g}" == "0.05":
+        p = f"p = {worst_p:.4g}"
+    else:
+        p = f"p = {worst_p:.1g}"
+    return f"PhyKAN better than\n{which} ({p})"
+
+
+def better_than(rows, p_key):
+    """{budget in k: [(SiLU setup, corrected p), ...]} where PhyKAN has significantly more no-drop networks.
+    rows: the comparisons of an analysis (budget, silu, nodrop = [PhyKAN, SiLU], and the corrected p under p_key)."""
+    found = {}
+    for row in rows:
+        budget_k = row["budget"] // 1000
+        found.setdefault(budget_k, [])
+        if row[p_key] < 0.05 and row["nodrop"][0] > row["nodrop"][1]:
+            found[budget_k].append((row["silu"], row[p_key]))
+    return found
+
+
+def mark_better(ax, rows, p_key, phykan_y, dx=0, ha="center"):
+    """Above each budget where PhyKAN is significantly better, a label joined to its point (phykan_y: {budget_k: y})."""
+    for budget_k, better in better_than(rows, p_key).items():
+        if better:
+            text = better_label([s for s, _ in better], max(p for _, p in better))
+            ax.annotate(text, xy=(budget_k, phykan_y[budget_k] + 0.9), xytext=(budget_k + dx, 101.5), ha=ha,
+                        va="bottom", fontsize=style.SCHEMATIC_STYLE["box_text_size"],
+                        arrowprops=dict(arrowstyle="-", color=schematic.MUTED, lw=0.6))

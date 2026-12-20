@@ -16,6 +16,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from figkit import modload, style  # noqa: E402
 
+from common.selection import BUDGETS  # noqa: E402
+
 theme = modload.load_module("cartpole_theme", _REPO_ROOT / "figures" / "theme.py")
 style.apply_matplotlib_style()
 OTHERS = ["SiLU none", "SiLU fixed 1", "SiLU BN"]
@@ -26,18 +28,18 @@ def main():
     res = _REPO_ROOT / "results" / "budget"
     a = json.loads((res / "subsampling.json").read_text())
     pooled = json.loads((res / "pooled_6.json").read_text())
-    budgets = sorted({c["budget"] // 1000 for c in pooled["comparisons"]})
+    lead = {}   # PhyKAN's lead in percentage points with all six repeats, per comparison
+    for c in pooled["comparisons"]:
+        lead[f"{c['budget'] // 1000}k {c['silu']}"] = 100 * (c["nodrop"][0] - c["nodrop"][1]) / pooled["networks"]
+    budgets = [b // 1000 for b in BUDGETS]
     ks = sorted(int(k) for k in a["agreement"])
     fig, axes = plt.subplots(2, 3, figsize=(7.2, 4.6), sharex=True, sharey=True)
     for ax, b in zip(axes.flat, budgets):
         lines = []
         for s in OTHERS:
             key = f"{b}k {s}"
-            c = next(c for c in pooled["comparisons"] if c["budget"] // 1000 == b and c["silu"] == s)
-            gap = 100 * (c["nodrop"][0] - c["nodrop"][1]) / pooled["networks"]
-            kw = theme.budget_kw(s)
-            ax.plot(ks, [100 * a["agreement"][str(k)][key] for k in ks], **kw)
-            lines.append(f"{s.replace('SiLU ', '')}: {SHORT[a['six_repeats'][key]]}, {gap:+.1f}")
+            ax.plot(ks, [100 * a["agreement"][str(k)][key] for k in ks], **theme.budget_kw(s))
+            lines.append(f"{s.replace('SiLU ', '')}: {SHORT[a['six_repeats'][key]]}, {lead[key]:+.1f}")
         ax.axhline(80, color="0.5", lw=0.7, ls="--")
         ax.set_title(f"{b}k", fontsize=9)
         ax.text(6.1, 4, "\n".join(lines), ha="right", va="bottom", fontsize=6.2, color="0.25")

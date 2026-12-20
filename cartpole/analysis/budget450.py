@@ -47,6 +47,21 @@ def load(label, budget, repeat=1):
     return rate, runs, lengths, np.array([drop_score(x, TEST_STEPS) for x in lengths])
 
 
+def fisher_comparisons(nodrop):
+    """PhyKAN fixed against each SiLU setup at each budget on the no-drop counts {setup: [count per budget]}:
+    Fisher's exact test, two-sided, Holm over the 3 comparisons within each budget. Used here, by the new-starts
+    check and by the figures."""
+    rows = []
+    for i, budget in enumerate(BUDGETS):
+        for silu in OTHERS:
+            pair = [nodrop[REFERENCE][i], nodrop[silu][i]]
+            rows.append(dict(budget=budget, silu=silu, nodrop=pair, fisher=fisher(pair[0], pair[1], NETWORKS)))
+    corrected = holm_within([row["fisher"] for row in rows], [row["budget"] for row in rows])
+    for row, value in zip(rows, corrected):
+        row["fisher_holm"] = value
+    return rows
+
+
 def analyse(repeat=1):
     labels = [REFERENCE] + OTHERS
     data = {n: {b: load(n, b, repeat) for b in BUDGETS} for n in labels}
@@ -58,14 +73,14 @@ def analyse(repeat=1):
         out["drops"][n] = [int((data[n][b][2] < TEST_STEPS).sum()) for b in BUDGETS]
         out["score"][n] = [float(data[n][b][3].mean()) for b in BUDGETS]
         out["rate"][n] = [data[n][b][0] for b in BUDGETS]
-    rows = [(b, s, paired_comparison(data[REFERENCE][b][3], data[s][b][3])) for b in BUDGETS for s in OTHERS]
-    for (b, s, c), h in zip(rows, holm_within([c["p"] for _, _, c in rows], [b for b, _, _ in rows])):
-        i = BUDGETS.index(b)
-        na, no = out["nodrop"][REFERENCE][i], out["nodrop"][s][i]
-        out["comparisons"].append(dict(budget=b, silu=s, diff=c["mean_difference"], p=c["p"], holm=h, nodrop=[na, no],
-                                       fisher=fisher(na, no, NETWORKS)))
-    for c, h in zip(out["comparisons"], holm_within([c["fisher"] for c in out["comparisons"]], [c["budget"] for c in out["comparisons"]])):
-        c["fisher_holm"] = h
+    # score test: paired sign-flip permutation, Holm within each budget
+    scores = [paired_comparison(data[REFERENCE][b][3], data[s][b][3]) for b in BUDGETS for s in OTHERS]
+    score_holm = holm_within([c["p"] for c in scores], [b for b in BUDGETS for s in OTHERS])
+    # no-drop test: Fisher, Holm within each budget (same order: budget, then SiLU setup)
+    for row, c, h in zip(fisher_comparisons(out["nodrop"]), scores, score_holm):
+        out["comparisons"].append(dict(budget=row["budget"], silu=row["silu"], diff=c["mean_difference"], p=c["p"],
+                                       holm=h, nodrop=row["nodrop"], fisher=row["fisher"],
+                                       fisher_holm=row["fisher_holm"]))
     return out
 
 

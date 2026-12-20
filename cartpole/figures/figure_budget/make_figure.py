@@ -21,7 +21,8 @@ import json  # noqa: E402
 import numpy as np  # noqa: E402
 from figkit import config, layout, modload, schematic, style, tables  # noqa: E402
 
-from common.stats import fisher, holm_within, wilson  # noqa: E402
+from cartpole.analysis import budget450  # noqa: E402
+from common.stats import wilson  # noqa: E402
 
 theme = modload.load_module("cartpole_theme", _REPO_ROOT / "figures" / "theme.py")
 CONFIG = config.load(FIGURE_DIR)
@@ -41,17 +42,17 @@ STEPS = [  # (title, body) of each box of panel a, left to right
 ]
 
 
-def process(ax):
-    """Panel a: the question, then the four steps as boxes joined by arrows."""
+def process(ax, steps=STEPS):
+    """Panel a: the question, then the steps as boxes joined by arrows."""
     ax.set_xlim(0, 100); ax.set_ylim(0, 30); ax.axis("off")
     schematic.text(ax, 0, 28.4, "Question: at a given training budget, which network gives the more reliable controller,\n"
                    "each trained with the learning rate that suits it at that budget?", S["title_size"], weight="bold",
                    ha="left", va="center")
     schematic.text(ax, 0, 24.6, "Every network is trained from scratch with its own seeds. The steps run separately for "
                    "each setup and each budget.", S["legend_text_size"], ha="left", color=schematic.MUTED)
-    n, gap = len(STEPS), 2.6
+    n, gap = len(steps), 2.6
     w = (100 - (n - 1) * gap) / n
-    for i, (title, body) in enumerate(STEPS):
+    for i, (title, body) in enumerate(steps):
         x = i * (w + gap)
         schematic.box(ax, x, 0.6, w, 21.4, fill=theme.COLORS["warm_ivory"] if i in (1, 2) else schematic.WHITE)
         schematic.text(ax, x + w / 2, 19.6, title, S["box_title_size"], weight="bold")
@@ -80,20 +81,12 @@ def result(ax, drops):
         ax.errorbar(x, 100 * k / NETWORKS, yerr=[100 * (k / NETWORKS - lo), 100 * (hi - k / NETWORKS)],
                     label=theme.BUDGET[s]["label"], capsize=0, elinewidth=0.8, zorder=3 if s == REFERENCE else 2,
                     **theme.budget_kw(s))
-    tests = [(b, s, fisher(nodrop[REFERENCE][i], nodrop[s][i], NETWORKS)) for i, b in enumerate(budgets) for s in OTHERS]
-    adjusted = holm_within([p for *_, p in tests], [b for b, *_ in tests])
+    rows = budget450.fisher_comparisons({s: list(nodrop[s]) for s in nodrop})
     stored = json.loads((_REPO_ROOT / "results" / "budget" / "results450.json").read_text())
-    assert [c["fisher_holm"] for c in stored["comparisons"]] == adjusted, "figure and analysis disagree"
-    for i, b in enumerate(budgets):
-        better = [(s, p) for (bb, s, _), p in zip(tests, adjusted)
-                  if bb == b and p < 0.05 and nodrop[REFERENCE][i] > nodrop[s][i]]
-        if better:
-            which = "all three SiLU" if len(better) == 3 else " and ".join(s for s, _ in better)
-            worst = max(p for _, p in better)
-            p = "p < 0.01" if worst < 0.01 else f"p = {worst:.1g}"
-            ax.annotate(f"PhyKAN better than\n{which} ({p})", xy=(b, 100 * nodrop[REFERENCE][i] / NETWORKS + 0.9),
-                        xytext=(b - 6, 101.5), ha="right", va="bottom", fontsize=S["box_text_size"],
-                        arrowprops=dict(arrowstyle="-", color=schematic.MUTED, lw=0.6))
+    assert [r["fisher_holm"] for r in rows] == [c["fisher_holm"] for c in stored["comparisons"]], \
+        "figure and analysis disagree"
+    phykan_y = {b: 100 * k / NETWORKS for b, k in zip(budgets, nodrop[REFERENCE])}
+    theme.mark_better(ax, rows, "fisher_holm", phykan_y, dx=-6, ha="right")
     ax.set_xticks(budgets); ax.set_xticklabels([f"{b}k" for b in budgets]); ax.set_xlim(35, 320)
     ax.set_xlabel("Training budget (steps)")
     ax.set_ylim(78, 104); ax.set_yticks(range(80, 101, 5)); ax.set_ylabel("Networks with no drop (%)")

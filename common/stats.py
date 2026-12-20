@@ -4,25 +4,30 @@ paired_comparison  difference of means of paired values (a - b), 95% bootstrap i
                    two-sided sign-flip permutation p (FLIPS random flips); both with seed SEED.
 fisher             two-sided Fisher's exact test on two counts out of n.
 cmh_exact          exact Cochran-Mantel-Haenszel test: Fisher's test within each repeat, combined over repeats.
-cmh_asymptotic     the usual large-sample Cochran-Mantel-Haenszel chi-square (with continuity correction).
 holm               Holm correction of a list of p-values.
 holm_within        Holm correction applied separately within each group (e.g. each budget).
 wilson             95% Wilson interval of a proportion.
 """
 import numpy as np
-from scipy.stats import chi2, fisher_exact, hypergeom
+from scipy.stats import fisher_exact, hypergeom
 
 BOOT, FLIPS, SEED = 10_000, 100_000, 0
 
 
 def paired_comparison(a, b):
     d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
-    idx = np.random.default_rng(SEED).integers(0, len(d), (BOOT, len(d)))
-    flips = np.random.default_rng(SEED).choice([-1.0, 1.0], (FLIPS, len(d)))
-    p = float((np.abs((flips * d).mean(1)) >= abs(d.mean()) - 1e-12).mean()) if d.any() else 1.0
-    return dict(mean_difference=float(d.mean()), ci95=np.percentile(d[idx].mean(1), [2.5, 97.5]).tolist(),
-                runs_better=int((d > 0).sum()), runs_worse=int((d < 0).sum()), runs_equal=int((d == 0).sum()),
-                p=p)
+    # 95% bootstrap interval of the mean difference
+    resamples = np.random.default_rng(SEED).integers(0, len(d), (BOOT, len(d)))
+    ci95 = np.percentile(d[resamples].mean(axis=1), [2.5, 97.5]).tolist()
+    # sign-flip permutation test: flip the sign of each difference at random, FLIPS times
+    if d.any():
+        flips = np.random.default_rng(SEED).choice([-1.0, 1.0], (FLIPS, len(d)))
+        flipped_means = np.abs((flips * d).mean(axis=1))
+        p = float((flipped_means >= abs(d.mean()) - 1e-12).mean())
+    else:
+        p = 1.0
+    return dict(mean_difference=float(d.mean()), ci95=ci95, runs_better=int((d > 0).sum()),
+                runs_worse=int((d < 0).sum()), runs_equal=int((d == 0).sum()), p=p)
 
 
 def fisher(k1, k2, n):
@@ -30,22 +35,26 @@ def fisher(k1, k2, n):
 
 
 def holm(p):
+    """Holm correction: the smallest p is multiplied by the number of tests, the next by one less, and so on;
+    a corrected p is never smaller than the one before it, and never above 1."""
     p = np.asarray(p, dtype=float)
-    adj, running = np.empty_like(p), 0.0
-    for i, k in enumerate(np.argsort(p)):
-        running = max(running, min(1.0, (len(p) - i) * p[k]))
-        adj[k] = running
-    return adj.tolist()
+    m = len(p)
+    corrected = np.empty(m)
+    largest_so_far = 0.0
+    for rank, i in enumerate(np.argsort(p)):          # from the smallest p upwards
+        largest_so_far = max(largest_so_far, min(1.0, (m - rank) * p[i]))
+        corrected[i] = largest_so_far
+    return corrected.tolist()
 
 
 def holm_within(p, groups):
-    """Holm over the p-values that share a group, separately for each group; same order as p."""
-    out = [None] * len(p)
-    for g in dict.fromkeys(groups):
-        idx = [i for i, x in enumerate(groups) if x == g]
-        for i, h in zip(idx, holm([p[i] for i in idx])):
-            out[i] = h
-    return out
+    """Holm correction applied separately to each group (e.g. each budget); returned in the same order as p."""
+    corrected = [None] * len(p)
+    for group in sorted(set(groups)):
+        members = [i for i in range(len(p)) if groups[i] == group]
+        for i, value in zip(members, holm([p[i] for i in members])):
+            corrected[i] = value
+    return corrected
 
 
 def wilson(k, n, z=1.96):
@@ -57,26 +66,21 @@ def wilson(k, n, z=1.96):
 
 
 def cmh_exact(k1, k2, n):
-    """k1[r], k2[r]: no-drop counts of the two setups in repeat r, each out of n[r] networks.
+    """Exact Cochran-Mantel-Haenszel test. k1[r], k2[r]: no-drop counts of the two setups in repeat r, each of n[r].
 
-    Within a repeat, given the total number of no-drop networks t = k1 + k2, the count of setup 1 follows a
-    hypergeometric distribution if the setups do not differ. Summed over repeats, these independent counts give
-    the distribution of the total count of setup 1, which we compare with its observed value. The two-sided p adds
-    the probabilities of all totals no more likely than the observed one, as in Fisher's test, which this equals
-    for one repeat."""
-    dist, observed = np.array([1.0]), 0
+    Within one repeat, given the total number of no-drop networks t = k1 + k2, the count of setup 1 follows a
+    hypergeometric distribution if the setups do not differ (this is Fisher's test). The repeats are independent, so
+    the distribution of the total count of setup 1 over all repeats is the convolution of these distributions. The
+    two-sided p adds the probabilities of all totals no more likely than the observed one, as Fisher's test does;
+    for one repeat it is Fisher's test."""
+    total_distribution = np.array([1.0])      # distribution of the summed count, shifted so that index 0 = lowest
+    observed_index = 0
     for a, b, m in zip(k1, k2, n):
         t = a + b
-        lo = max(0, t - m)
-        dist = np.convolve(dist, hypergeom.pmf(np.arange(lo, min(t, m) + 1), 2 * m, t, m))
-        observed += a - lo
-    return float(min(1.0, dist[dist <= dist[observed] * (1 + 1e-7)].sum()))
-
-
-def cmh_asymptotic(k1, k2, n):
-    num = var = 0.0
-    for a, b, m in zip(k1, k2, n):
-        t, N = a + b, 2 * m
-        num += a - m * t / N
-        var += m * m * t * (N - t) / (N * N * (N - 1)) if N > 1 else 0.0
-    return float(chi2.sf((abs(num) - 0.5) ** 2 / var, 1)) if var > 0 else 1.0
+        lowest, highest = max(0, t - m), min(t, m)            # possible counts of setup 1 in this repeat
+        this_repeat = hypergeom.pmf(np.arange(lowest, highest + 1), 2 * m, t, m)
+        total_distribution = np.convolve(total_distribution, this_repeat)
+        observed_index += a - lowest
+    observed_probability = total_distribution[observed_index]
+    as_or_less_likely = total_distribution <= observed_probability * (1 + 1e-7)   # tolerance for round-off
+    return float(min(1.0, total_distribution[as_or_less_likely].sum()))

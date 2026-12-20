@@ -21,7 +21,6 @@ from cartpole.cartpole import Task, STANDARD_START                     # noqa: E
 from cartpole.run_budget import folder, test_seed                      # noqa: E402
 from common import seeds                                               # noqa: E402
 from common.selection import BUDGETS, TEST_STARTS, PICK_TEST_STEPS, FINAL_TEST_STEPS  # noqa: E402
-from common.stats import fisher, holm_within                                  # noqa: E402
 
 NEW_SEED = seeds.single_seed((seeds.NEW_TEST_STARTS, 1))     # new starts for the repeat-1 networks
 OUT = su.RESULTS / "budget" / "new_test_starts.json"
@@ -55,12 +54,8 @@ def main():
         found = pool.map(drops, [(n, b) for n in labels for b in BUDGETS], chunksize=1)
     d = {(n, b): x for n, b, x in found}
     nodrop = {n: [sum(x == 0 for x in d[(n, b)]) for b in BUDGETS] for n in labels}
-    tests = [(b, s, fisher(nodrop[labels[0]][i], nodrop[s][i], budget450.NETWORKS))
-             for i, b in enumerate(BUDGETS) for s in budget450.OTHERS]
-    adjusted = holm_within([p for *_, p in tests], [b for b, *_ in tests])
     result = dict(seed=NEW_SEED, nodrop=nodrop, drops={n: [int(sum(d[(n, b)])) for b in BUDGETS] for n in labels},
-                  comparisons=[dict(budget=b, silu=s, nodrop=[nodrop[labels[0]][BUDGETS.index(b)], nodrop[s][BUDGETS.index(b)]],
-                                    fisher=p, fisher_holm=h) for (b, s, p), h in zip(tests, adjusted)])
+                  comparisons=budget450.fisher_comparisons(nodrop))
     OUT.write_text(json.dumps(result, indent=1) + "\n")
     print("no-drop networks of 450, new test starts")
     print(f"{'':14}" + "".join(f"{b // 1000:>6}k" for b in BUDGETS))
