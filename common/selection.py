@@ -9,6 +9,7 @@ import numpy as np
 
 RATES = [0.0003, 0.001, 0.003, 0.01, 0.03, 0.1]
 HIGHER_RATE = 0.3              # tried only when the choice is the highest rate in RATES
+LOWER_RATE = 0.0001            # tried only when the choice is the lowest rate in RATES (added 21 December 2026)
 BUDGETS = [50_000, 100_000, 150_000, 200_000, 250_000, 300_000]
 TUNING_NETWORKS = 25           # new networks per rate, for picking the rate
 TEST_NETWORKS = 450            # new networks at the chosen rate, for measuring

@@ -24,12 +24,13 @@ from cartpole import setups as su                                           # no
 from cartpole import run_budget as rb                                       # noqa: E402
 from cartpole.analysis import budget450                                     # noqa: E402
 from common import seeds                                                    # noqa: E402
-from common.selection import (RATES, HIGHER_RATE, BUDGETS, TUNING_NETWORKS, TEST_NETWORKS,  # noqa: E402
+from common.selection import (RATES, HIGHER_RATE, LOWER_RATE, BUDGETS, TUNING_NETWORKS, TEST_NETWORKS,  # noqa: E402
                               PICK_TEST_STEPS, FINAL_TEST_STEPS, choose, drop_score)
 from common.stats import holm                                               # noqa: E402
 
 torch.set_num_threads(1)
-SETUPS = ["PhyKAN fixed", "PhyKAN BN 0.197", "PhyKAN BN 1", "SiLU fixed 0.394", "SiLU fixed 1", "SiLU BN", "SiLU none"]
+SETUPS = ["PhyKAN fixed", "PhyKAN BN 0.197", "PhyKAN BN 1", "SiLU fixed 0.394", "SiLU fixed 1", "SiLU BN", "SiLU none",
+          "ReLU none", "ReLU fixed 1", "ReLU BN"]
 
 
 def report(name, ok, detail=""):
@@ -44,7 +45,7 @@ def rule():
     ok &= choose({0.001: [1.0] * 25, 0.003: [1.0] * 25, 0.01: [0.5] * 25})[0] == 0.001
     ok &= holm([0.01, 0.04, 0.03]) == [0.03, 0.06, 0.06]
     places = [rb.address(repeat, b, "tuning", r, k) for repeat in (1, 2, 3) for b in BUDGETS
-              for r in RATES + [HIGHER_RATE] for k in range(1, TUNING_NETWORKS + 1)]
+              for r in RATES + [HIGHER_RATE, LOWER_RATE] for k in range(1, TUNING_NETWORKS + 1)]
     places += [rb.address(repeat, b, "test", k=k) for repeat in (1, 2, 3) for b in BUDGETS
                for k in range(1, TEST_NETWORKS + 1)]
     ok &= len(set(places)) == len(places)
@@ -60,7 +61,10 @@ def picks():
     n, bad = 0, []
     for where in sorted((su.RESULTS / "budget" / "repeat_1").glob("*/*/*/*/budget_*/choice.json")):
         info = json.loads(where.read_text())
-        rates = RATES + ([HIGHER_RATE] if str(HIGHER_RATE) in info["tuning"] else [])
+        rates = list(RATES)
+        for extra in (HIGHER_RATE, LOWER_RATE):
+            if str(extra) in info["tuning"]:
+                rates.append(extra)
         ks = range(1, TUNING_NETWORKS + 1)
         chosen, rep = choose({r: rb.scores(where.parent, "tuning", r, ks, info["pick_test_steps"]) for r in rates})
         n += 1

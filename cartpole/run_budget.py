@@ -45,7 +45,7 @@ from cartpole import setups as su                              # noqa: E402
 from cartpole.cartpole import Task, STANDARD_START             # noqa: E402
 from common import seeds                                       # noqa: E402
 from common.selection import (RATES, BUDGETS, TUNING_NETWORKS, TEST_NETWORKS, TEST_STARTS,  # noqa: E402
-                              PICK_TEST_STEPS, FINAL_TEST_STEPS, HIGHER_RATE,
+                              PICK_TEST_STEPS, FINAL_TEST_STEPS, HIGHER_RATE, LOWER_RATE,
                               drop_score, summary, choose)
 
 
@@ -65,7 +65,8 @@ def address(repeat, budget, stage, rate=None, k=1):
     the final networks (stage 1) do not depend on the chosen rate."""
     b = BUDGETS.index(budget)
     if stage == "tuning":
-        return (seeds.NETWORK, repeat, b, 0, (RATES + [HIGHER_RATE]).index(rate), k)
+        # rate index: 0-5 the rates of RATES, 6 HIGHER_RATE, 7 LOWER_RATE (added last, so no address changed)
+        return (seeds.NETWORK, repeat, b, 0, (RATES + [HIGHER_RATE, LOWER_RATE]).index(rate), k)
     return (seeds.NETWORK, repeat, b, 1, 0, k)
 
 
@@ -162,24 +163,27 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                         jobs.append((s, where, "tuning", r, n, budget, repeat))
             pool.map(train_one, jobs, chunksize=1)
 
-            # 2. A setup whose choice among RATES is the highest rate also tries HIGHER_RATE.
-            first, higher = {}, []
+            # 2. A setup whose choice among RATES is the highest rate also tries HIGHER_RATE; one whose choice is
+            #    the lowest rate also tries LOWER_RATE. Once, with no further extension.
+            first, extra = {}, {}
             for s, where in places:
                 first[where] = choose(tuning_scores(where, RATES, pick))[0]
                 if first[where] == max(RATES):
-                    higher.append(where)
+                    extra[where] = HIGHER_RATE
+                elif first[where] == min(RATES):
+                    extra[where] = LOWER_RATE
             jobs = []
             for s, where in places:
-                if where in higher:
+                if where in extra:
                     for n in tuning_networks:
-                        jobs.append((s, where, "tuning", HIGHER_RATE, n, budget, repeat))
+                        jobs.append((s, where, "tuning", extra[where], n, budget, repeat))
             pool.map(train_one, jobs, chunksize=1)
 
             # 3. The choice, over every rate tried, written to choice.json.
             chosen = {}
             for s, where in places:
-                if where in higher:
-                    rates = RATES + [HIGHER_RATE]
+                if where in extra:
+                    rates = RATES + [extra[where]]
                 else:
                     rates = RATES
                 rate, report = choose(tuning_scores(where, rates, pick))

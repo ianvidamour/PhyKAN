@@ -138,7 +138,7 @@
  "comparisons": [
   {
    "budget": 50000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "diff": -0.016246690229740447,
    "p": 0.51303,
    "holm": 0.51303,
@@ -151,7 +151,7 @@
   },
   {
    "budget": 50000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "diff": -0.038615936771393584,
    "p": 0.11226,
    "holm": 0.22452,
@@ -164,7 +164,7 @@
   },
   {
    "budget": 50000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "diff": -0.06277978633546072,
    "p": 0.00922,
    "holm": 0.027660000000000004,
@@ -177,7 +177,7 @@
   },
   {
    "budget": 100000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "diff": 0.012055650894253145,
    "p": 0.59988,
    "holm": 0.59988,
@@ -190,7 +190,7 @@
   },
   {
    "budget": 100000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "diff": -0.040570209984866164,
    "p": 0.04433,
    "holm": 0.08866,
@@ -203,7 +203,7 @@
   },
   {
    "budget": 100000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "diff": -0.07442917759044887,
    "p": 1e-05,
    "holm": 3.0000000000000004e-05,
@@ -216,7 +216,7 @@
   },
   {
    "budget": 150000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "diff": 0.013213082817216353,
    "p": 0.37519,
    "holm": 0.6822,
@@ -229,7 +229,7 @@
   },
   {
    "budget": 150000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "diff": 0.017577907937250347,
    "p": 0.21631,
    "holm": 0.64893,
@@ -242,7 +242,7 @@
   },
   {
    "budget": 150000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "diff": 0.01336937149238122,
    "p": 0.3411,
    "holm": 0.6822,
@@ -255,7 +255,7 @@
   },
   {
    "budget": 200000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "diff": -0.030466062956129036,
    "p": 0.02,
    "holm": 0.04,
@@ -268,7 +268,7 @@
   },
   {
    "budget": 200000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "diff": -0.01921134310671768,
    "p": 0.17061,
    "holm": 0.17061,
@@ -281,7 +281,7 @@
   },
   {
    "budget": 200000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "diff": -0.054218214659698324,
    "p": 0.0,
    "holm": 0.0,
@@ -294,7 +294,7 @@
   },
   {
    "budget": 250000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "diff": 0.004297966827553083,
    "p": 0.43376,
    "holm": 0.43376,
@@ -307,7 +307,7 @@
   },
   {
    "budget": 250000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "diff": 0.04312668571147428,
    "p": 0.0,
    "holm": 0.0,
@@ -320,7 +320,7 @@
   },
   {
    "budget": 250000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "diff": 0.023392439827703067,
    "p": 0.00455,
    "holm": 0.0091,
@@ -333,7 +333,7 @@
   },
   {
    "budget": 300000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "diff": 0.02328445494358275,
    "p": 0.0128,
    "holm": 0.038400000000000004,
@@ -346,7 +346,7 @@
   },
   {
    "budget": 300000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "diff": 0.008012874798238234,
    "p": 0.18809,
    "holm": 0.37618,
@@ -359,7 +359,7 @@
   },
   {
    "budget": 300000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "diff": 0.0009385513806641941,
    "p": 0.87236,
    "holm": 0.87236,

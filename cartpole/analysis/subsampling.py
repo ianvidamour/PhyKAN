@@ -32,7 +32,7 @@ def verdicts(runs):
             verdict = "PhyKAN better"
         else:
             verdict = "SiLU better"
-        result[f"{c['budget'] // 1000}k {c['silu']}"] = verdict
+        result[f"{c['budget'] // 1000}k {c['other']}"] = verdict
     return result
 
 

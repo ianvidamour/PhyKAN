@@ -185,7 +185,9 @@ to exactly its budget.
 4. **Rate score** = the mean network score over its 25 networks.
 5. **The rate with the highest score wins.** An exact tie goes to the smaller rate.
 6. **If 0.1 wins,** 25 new networks are trained at 0.3 and the choice is made again over all seven
-   rates. This happens once, with no further extension.
+   rates. **If 0.0003 wins,** the same with 0.0001. This happens once, with no further extension.
+   (The lower rate was added on 21 December 2026, after ReLU without normalisation picked 0.0003
+   in three cases; it applies to every setup, and no other setup had picked 0.0003.)
 
 Every pick is stored in `choice.json`, with the mean and standard error of every rate.
 

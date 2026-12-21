@@ -302,7 +302,7 @@
  "comparisons": [
   {
    "budget": 50000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "nodrop": [
     1096,
     1119
@@ -312,7 +312,7 @@
   },
   {
    "budget": 50000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "nodrop": [
     1096,
     1121
@@ -322,7 +322,7 @@
   },
   {
    "budget": 50000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "nodrop": [
     1096,
     1152
@@ -332,7 +332,7 @@
   },
   {
    "budget": 100000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "nodrop": [
     1220,
     1205
@@ -342,7 +342,7 @@
   },
   {
    "budget": 100000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "nodrop": [
     1220,
     1211
@@ -352,7 +352,7 @@
   },
   {
    "budget": 100000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "nodrop": [
     1220,
     1275
@@ -362,7 +362,7 @@
   },
   {
    "budget": 150000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "nodrop": [
     1299,
     1252
@@ -372,7 +372,7 @@
   },
   {
    "budget": 150000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "nodrop": [
     1299,
     1257
@@ -382,7 +382,7 @@
   },
   {
    "budget": 150000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "nodrop": [
     1299,
     1262
@@ -392,7 +392,7 @@
   },
   {
    "budget": 200000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "nodrop": [
     1306,
     1292
@@ -402,7 +402,7 @@
   },
   {
    "budget": 200000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "nodrop": [
     1306,
     1244
@@ -412,7 +412,7 @@
   },
   {
    "budget": 200000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "nodrop": [
     1306,
     1309
@@ -422,7 +422,7 @@
   },
   {
    "budget": 250000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "nodrop": [
     1334,
     1300
@@ -432,7 +432,7 @@
   },
   {
    "budget": 250000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "nodrop": [
     1334,
     1265
@@ -442,7 +442,7 @@
   },
   {
    "budget": 250000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "nodrop": [
     1334,
     1289
@@ -452,7 +452,7 @@
   },
   {
    "budget": 300000,
-   "silu": "SiLU none",
+   "other": "SiLU none",
    "nodrop": [
     1335,
     1297
@@ -462,7 +462,7 @@
   },
   {
    "budget": 300000,
-   "silu": "SiLU fixed 1",
+   "other": "SiLU fixed 1",
    "nodrop": [
     1335,
     1286
@@ -472,7 +472,7 @@
   },
   {
    "budget": 300000,
-   "silu": "SiLU BN",
+   "other": "SiLU BN",
    "nodrop": [
     1335,
     1318

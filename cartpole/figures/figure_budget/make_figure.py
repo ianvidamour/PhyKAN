@@ -30,7 +30,8 @@ style.apply_matplotlib_style()
 
 NETWORKS = 450
 REFERENCE, OTHERS = "PhyKAN fixed", ["SiLU none", "SiLU fixed 1", "SiLU BN"]
-SHIFT_K = {"PhyKAN fixed": 0, "SiLU none": -5, "SiLU fixed 1": 5, "SiLU BN": 10}   # x offsets (k steps): bars apart
+SHIFT_K = {"PhyKAN fixed": 0, "SiLU none": -5, "SiLU fixed 1": 5, "SiLU BN": 10,
+           "ReLU none": -5, "ReLU fixed 1": 5, "ReLU BN": 10}   # x offsets (k steps): bars apart
 S = style.SCHEMATIC_STYLE
 
 STEPS = [  # (title, body) of each box of panel a, left to right

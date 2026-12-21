@@ -30,7 +30,7 @@ def main():
     pooled = json.loads((res / "pooled_6.json").read_text())
     lead = {}   # PhyKAN's lead in percentage points with all six repeats, per comparison
     for c in pooled["comparisons"]:
-        lead[f"{c['budget'] // 1000}k {c['silu']}"] = 100 * (c["nodrop"][0] - c["nodrop"][1]) / pooled["networks"]
+        lead[f"{c['budget'] // 1000}k {c['other']}"] = 100 * (c["nodrop"][0] - c["nodrop"][1]) / pooled["networks"]
     budgets = [b // 1000 for b in BUDGETS]
     ks = sorted(int(k) for k in a["agreement"])
     fig, axes = plt.subplots(2, 3, figsize=(7.2, 4.6), sharex=True, sharey=True)

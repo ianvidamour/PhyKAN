@@ -63,7 +63,7 @@ def main():
         print(f"{n:14}" + "".join(f"{k:7d}" for k in nodrop[n]))
     for c in result["comparisons"]:
         if c["fisher_holm"] < 0.05:
-            print(f"{c['budget'] // 1000}k  PhyKAN fixed vs {c['silu']}: {c['nodrop'][0]} vs {c['nodrop'][1]}, "
+            print(f"{c['budget'] // 1000}k  PhyKAN fixed vs {c['other']}: {c['nodrop'][0]} vs {c['nodrop'][1]}, "
                   f"Fisher Holm p = {c['fisher_holm']:.2g}")
 
 

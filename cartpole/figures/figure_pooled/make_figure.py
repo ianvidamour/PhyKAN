@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Three repeats pooled, in the style of figure_budget: (a) the process, (b) no-drop networks per training budget,
-1350 networks per point (450 per repeat), with the budgets where PhyKAN fixed is significantly better marked.
-Reads results/budget/pooled.json (cartpole/analysis/pooled.py) and recomputes every p-value as a check."""
+"""Repeats pooled, in the style of figure_budget: (a) the process, (b) no-drop networks per training budget
+(450 networks per repeat and point), with the budgets where PhyKAN fixed is significantly better marked.
+
+    python cartpole/figures/figure_pooled/make_figure.py                          3 repeats, SiLU: figure_pooled
+    python cartpole/figures/figure_pooled/make_figure.py --repeats 6              figure_pooled_6
+    python cartpole/figures/figure_pooled/make_figure.py --repeats 6 --group relu figure_pooled_6_relu
+
+Reads the pooled analysis (cartpole/analysis/pooled.py) and recomputes every p-value as a check."""
 
 from __future__ import annotations
 
@@ -23,7 +28,7 @@ import json  # noqa: E402
 import numpy as np  # noqa: E402
 from figkit import config, layout, modload, style  # noqa: E402
 
-from cartpole.analysis.pooled import REFERENCE, SETUPS, compare, load_repeats, output_file  # noqa: E402
+from cartpole.analysis.pooled import GROUPS, REFERENCE, compare, load_repeats, output_file  # noqa: E402
 from common.selection import BUDGETS  # noqa: E402
 from common.stats import wilson  # noqa: E402
 
@@ -34,56 +39,69 @@ style.apply_matplotlib_style()
 SHIFT_K = budget_figure.SHIFT_K
 
 
-def steps(count):
+NAME = {"silu": "SiLU", "relu": "ReLU"}
+
+
+def steps(count, group="silu"):
     """The boxes of panel a for count repeats."""
+    name = NAME[group]
     return [
-        ("Setups, budgets", "PhyKAN 19, fixed rule\nSiLU: none, fixed 1,\nbatch normalisation\n\n6 training budgets,\n50k to 300k steps"),
+        ("Setups, budgets", f"PhyKAN 19, fixed rule\n{name}: none, fixed 1,\nbatch normalisation\n\n6 training budgets,\n50k to 300k steps"),
         ("1. Pick learning rate", "6 rates, 25 new\nnetworks per rate,\ntrained for the budget\n\ntest: 100 starts × 50 s\n"
                                   "score $P^{\\,d}$, d = drops\n(penalty P = 0.9)\nhighest mean wins"),
         ("2. Train new networks", "450 new networks\nat the chosen rate,\nsame budget\n\nnone of them\nused in step 1"),
         ("3. Test them", f"100 starts,\n100 s each\n\nno drop = the pole\nnever falls\n\n"
                          f"steps 1-3 run {count} times\n({count} repeats, new seeds)"),
-        ("4. Compare", f"PhyKAN fixed against\neach SiLU setup,\nat every budget,\n{count} repeats pooled\n\n"
+        ("4. Compare", f"PhyKAN fixed against\neach {name} setup,\nat every budget,\n{count} repeats pooled\n\n"
                        "Fisher's exact test\nper repeat, combined\n(exact CMH), Holm\nwithin each budget"),
     ]
 
 
-def result(ax, d):
+def result(ax, d, group="silu"):
     """Panel b: pooled no-drop networks with 95% Wilson bars; labels where PhyKAN is significantly better."""
     budgets = np.array([b // 1000 for b in BUDGETS])
     n, count = d["networks"], len(d["repeats"])
-    for s in SETUPS:
+    for s in [REFERENCE] + GROUPS[group]:
         k = np.array(d["nodrop"][s])
         lo, hi = wilson(k, n)
         ax.errorbar(budgets + SHIFT_K[s], 100 * k / n, yerr=[100 * (k / n - lo), 100 * (hi - k / n)],
                     label=theme.BUDGET[s]["label"], capsize=0, elinewidth=0.8, zorder=3 if s == REFERENCE else 2,
                     **theme.budget_kw(s))
-    rows = compare(load_repeats(count))
+    rows = compare(load_repeats(count, group), GROUPS[group])
     assert np.allclose([r["cmh_holm"] for r in rows], [c["cmh_holm"] for c in d["comparisons"]]), \
         "figure and analysis disagree"
     phykan_y = {b: 100 * k / n for b, k in zip(budgets, d["nodrop"][REFERENCE])}
     theme.mark_better(ax, rows, "cmh_holm", phykan_y)
     ax.set_xticks(budgets); ax.set_xticklabels([f"{b}k" for b in budgets]); ax.set_xlim(35, 320)
     ax.set_xlabel("Training budget (steps)")
-    ax.set_ylim(78, 104); ax.set_yticks(range(80, 101, 5)); ax.set_ylabel("Networks with no drop (%)")
+    lowest = min(100 * min(d["nodrop"][s]) / n for s in [REFERENCE] + GROUPS[group])
+    if lowest >= 79:                            # the SiLU figures (lowest point 79.9%)
+        ax.set_ylim(78, 104); ax.set_yticks(range(80, 101, 5))
+    else:                                       # room for every point, ticks every 10
+        bottom = 10 * int((lowest - 3) // 10)
+        ax.set_ylim(bottom - 2, 112); ax.set_yticks(range(bottom, 101, 10))   # room above for the labels
+    ax.set_ylabel("Networks with no drop (%)")
     ax.set_title(f"No-drop networks per training budget: {count} repeats pooled, {n} networks per point "
                  "(bars: 95% interval)")
     theme.tidy(ax)
     ax.legend(**{**style.LEGEND, "loc": "lower right"})
 
 
-def main(count=3):
-    d = json.loads(output_file(count).read_text())
+def main(count=3, group="silu"):
+    d = json.loads(output_file(count, group).read_text())
     assert d["repeats"] == list(range(1, count + 1))
     fig = layout.new_figure(CONFIG)
     gs = layout.grid(fig, CONFIG["layout"])
     ax_a, ax_b = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[1, 0])
-    budget_figure.process(ax_a, steps(count))
-    result(ax_b, d)
+    budget_figure.process(ax_a, steps(count, group))
+    result(ax_b, d, group)
     layout.place_panel_letters(fig, {"a": ax_a, "b": ax_b})
     layout.check_label_gutters(fig)
     for ext in ("pdf", "png"):
-        name = f"figure_pooled.{ext}" if count == 3 else f"figure_pooled_{count}.{ext}"
+        name = "figure_pooled" if count == 3 else f"figure_pooled_{count}"
+        if group != "silu":
+            name += f"_{group}"
+        name += f".{ext}"
         fig.savefig(FIGURE_DIR / "outputs" / name, facecolor="white")
 
 
@@ -91,4 +109,6 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeats", type=int, default=3)
-    main(ap.parse_args().repeats)
+    ap.add_argument("--group", choices=sorted(GROUPS), default="silu")
+    args = ap.parse_args()
+    main(args.repeats, args.group)

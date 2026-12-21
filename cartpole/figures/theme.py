@@ -31,6 +31,11 @@ BUDGET = {
     "SiLU none": dict(label="SiLU 19, none", color=SILU, marker="s", ls="-", filled=True),
     "SiLU fixed 1": dict(label="SiLU 19, fixed scale 1", color=SILU_2, marker="D", ls="--", filled=False),
     "SiLU BN": dict(label="SiLU 23, batch norm. from 1", color=SILU, marker="^", ls=":", filled=False),
+    # ReLU is drawn in its own figure (PhyKAN against ReLU), with the same look as the matching SiLU setup:
+    # black is the multilayer perceptron, as in the paper.
+    "ReLU none": dict(label="ReLU 19, none", color=SILU, marker="s", ls="-", filled=True),
+    "ReLU fixed 1": dict(label="ReLU 19, fixed scale 1", color=SILU_2, marker="D", ls="--", filled=False),
+    "ReLU BN": dict(label="ReLU 23, batch norm. from 1", color=SILU, marker="^", ls=":", filled=False),
 }
 
 
@@ -41,14 +46,15 @@ def budget_kw(name):
 
 
 def better_label(names, worst_p):
-    """Text above a budget where PhyKAN is significantly better than the SiLU setups in names (worst_p: the largest
-    of their corrected p-values). A p just below 0.05 is never shown rounded to 0.05."""
+    """Text above a budget where PhyKAN is significantly better than the setups in names, all SiLU or all ReLU
+    (worst_p: the largest of their corrected p-values). A p just below 0.05 is never shown rounded to 0.05."""
+    family = names[0].split()[0]                # "SiLU" or "ReLU"
     if len(names) == 3:
-        which = "all three SiLU"
+        which = f"all three {family}"
     elif len(names) == 1:
         which = names[0]
     else:
-        which = names[0] + " and\n" + names[1].replace("SiLU ", "")
+        which = names[0] + " and\n" + names[1].replace(family + " ", "")
     if worst_p < 0.01:
         p = "p < 0.01"
     elif f"{worst_p:.1g}" == "0.05":
@@ -60,13 +66,13 @@ def better_label(names, worst_p):
 
 def better_than(rows, p_key):
     """{budget in k: [(SiLU setup, corrected p), ...]} where PhyKAN has significantly more no-drop networks.
-    rows: the comparisons of an analysis (budget, silu, nodrop = [PhyKAN, SiLU], and the corrected p under p_key)."""
+    rows: the comparisons of an analysis (budget, other, nodrop = [PhyKAN, other], and the corrected p under p_key)."""
     found = {}
     for row in rows:
         budget_k = row["budget"] // 1000
         found.setdefault(budget_k, [])
         if row[p_key] < 0.05 and row["nodrop"][0] > row["nodrop"][1]:
-            found[budget_k].append((row["silu"], row[p_key]))
+            found[budget_k].append((row["other"], row[p_key]))
     return found
 
 
