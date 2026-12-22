@@ -1,6 +1,9 @@
 # PhyKAN normalisation
 
 Experiments on normalising PhyKAN networks (arXiv:2606.23742), compared with standard networks (MLP).
+
+Developed by Eleni Vasilaki, with the help of Claude (Anthropic) and Codex (OpenAI).
+
 The shared code is in `common/`. Each experiment has its own folder, which holds its code, its results and its report.
 
 ## CartPole: reliability per training budget
