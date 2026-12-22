@@ -5,7 +5,7 @@ rate per setup, then train new networks at the chosen rate and test them.
     python cartpole/run_budget.py --repeat 1 --budgets 50000
     python cartpole/run_budget.py --repeat 1 --angle-limit 30 --start-range 0.2   # harder task
 
-The stored results (results/budget/REPORT_450.md) were made with:
+The stored results (results/budget/report/REPORT.md) were made with:
     python cartpole/run_budget.py --repeat 1 --test-networks 50 --only phykan/ silu/
     python cartpole/run_budget.py --repeat 1 --only phykan/fixed_0.197 silu/no_normalisation silu/fixed_1/ silu/batchnorm_from_1
 and the same two commands with --repeat 2 (the stability repeat).
@@ -25,7 +25,7 @@ shared between rates, budgets, picking and final networks, or repeats; setups sh
 --repeat n is the n-th repeat of the whole experiment: every seed, the test starts included, is new.
 An interrupted run resumes: a network whose file exists is not trained again.
 
-Results: results/budget/repeat_<n>/<task>/<network>/<normalisation>_<value>/<shape>/budget_<steps>/
+Results: results/budget/networks/repeat_<n>/<task>/<network>/<normalisation>_<value>/<shape>/budget_<steps>/
          tuning/lr<rate>/net<k>.npz, test/lr<rate>/net<k>.npz, choice.json
 """
 import argparse
@@ -77,7 +77,7 @@ def folder(repeat, setup, budget):
         name += f"_pick{setup['pick_test_steps']}"
     if setup["final_test_steps"] != FINAL_TEST_STEPS:
         name += f"_final{setup['final_test_steps']}"
-    return su.RESULTS / "budget" / f"repeat_{repeat}" / name / su.setup_path(setup) / f"budget_{budget}"
+    return su.NETWORKS / f"repeat_{repeat}" / name / su.setup_path(setup) / f"budget_{budget}"
 
 
 def test_steps(setup, stage):
@@ -199,7 +199,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 means = []
                 for r in report:
                     means.append(f"{r:g}:{report[r]['mean']:.3f}±{report[r]['se']:.3f}")
-                print(f"budget {budget} {where.parent.relative_to(su.RESULTS / 'budget')}  chosen {rate}  "
+                print(f"budget {budget} {where.parent.relative_to(su.NETWORKS)}  chosen {rate}  "
                       + "  ".join(means), flush=True)
 
             # 4. The final networks at the chosen rate, and their summary added to choice.json.
@@ -212,7 +212,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 info = json.loads((where / "choice.json").read_text())
                 info["test"] = summary(scores(where, "test", chosen[where], final_networks, final))
                 (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                print(f"budget {budget} {where.parent.relative_to(su.RESULTS / 'budget')}  test at {chosen[where]}  "
+                print(f"budget {budget} {where.parent.relative_to(su.NETWORKS)}  test at {chosen[where]}  "
                       f"mean {info['test']['mean']:.3f}  sd {info['test']['sd']:.3f}", flush=True)
     print("done", flush=True)
 

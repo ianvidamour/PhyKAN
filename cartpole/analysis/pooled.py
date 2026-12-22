@@ -1,10 +1,10 @@
 """Repeats pooled (cartpole/METHODOLOGY.md, section 9).
 
-    python cartpole/analysis/pooled.py               pools repeats 1-3 and writes pooled.json
-    python cartpole/analysis/pooled.py --repeats 6   pools repeats 1-6 and writes pooled_6.json
-    python cartpole/analysis/pooled.py --repeats 6 --group relu   PhyKAN against ReLU: pooled_6_relu.json
+    python cartpole/analysis/pooled.py               pools repeats 1-3 and writes silu_pooled3.json
+    python cartpole/analysis/pooled.py --repeats 6   pools repeats 1-6 and writes silu_pooled6.json
+    python cartpole/analysis/pooled.py --repeats 6 --group relu   PhyKAN against ReLU: relu_pooled6.json
 
-Reads each repeat's results450.json, results450_repeat2.json, ... (written by budget450.py).
+Reads each repeat's silu_repeat1.json, silu_repeat2.json, ... (written by budget450.py).
 Per setup and budget: the no-drop networks in each repeat, their sum, and the chosen rates.
 PhyKAN fixed against each SiLU setup (or each ReLU setup), at each budget on its own: exact Cochran-Mantel-Haenszel test on the no-drop
 counts (Fisher's test within each repeat, combined over the repeats), two-sided, Holm over the 3 comparisons within
@@ -22,15 +22,12 @@ from common.stats import cmh_exact, holm_within                               # 
 
 
 def output_file(count, group="silu"):
-    """pooled.json (3 repeats), pooled_6.json (6) for SiLU; pooled_6_relu.json for ReLU."""
-    name = "pooled" if count == 3 else f"pooled_{count}"
-    if group != "silu":
-        name += f"_{group}"
-    return out_path(1).parent / f"{name}.json"
+    """silu_pooled3.json (3 repeats), silu_pooled6.json (6); relu_pooled6.json for ReLU."""
+    return out_path(1).parent / f"{group}_pooled{count}.json"
 
 
 def load_repeats(count, group="silu"):
-    """The per-repeat results (results450*.json) of repeats 1..count."""
+    """The per-repeat results (<group>_repeat<n>.json) of repeats 1..count."""
     return [json.loads(out_path(r, group).read_text()) for r in range(1, count + 1)]
 
 

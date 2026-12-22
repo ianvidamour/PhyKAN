@@ -1,7 +1,7 @@
 """Does the result depend on the particular test starts? The 450 final networks of the 4 setups, re-tested from
 their saved weights (no training) from 100 new starts, from their own address (common/seeds.py: NEW_TEST_STARTS).
 
-    python cartpole/checks/new_test_starts.py        writes cartpole/results/budget/new_test_starts.json
+    python cartpole/checks/new_test_starts.py        writes cartpole/results/budget/analysis/new_test_starts.json
 
 Same test as the method (1000 steps = 100 s, actions without noise); same statistics (Fisher's exact test on the
 no-drop counts, Holm over the 3 comparisons within each budget).
@@ -23,7 +23,7 @@ from common import seeds                                               # noqa: E
 from common.selection import BUDGETS, TEST_STARTS, PICK_TEST_STEPS, FINAL_TEST_STEPS  # noqa: E402
 
 NEW_SEED = seeds.single_seed((seeds.NEW_TEST_STARTS, 1))     # new starts for the repeat-1 networks
-OUT = su.RESULTS / "budget" / "new_test_starts.json"
+OUT = su.ANALYSIS / "new_test_starts.json"
 
 
 def starts(seed):

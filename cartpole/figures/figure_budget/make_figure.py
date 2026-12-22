@@ -83,7 +83,7 @@ def result(ax, drops):
                     label=theme.BUDGET[s]["label"], capsize=0, elinewidth=0.8, zorder=3 if s == REFERENCE else 2,
                     **theme.budget_kw(s))
     rows = budget450.fisher_comparisons({s: list(nodrop[s]) for s in nodrop})
-    stored = json.loads((_REPO_ROOT / "results" / "budget" / "results450.json").read_text())
+    stored = json.loads((_REPO_ROOT / "results" / "budget" / "analysis" / "silu_repeat1.json").read_text())
     assert [r["fisher_holm"] for r in rows] == [c["fisher_holm"] for c in stored["comparisons"]], \
         "figure and analysis disagree"
     phykan_y = {b: 100 * k / NETWORKS for b, k in zip(budgets, nodrop[REFERENCE])}

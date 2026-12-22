@@ -1,8 +1,8 @@
 """The 450 final networks per budget of the 4 setups compared (cartpole/METHODOLOGY.md).
 
-    python cartpole/analysis/budget450.py              writes cartpole/results/budget/results450.json and prints the tables
-    python cartpole/analysis/budget450.py --repeat 2   the same for repeat 2 (new seeds): results450_repeat2.json
-    python cartpole/analysis/budget450.py --group relu PhyKAN against the ReLU setups: results450_relu.json, ...
+    python cartpole/analysis/budget450.py              writes cartpole/results/budget/analysis/silu_repeat1.json and prints the tables
+    python cartpole/analysis/budget450.py --repeat 2   the same for repeat 2 (new seeds): silu_repeat2.json
+    python cartpole/analysis/budget450.py --group relu PhyKAN against the ReLU setups: relu_repeat1.json, ...
 
 Per setup and budget: no-drop networks, total drops, mean score, chosen rate.
 PhyKAN fixed against each SiLU setup (or each ReLU setup), at each budget. Each budget is its own system with its
@@ -32,12 +32,8 @@ OTHERS = GROUPS["silu"]
 
 
 def out_path(repeat=1, group="silu"):
-    """results450.json, results450_repeat2.json, ... for SiLU; results450_relu.json, results450_relu_repeat2.json, ...
-    for ReLU."""
-    name = "results450" if group == "silu" else f"results450_{group}"
-    if repeat != 1:
-        name += f"_repeat{repeat}"
-    return su.RESULTS / "budget" / f"{name}.json"
+    """silu_repeat1.json ... silu_repeat6.json for PhyKAN against SiLU; relu_repeat1.json ... for ReLU."""
+    return su.ANALYSIS / f"{group}_repeat{repeat}.json"
 
 
 def load(label, budget, repeat=1):

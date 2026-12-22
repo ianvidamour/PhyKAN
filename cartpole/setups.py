@@ -16,6 +16,10 @@ from common.network import Network
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
+BUDGET = RESULTS / "budget"          # the budget study
+NETWORKS = BUDGET / "networks"       # repeat_<n>/...: each rate choice (choice.json) and every trained network (.npz)
+ANALYSIS = BUDGET / "analysis"       # the statistics, written by cartpole/analysis and cartpole/checks
+REPORT = BUDGET / "report"           # REPORT.md, SUMMARY.md and their PDFs
 
 # label -> (network, normalisation, value, shape, activation)
 SETUPS = {

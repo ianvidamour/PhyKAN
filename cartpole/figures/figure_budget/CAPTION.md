@@ -4,4 +4,4 @@
 
 **b**, Percentage of the 450 final networks that never drop the pole from any of the 100 starts, per training budget. PhyKAN 19 with the fixed normalisation rule (teal) against the three SiLU setups (black and grey). Bars: 95% Wilson intervals. Points are shifted slightly sideways so the bars do not overlap. Labels mark budgets where PhyKAN fixed has significantly more no-drop networks than SiLU setups: Fisher's exact test on the no-drop counts, two-sided, Holm-corrected over the 3 comparisons within each budget (each budget is its own system with its own chosen rates).
 
-Data: extracted_data/final_networks.tsv (one row per final network: setup, budget, chosen rate, run, drops out of 100), made by extract_data.py from cartpole/results/budget/repeat_1/standard_12deg/. make_figure.py checks that its p-values equal cartpole/results/budget/results450.json.
+Data: extracted_data/final_networks.tsv (one row per final network: setup, budget, chosen rate, run, drops out of 100), made by extract_data.py from cartpole/results/budget/networks/repeat_1/standard_12deg/. make_figure.py checks that its p-values equal cartpole/results/budget/results450.json.

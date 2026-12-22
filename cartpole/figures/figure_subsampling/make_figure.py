@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How many repeats are needed: for k = 1..6 repeats, the percentage of all sets of k repeats (out of 6, never the same
 twice) whose verdict matches the verdict of all six repeats. One panel per budget, one line per SiLU setup.
-Reads results/budget/subsampling.json and pooled_6.json (cartpole/analysis/subsampling.py, pooled.py --repeats 6)."""
+Reads results/budget/analysis/subsampling.json and silu_pooled6.json (cartpole/analysis/subsampling.py, pooled.py --repeats 6)."""
 import json
 import sys
 from pathlib import Path
@@ -25,9 +25,9 @@ SHORT = {"PhyKAN better": "PhyKAN better", "SiLU better": "SiLU better", "not si
 
 
 def main():
-    res = _REPO_ROOT / "results" / "budget"
+    res = _REPO_ROOT / "results" / "budget" / "analysis"
     a = json.loads((res / "subsampling.json").read_text())
-    pooled = json.loads((res / "pooled_6.json").read_text())
+    pooled = json.loads((res / "silu_pooled6.json").read_text())
     lead = {}   # PhyKAN's lead in percentage points with all six repeats, per comparison
     for c in pooled["comparisons"]:
         lead[f"{c['budget'] // 1000}k {c['other']}"] = 100 * (c["nodrop"][0] - c["nodrop"][1]) / pooled["networks"]

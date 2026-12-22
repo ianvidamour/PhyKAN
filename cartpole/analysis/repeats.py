@@ -1,6 +1,6 @@
 """The two repeats compared, setup by setup (cartpole/METHODOLOGY.md).
 
-    python cartpole/analysis/repeats.py     writes cartpole/results/budget/repeats.json and prints the table
+    python cartpole/analysis/repeats.py     writes cartpole/results/budget/analysis/silu_repeat1_vs_2.json and prints the table
 
 For every setup and budget (4 x 6 = 24 pairs): no-drop networks of 450 in repeat 1 and in repeat 2, the rate
 each repeat chose, and Fisher's exact test on the two no-drop counts, two-sided, Holm over the 24 pairs.
@@ -17,7 +17,7 @@ from cartpole.analysis.budget450 import NETWORKS, OTHERS, REFERENCE, out_path  #
 from common.selection import BUDGETS  # noqa: E402
 from common.stats import fisher, holm  # noqa: E402
 
-OUT = out_path(1).parent / "repeats.json"
+OUT = out_path(1).parent / "silu_repeat1_vs_2.json"
 
 
 def analyse():

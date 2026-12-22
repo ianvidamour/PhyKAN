@@ -35,11 +35,11 @@ NETWORKS = 450
 REFERENCE, OTHERS = "PhyKAN fixed", ["SiLU none", "SiLU fixed 1", "SiLU BN"]
 SETUPS = [REFERENCE] + OTHERS
 SHIFT_K = {"PhyKAN fixed": 0, "SiLU none": -6, "SiLU fixed 1": 6, "SiLU BN": 12}
-RESULTS = _REPO_ROOT / "results" / "budget"
+RESULTS = _REPO_ROOT / "results" / "budget" / "analysis"
 SOURCES = {  # panel: (json file, title)
-    "a": ("results450.json", "First repeat: 450 networks per point,\ntested from the 100 starts"),
+    "a": ("silu_repeat1.json", "First repeat: 450 networks per point,\ntested from the 100 starts"),
     "b": ("new_test_starts.json", "The same networks as in a,\ntested from 100 new starts"),
-    "c": ("results450_repeat2.json", "Second repeat: new runs, rate picked again,\n450 new networks per point"),
+    "c": ("silu_repeat2.json", "Second repeat: new runs, rate picked again,\n450 new networks per point"),
 }
 BUDGET_K = [b // 1000 for b in BUDGETS]
 

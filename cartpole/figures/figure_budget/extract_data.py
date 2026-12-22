@@ -33,7 +33,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     head = (f"# one row per final network: 4 setups x 6 budgets x {budget450.NETWORKS} networks; drops = test starts "
             f"(of 100) where the pole fell before {budget450.TEST_STEPS} steps (100 s); source "
-            "cartpole/results/budget/repeat_1/standard_12deg/<setup>/budget_<steps>/test at the chosen rate")
+            "cartpole/results/budget/networks/repeat_1/standard_12deg/<setup>/budget_<steps>/test at the chosen rate")
     OUT.write_text("\n".join([head, "\t".join(COLUMNS)] + ["\t".join(map(str, r)) for r in rows]) + "\n")
     print(f"  {OUT.name}: {len(rows)} rows")
 

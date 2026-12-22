@@ -1,6 +1,6 @@
 # CartPole: summary
 
-![Six repeats pooled](../../figures/figure_pooled/outputs/figure_pooled_6.png)
+![Six repeats pooled](../../../figures/figure_pooled/outputs/figure_pooled_6.png)
 
 **Result.** With 19 parameters, PhyKAN gives the most reliable controller once it is trained enough. From 150k training steps on it comes first at every budget. At 250k and 300k, 98.0% and 98.7% of PhyKAN networks hold the pole for the full 100 s from all 100 starts, against 93–95% for the SiLU setups. PhyKAN levels off by 250k, so a larger budget would not change the picture.
 
@@ -12,4 +12,4 @@
 
 **Statistics.** Fisher's exact test on the no-drop counts within each repeat, combined over the six repeats (exact Cochran–Mantel–Haenszel test), with Holm over the 3 comparisons within each budget, separately for SiLU and for ReLU (two questions).
 
-Full report: `REPORT_450.md`. Method: `cartpole/METHODOLOGY.md`.
+Full report: `REPORT.md`. Method: `cartpole/METHODOLOGY.md`.

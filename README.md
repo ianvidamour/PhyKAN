@@ -8,13 +8,28 @@ The shared code is in `common/`. Each experiment has its own folder, which holds
 
 ## CartPole: reliability per training budget
 
-![The process (a) and no-drop networks per budget (b)](cartpole/figures/figure_budget/outputs/figure_budget.png)
+![PhyKAN against SiLU, six repeats pooled](cartpole/figures/figure_pooled/outputs/figure_pooled_6.png)
 
-From 150k training steps on, PhyKAN with the fixed normalisation (19 parameters) has the most
-controllers that never drop the pole. At 300k, 448 of 450 never drop, significantly better than all
-three SiLU setups.
+With 19 parameters, PhyKAN gives the most reliable controller once it is trained enough. From 150k training
+steps on it comes first at every budget. At 250k and 300k, 98.0% and 98.7% of PhyKAN networks hold the pole
+for the full 100 s from all 100 starts, against 93–95% for the SiLU setups.
 
-- Report: [`cartpole/results/budget/REPORT_450.md`](cartpole/results/budget/REPORT_450.md)
+PhyKAN is significantly better than all three SiLU setups at 150k, 250k and 300k (p < 0.01 for every
+comparison), and better than SiLU none and SiLU fixed 1 at 200k (p < 0.01). At 200k it is also ahead of SiLU
+with batch normalisation, without significance (p = 0.056). At 100k SiLU with batch normalisation is ahead; at
+50k the differences are at the edge of significance in both directions.
+
+![PhyKAN against ReLU, six repeats pooled](cartpole/figures/figure_pooled/outputs/figure_pooled_6_relu.png)
+
+Against ReLU (none, fixed 1, batch normalisation; six repeats, same seeds), PhyKAN is significantly better
+than all three ReLU setups at every budget, from 50k on (every Holm p below 10⁻⁸), and ahead of each in every
+repeat.
+
+Six budgets, each compared on its own; 450 final networks per setup and budget in each repeat, 2700 per
+point over six repeats. Each setup gets its own learning rate, picked at each budget.
+
+- Summary: [`cartpole/results/budget/report/SUMMARY.md`](cartpole/results/budget/report/SUMMARY.md)
+- Report: [`cartpole/results/budget/report/REPORT.md`](cartpole/results/budget/report/REPORT.md)
 - Full methods (how the learning rate is picked, the 100-start, 100-second test, seeds, statistics,
   how to reproduce): [`cartpole/METHODOLOGY.md`](cartpole/METHODOLOGY.md)
 
@@ -34,17 +49,21 @@ PhyKAN_normalisation/
 │   ├── ppo.py                   PPO in plain PyTorch (reference)
 │   ├── fast_trainer/            the same PPO compiled in C++ (trainer.cpp, bridge.py, build.sh)
 │   └── figkit/                  figure kit, copied unchanged (see SOURCE.txt)
-└── cartpole/                    experiment: CartPole with PPO, PhyKAN against SiLU
+└── cartpole/                    experiment: CartPole with PPO, PhyKAN against SiLU and ReLU
     ├── METHODOLOGY.md           the method in full
     ├── cartpole.py, cartpole.hpp    the task (Python, and C++ for the fast trainer)
     ├── setups.py                the named setups, results folders, building and saving a network
     ├── run_budget.py            per budget: pick the learning rate, then train and test new networks
-    ├── analysis/budget450.py    the statistics of the 450 final networks
+    ├── analysis/                the statistics: budget450.py (each repeat), pooled.py (repeats pooled)
     ├── checks/                  reproduce.py (stored results reproduced exactly), agreement.py (C++ = PyTorch),
     │                            drift/ (rounding differences over long training)
-    ├── figures/                 figure_budget (figkit), theme.py (colours per setup)
-    └── results/budget/          REPORT_450.md, results450.json,
-                                 repeat_1/standard_12deg/<network>/<normalisation>/<shape>/budget_<steps>/
+    ├── figures/                 one folder per figure (figkit), theme.py (colours per setup)
+    └── results/budget/
+        ├── report/              REPORT.md, SUMMARY.md and their PDFs
+        ├── analysis/            the statistics: silu_repeat1.json … silu_repeat6.json, silu_pooled6.json,
+        │                        relu_repeat1.json … relu_repeat6.json, relu_pooled6.json, subsampling.json, ...
+        └── networks/            repeat_1 … repeat_6/standard_12deg/<network>/<normalisation>/<shape>/budget_<steps>/
+                                 (each rate choice in choice.json; the trained networks, .npz, are not in git)
 ```
 
 ## Running

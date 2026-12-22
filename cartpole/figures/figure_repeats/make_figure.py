@@ -34,11 +34,11 @@ SETUPS = ["PhyKAN fixed", "SiLU none", "SiLU fixed 1", "SiLU BN"]
 
 
 def main():
-    rows = json.loads((_REPO_ROOT / "results" / "budget" / "repeats.json").read_text())
+    rows = json.loads((_REPO_ROOT / "results" / "budget" / "analysis" / "silu_repeat1_vs_2.json").read_text())
     adjusted = holm([fisher(*r["nodrop"], NETWORKS) for r in rows])
     assert np.allclose([r["fisher_holm"] for r in rows], adjusted), "figure and analysis disagree"
     (FIGURE_DIR / "extracted_data" / "plotted.tsv").write_text(
-        "# no-drop networks of 450 per repeat, chosen rates, Fisher p and Holm p over 24 (from results/budget/repeats.json)\n"
+        "# no-drop networks of 450 per repeat, chosen rates, Fisher p and Holm p over 24 (from results/budget/analysis/silu_repeat1_vs_2.json)\n"
         "setup\tbudget_k\tnodrop_1\tnodrop_2\trate_1\trate_2\tfisher\tfisher_holm\n"
         + "".join(f"{r['setup']}\t{r['budget'] // 1000}\t{r['nodrop'][0]}\t{r['nodrop'][1]}\t{r['rate'][0]:g}\t"
                   f"{r['rate'][1]:g}\t{r['fisher']:.3g}\t{r['fisher_holm']:.3g}\n" for r in rows))

@@ -1,6 +1,6 @@
 # CartPole: methods
 
-This is the full method behind `results/budget/REPORT_450.md` and its figure `figures/figure_budget/outputs/figure_budget.png` (figkit; panel a is the process, panel b the result).
+This is the full method behind `results/budget/report/REPORT.md` and its figure `figures/figure_budget/outputs/figure_budget.png` (figkit; panel a is the process, panel b the result).
 
 ## The question and the answer
 
@@ -59,7 +59,7 @@ for the C++ trainer is in `cartpole/cartpole.hpp`).
 | SiLU BN | SiLU MLP | 4-2-2-1 | batch normalisation, scale learned from 1 | 23 |
 
 These four were run to 450 final networks. Three more setups ran with 50 final networks only, and
-they are clearly weaker: PhyKAN BN 0.197, PhyKAN BN 1 and SiLU fixed 0.394 (table in `REPORT_450.md`).
+they are clearly weaker: PhyKAN BN 0.197, PhyKAN BN 1 and SiLU fixed 0.394 (table in `report/REPORT.md`).
 
 **PhyKAN** (`common/phykan.py`; Methods 4.2–4.4 of the paper):
 - Each edge is a band-pass filter: a high-pass and a low-pass first-order stage and a gain. That is
@@ -286,7 +286,7 @@ References:
   - networks retrained from scratch are bit-identical to the stored ones (weights, normalisation
     statistics, test episode lengths): one picking and one final network per setup, and one final
     network of the second batch;
-  - the analysis recomputes `results450.json` exactly.
+  - the analysis recomputes `analysis/silu_repeat1.json` exactly.
 - **Two trainers** (`cartpole/checks/agreement.py`): the compiled trainer and plain PyTorch agree to
   rounding in 22 cases.
 - **Drift** (`cartpole/checks/drift/`): over long training, rounding-level differences grow. The plain
@@ -330,9 +330,10 @@ stored learning-rate choice and the 450-network analysis, and prints PASS or FAI
 On 4 CPU cores, step 1 takes about 2.6 hours and step 2 about 3 hours. An interrupted run resumes
 where it stopped.
 
-Results go to `cartpole/results/budget/repeat_1/standard_12deg/`, with one folder per
+Networks go to `cartpole/results/budget/networks/repeat_1/standard_12deg/`, with one folder per
 setup and budget. Each holds `choice.json` and one `.npz` file per network: its weights, the
-normalisation statistics, training episode lengths and test episode lengths.
+normalisation statistics, training episode lengths and test episode lengths. The statistics go to
+`cartpole/results/budget/analysis/`, and the report and summary are in `cartpole/results/budget/report/`.
 
 ## 12. Not done yet
 

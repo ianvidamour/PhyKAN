@@ -8,7 +8,7 @@
 3. Networks  networks retrained from scratch are bit-identical to the stored ones: weights, normalisation
              statistics and test episode lengths. Per setup, one picking network and one final network
              (50k budget); one more final network from the second batch.
-4. Analysis  the 450-network analysis gives exactly the stored results450.json.
+4. Analysis  the 450-network analysis gives exactly the stored silu_repeat1.json.
 Prints PASS or FAIL per part and exits with 1 if any part fails.
 """
 import json
@@ -59,7 +59,7 @@ def rule():
 
 def picks():
     n, bad = 0, []
-    for where in sorted((su.RESULTS / "budget" / "repeat_1").glob("*/*/*/*/budget_*/choice.json")):
+    for where in sorted((su.NETWORKS / "repeat_1").glob("*/*/*/*/budget_*/choice.json")):
         info = json.loads(where.read_text())
         rates = list(RATES)
         for extra in (HIGHER_RATE, LOWER_RATE):
@@ -69,7 +69,7 @@ def picks():
         chosen, rep = choose({r: rb.scores(where.parent, "tuning", r, ks, info["pick_test_steps"]) for r in rates})
         n += 1
         if chosen != info["chosen"] or any(rep[r]["mean"] != info["tuning"][str(r)]["mean"] for r in rates):
-            bad.append(str(where.parent.relative_to(su.RESULTS)))
+            bad.append(str(where.parent.relative_to(su.NETWORKS)))
     return report("2 Picks", not bad and n == 6 * len(SETUPS), f"{n} stored choices recomputed"
                   + (f"; differ: {bad}" if bad else ""))
 
@@ -102,9 +102,9 @@ def networks():
 
 
 def analysis():
-    stored = json.loads((su.RESULTS / "budget" / "results450.json").read_text())
+    stored = json.loads((su.ANALYSIS / "silu_repeat1.json").read_text())
     return report("4 Analysis", budget450.analyse() == stored and budget450.NETWORKS == TEST_NETWORKS,
-                  "results450.json recomputed")
+                  "silu_repeat1.json recomputed")
 
 
 if __name__ == "__main__":

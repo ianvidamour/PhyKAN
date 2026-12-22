@@ -1,6 +1,6 @@
 """How many repeats are needed to reach the same conclusions as all six (subsampling, without repetition).
 
-    python cartpole/analysis/subsampling.py    writes subsampling.json
+    python cartpole/analysis/subsampling.py    writes analysis/subsampling.json
 
 For k = 1..6 we take every set of k repeats out of the 6 (6, 15, 20, 15, 6 and 1 sets), never the same repeat twice
 (subsampling: Politis, Romano & Wolf 1999; the delete-d jackknife of Shao & Wu 1989). For each set we run exactly the

@@ -1,6 +1,6 @@
 # CartPole: PhyKAN against SiLU and ReLU at fixed training budgets
 
-![Six repeats pooled: the method (a) and no-drop networks per training budget (b)](../../figures/figure_pooled/outputs/figure_pooled_6.png)
+![Six repeats pooled: the method (a) and no-drop networks per training budget (b)](../../../figures/figure_pooled/outputs/figure_pooled_6.png)
 
 ## Result
 
@@ -70,7 +70,7 @@ From 100k on, PhyKAN picks 0.003 in 25 of the 30 cases. Where a setup picks diff
 
 ## PhyKAN against ReLU
 
-![PhyKAN against ReLU, six repeats pooled](../../figures/figure_pooled/outputs/figure_pooled_6_relu.png)
+![PhyKAN against ReLU, six repeats pooled](../../../figures/figure_pooled/outputs/figure_pooled_6_relu.png)
 
 We first concentrated on SiLU because we expected it to be the stronger competitor. To answer the question for the other common activation, we ran ReLU in the same three variants: no normalisation, the fixed scale 1, and batch normalisation from 1. The method, the six repeats, the budgets and the seeds are the same as for SiLU, so each ReLU network is paired with the PhyKAN and SiLU networks of the same address, and the PhyKAN numbers are the same networks as above.
 
@@ -103,11 +103,11 @@ Chosen learning rates over the six repeats (number of repeats in brackets):
 | ReLU fixed 1 | 0.03 (3), 0.01 (2), 0.003 (1) | 0.01 (6) | 0.01 (4), 0.03 (1), 0.003 (1) | 0.003 (5), 0.01 (1) | 0.01 (3), 0.003 (2), 0.001 (1) | 0.003 (4), 0.01 (1), 0.001 (1) |
 | ReLU BN | 0.01 (3), 0.003 (2), 0.001 (1) | 0.01 (3), 0.003 (2), 0.001 (1) | 0.01 (5), 0.003 (1) | 0.003 (5), 0.01 (1) | 0.01 (3), 0.003 (2), 0.001 (1) | 0.003 (4), 0.01 (2) |
 
-Code: `analysis/budget450.py --group relu`, `analysis/pooled.py --repeats 6 --group relu` (`pooled_6_relu.json`); figure: `figures/figure_pooled/make_figure.py --repeats 6 --group relu`.
+Code: `analysis/budget450.py --group relu`, `analysis/pooled.py --repeats 6 --group relu` (`analysis/relu_pooled6.json`); figure: `figures/figure_pooled/make_figure.py --repeats 6 --group relu`.
 
 ## The same networks from new test starts
 
-The 450 final networks per point of repeat 1, with their stored weights, were tested again from 100 new starting positions (`cartpole/checks/new_test_starts.py`, `new_test_starts.json`). The picture is the same. At 250k PhyKAN is significantly ahead of all three SiLU setups, and at 150k and 300k of SiLU fixed 1. The original starts did not flatter PhyKAN.
+The 450 final networks per point of repeat 1, with their stored weights, were tested again from 100 new starting positions (`cartpole/checks/new_test_starts.py`, `analysis/new_test_starts.json`). The picture is the same. At 250k PhyKAN is significantly ahead of all three SiLU setups, and at 150k and 300k of SiLU fixed 1. The original starts did not flatter PhyKAN.
 
 ## The other three setups (repeat 1, 50 final networks each)
 
@@ -122,18 +122,21 @@ PhyKAN with batch normalisation (from 0.197 or from 1) and SiLU with the fixed s
 
 ## Supplement: how many repeats are needed
 
-![Same verdict as all six repeats, for each number of repeats](../../figures/figure_subsampling/outputs/figure_subsampling.png)
+![Same verdict as all six repeats, for each number of repeats](../../../figures/figure_subsampling/outputs/figure_subsampling.png)
 
 We asked how many repeats would have been enough to reach the conclusions of all six. For each number of repeats k from 1 to 6, we took every set of k repeats out of the six, never the same repeat twice, because two different repeats never give exactly the same numbers. That makes 6, 15, 20, 15, 6 and 1 sets, and the method is known as subsampling (Politis, Romano and Wolf, 1999; the delete-d jackknife of Shao and Wu, 1989). For each set we ran exactly the test of the main analysis, and counted how often its verdict (PhyKAN better, SiLU better, or not significant) was the same as with all six repeats. The dashed line marks 80%, the usual standard for statistical power.
 
 The number of repeats needed depends on the size of the lead. At 250k and 300k, where PhyKAN leads by 3.3 to 5 percentage points, 3 repeats give the six-repeat verdict in every one of the 20 possible sets. At 150k and 200k, where the leads are 2.3 to 3 points, 4 to 5 repeats are needed. Leads of about 2.5 points or less at the smallest budgets are not reliably detected even with fewer than six repeats. For future studies we keep six repeats as the default; the number needed is set by the smallest lead one wants to show.
 
-Code: `cartpole/analysis/subsampling.py` (`subsampling.json`); figure: `cartpole/figures/figure_subsampling/`.
+Code: `cartpole/analysis/subsampling.py` (`analysis/subsampling.json`); figure: `cartpole/figures/figure_subsampling/`.
 
 ## Files
 
 - `figures/figure_pooled/`: the figures above (`figure_pooled_6` for SiLU, `figure_pooled_6_relu` for ReLU) and the caption.
-- `figures/figure_subsampling/`, `subsampling.json` (`analysis/subsampling.py`): the supplement.
-- `pooled_6.json` (`analysis/pooled.py --repeats 6`): the pooled counts, the rates and every p-value; `pooled_6_relu.json` (`--group relu`) the same for ReLU.
-- `results450.json`, `results450_repeat2.json` … `results450_repeat6.json` (`analysis/budget450.py --repeat n`): each repeat on its own; `results450_relu.json` … `results450_relu_repeat6.json` (`--group relu`) the same for ReLU.
-- `repeat_n/standard_12deg/`: every network's settings, weights and test lengths.
+This report is in `cartpole/results/budget/report/`, with the summary and the PDFs of both. Next to it:
+
+- `analysis/silu_pooled6.json` (`analysis/pooled.py --repeats 6`): the pooled counts, the rates and every p-value; `analysis/relu_pooled6.json` (`--group relu`) the same for ReLU.
+- `analysis/silu_repeat1.json` … `analysis/silu_repeat6.json` (`analysis/budget450.py --repeat n`): each repeat on its own; `analysis/relu_repeat1.json` … `analysis/relu_repeat6.json` (`--group relu`) the same for ReLU.
+- `analysis/subsampling.json` (`analysis/subsampling.py`, figure in `figures/figure_subsampling/`): the supplement.
+- `analysis/new_test_starts.json`: the new test starts; `analysis/silu_pooled3.json` and `analysis/silu_repeat1_vs_2.json`: the first three repeats pooled, and repeat 1 against repeat 2.
+- `networks/repeat_n/standard_12deg/`: every rate choice (`choice.json`) and every network's settings, weights and test lengths (the `.npz` files are not in git).
