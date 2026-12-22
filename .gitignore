@@ -5,3 +5,5 @@
 __pycache__/
 *.pyc
 .mplconfig/
+# Personal assistant settings and skills: never part of the project
+.claude/
