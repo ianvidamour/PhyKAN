@@ -77,10 +77,31 @@ def better_than(rows, p_key):
 
 
 def mark_better(ax, rows, p_key, phykan_y, dx=0, ha="center"):
-    """Above each budget where PhyKAN is significantly better, a label joined to its point (phykan_y: {budget_k: y})."""
-    for budget_k, better in better_than(rows, p_key).items():
-        if better:
-            text = better_label([s for s, _ in better], max(p for _, p in better))
+    """Above each budget where PhyKAN is significantly better, a label joined to its point (phykan_y: {budget_k: y}).
+    When every budget has the same label, it is written once, above a line joined to every point."""
+    found = better_than(rows, p_key)
+    texts = {b: better_label([s for s, _ in better], max(p for _, p in better)) if better else None
+             for b, better in found.items()}
+    size = style.SCHEMATIC_STYLE["box_text_size"]
+    line = dict(color=schematic.MUTED, lw=0.6)
+    if None not in texts.values() and len(set(texts.values())) == 1:
+        first, last = min(texts), max(texts)
+        same = next(iter(texts.values())).split(" (")[0].replace("\n", " ")
+        worst = max(p for better in found.values() for _, p in better)
+        p = "p < 0.01" if worst < 0.01 else f"p = {worst:.2g}"
+        ax.plot([first, last], [101.5, 101.5], **line)
+        for b in texts:
+            ax.plot([b, b], [phykan_y[b] + 0.9, 101.5], **line)
+        ax.text((first + last) / 2, 102.3, f"{same} at every budget ({p})", ha="center", va="bottom", fontsize=size)
+        return
+    leftmost = min(texts)
+    for budget_k, text in texts.items():
+        if not text:
+            continue
+        if budget_k == leftmost and ha == "center":
+            # the leftmost label starts at its line, so it does not run over the y-axis; the line stays vertical
+            ax.plot([budget_k, budget_k], [phykan_y[budget_k] + 0.9, 102.3], **line)
+            ax.text(budget_k - 1.5, 102.3, text, ha="left", va="bottom", fontsize=size)
+        else:
             ax.annotate(text, xy=(budget_k, phykan_y[budget_k] + 0.9), xytext=(budget_k + dx, 101.5), ha=ha,
-                        va="bottom", fontsize=style.SCHEMATIC_STYLE["box_text_size"],
-                        arrowprops=dict(arrowstyle="-", color=schematic.MUTED, lw=0.6))
+                        va="bottom", fontsize=size, arrowprops=dict(arrowstyle="-", **line))

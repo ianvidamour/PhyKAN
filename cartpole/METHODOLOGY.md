@@ -1,28 +1,30 @@
 # CartPole: methods
 
-This is the full method behind `results/budget/report/REPORT.md` and its figure `figures/figure_budget/outputs/figure_budget.png` (figkit; panel a is the process, panel b the result).
+This is the full method behind `results/budget/report/REPORT.md` and its figures.
 
-## The question and the answer
+## What is compared, and the result
 
-**Question:** for a given training budget, which network gives the more reliable controller, when
-each network is trained with the learning rate that suits it at that budget?
+We compare PhyKAN with standard networks (SiLU and ReLU) at a given training budget, each trained with the
+learning rate that suits it at that budget. What we compare is how many of the trained networks are reliable
+controllers: networks that never drop the pole.
 
-**Answer:** from 150k training steps on, PhyKAN with the fixed normalisation has the most networks
-that never drop the pole. At 300k, 448 of 450 networks never drop. That is significantly better than
-all three SiLU setups, on both measures used.
+From 150k training steps on, PhyKAN with the fixed normalisation has the most networks that never drop. At 300k,
+2665 of its 2700 networks (six repeats) never drop, which is significantly better than all three SiLU setups and
+all three ReLU setups.
 
 ## The process at a glance
 
-![The process (a) and the result (b)](figures/figure_budget/outputs/figure_budget.png)
+![The process (a) and the result (b)](figures/figure_pooled/outputs/figure_pooled_6.png)
 
 For each setup and each training budget, separately:
 
 ```
  1. Pick the learning rate      25 new networks per rate, trained for the budget
-                                 → test each one (100 starts, 50 s) → score it → highest mean rate wins
+                                 → test each one (100 starts, 50 s) → the rate with the most networks that never drop wins
  2. Train the final networks     450 new networks at the chosen rate, same budget
  3. Test them                    the same 100 starts, 100 s each → count drops
- 4. Compare                      PhyKAN fixed against each SiLU setup, at every budget
+ 4. Repeat                       steps 1-3 six times, every time with new seeds
+ 5. Compare                      PhyKAN fixed against each SiLU setup and each ReLU setup, at every budget
 ```
 
 Principles:
@@ -57,8 +59,11 @@ for the C++ trainer is in `cartpole/cartpole.hpp`).
 | SiLU none | SiLU MLP | 4-2-2-1 | none (hidden biases instead) | 19 |
 | SiLU fixed 1 | SiLU MLP | 4-2-2-1 | fixed, scale 1 | 19 |
 | SiLU BN | SiLU MLP | 4-2-2-1 | batch normalisation, scale learned from 1 | 23 |
+| ReLU none | ReLU MLP | 4-2-2-1 | none (hidden biases instead) | 19 |
+| ReLU fixed 1 | ReLU MLP | 4-2-2-1 | fixed, scale 1 | 19 |
+| ReLU BN | ReLU MLP | 4-2-2-1 | batch normalisation, scale learned from 1 | 23 |
 
-These four were run to 450 final networks. Three more setups ran with 50 final networks only, and
+These seven were run to 450 final networks in each of six repeats. Three more setups ran with 50 final networks only, and
 they are clearly weaker: PhyKAN BN 0.197, PhyKAN BN 1 and SiLU fixed 0.394 (table in `report/REPORT.md`).
 
 **PhyKAN** (`common/phykan.py`; Methods 4.2–4.4 of the paper):
@@ -68,8 +73,8 @@ they are clearly weaker: PhyKAN BN 0.197, PhyKAN BN 1 and SiLU fixed 0.394 (tabl
 - Each node is a sigmoid h = 1 / (1 + exp(−u / S)) with S = 0.5. Hidden nodes have no bias, and the
   inputs pass through the same sigmoid first.
 
-**SiLU MLP** (`common/mlp.py`): linear layers with orthogonal starting weights and zero biases, SiLU
-activation.
+**SiLU and ReLU MLPs** (`common/mlp.py`): linear layers with orthogonal starting weights and zero biases, SiLU
+or ReLU activation.
 
 **Normalisation** (`common/normalisation.py`):
 - Each hidden unit computes u = γ (z − μ) / √(var + 10⁻⁵) + β.
@@ -173,30 +178,51 @@ to exactly its budget.
 
 (`common/selection.py`; the code is `choose()`.)
 
-1. **Rates tried:** 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1.
-2. **25 new networks per rate,** each trained for exactly the budget, then tested (100 starts, 50 s).
-3. **Network score: exponential decay with the number of drops,** score = P^d, where d is the
-   number of drops out of the 100 starts and P = 0.9 is the penalty per drop.
-   - Equivalently score = e^(−λd), with λ = −ln P ≈ 0.105.
-   - 0 drops gives 1, 1 drop 0.90, 10 drops 0.35, 50 drops 0.005, 100 drops almost 0.
-   - **Why exponential:** what matters is that the controller is reliable, not that it mostly works.
-     Every drop multiplies the score by P, so the score falls fast with each failure, and only
-     controllers that never fail score at the top.
-4. **Rate score** = the mean network score over its 25 networks.
-5. **The rate with the highest score wins.** An exact tie goes to the smaller rate.
-6. **If 0.1 wins,** 25 new networks are trained at 0.3 and the choice is made again over all seven
-   rates. **If 0.0003 wins,** the same with 0.0001. This happens once, with no further extension.
-   (The lower rate was added on 21 December 2026, after ReLU without normalisation picked 0.0003
-   in three cases; it applies to every setup, and no other setup had picked 0.0003.)
+**The networks.** For each setup and budget we train 25 new networks at each of six rates (0.0003, 0.001, 0.003,
+0.01, 0.03, 0.1), each for exactly the budget, and test each one from the 100 starts for 50 s.
 
-Every pick is stored in `choice.json`, with the mean and standard error of every rate.
+**The criterion.** A good controller does not drop the pole. We therefore pick the rate with the most networks that
+never drop, out of its 25. This is the same criterion by which we judge the final networks.
+
+**Ties.** Two rates can have equally many networks that never drop. We then look at how badly their other networks
+fail. A network that drops from d of its 100 starts scores 0.9^d, and the rate with the highest mean score over its
+25 networks wins. Every drop multiplies the score by 0.9, so the first drops cost the most. A network that fails
+half of its starts scores practically nothing (0.005). Doing better than that earns a score that rises steeply
+towards 1, the score of a network that never drops. If the scores are equal too, the smaller rate wins.
+
+**Rates at the edge.** If 0.1 wins, 25 new networks are trained at 0.3 and the choice is made again over all seven
+rates. If 0.0003 wins, the same is done with 0.0001. This happens once, with no further extension. (The lower rate
+was added on 21 December 2026, after ReLU without normalisation picked 0.0003 in three cases; it applies to every
+setup, and no other setup had picked 0.0003.)
+
+Every pick is stored in `choice.json`, with the share that never drops, the mean score and its standard error for
+every rate.
+
+**When the criterion was adopted.** Until 23 December 2026 the mean score alone picked the rate, while the final
+networks were judged by whether they never drop. Picking and testing used slightly different criteria. We adopted
+the present one so that both use the same. This was after the results with the earlier criterion were known, so we
+report what changed: 14 of the 252 picks (7 setups, 6 budgets, 6 repeats). For each of them 450 new final networks
+were trained at the new rate. All 36 comparisons led to the same conclusion.
+
+**Sensitivity to the tie-break parameter.** The 0.9 was fixed before any result. To see whether the conclusions
+depend on it, we repeated the analysis with 0.5, where every drop halves the score. All PhyKAN and SiLU picks stayed
+the same. Two of the 108 ReLU picks changed, both for ReLU with fixed scale 1. New final networks were trained at
+the new rates: in one case the share that never drops fell from 86.7% to 73.1%, in the other it did not change
+(91.6% and 91.3%). All 36 comparisons led to the same conclusion.
+
+Both comparisons are made by `analysis/sensitivity.py` and stored in `sensitivity.json`.
+
+**The numbers of networks.** The 25 picking networks per rate are a compromise between noise and computing time.
+Rates next to each other often give similar controllers, and 25 networks cannot always tell them apart, so the
+picked rate can differ between repeats. The 450 final networks were chosen to detect a gap of 5 percentage points
+within one repeat, and the six repeats to detect the smaller gaps and to include the noise of the picking.
 
 ## 6. The final networks
 
 - **450 new networks** are trained at the chosen rate, for the same budget.
 - Each is tested from the 100 starts for 100 s.
-- They were made in two batches with the same procedure: first 50, then 400 more. The second batch
-  added networks and changed nothing in the first.
+- In repeat 1 the SiLU and PhyKAN networks were made in two batches with the same procedure: first 50, then
+  400 more. The second batch added networks and changed nothing in the first.
 
 ## 7. Seeds
 
@@ -218,31 +244,29 @@ one 64-bit seed per stream. The same root and address always give the same seeds
 network reproducible, and any other address gives unrelated seeds. This is the method numpy
 recommends for many independent streams. We use 64-bit seeds because with some 70,000 seeds, 32-bit
 ones would coincide by chance with odds near even; with 64 bits a coincidence is practically
-impossible. The code checks that all 67,504 seeds of the first three repeats are distinct.
+impossible. The code checks that all seeds of the six repeats are distinct.
 
 **Repeats.** A repeat is one complete run of the method. Changing the repeat number changes every
 seed, the test starts included, so a second repeat tests whether the conclusions survive a new draw of
-all the randomness. Repeat 1 gives the main result and repeat 2 the stability check; any further
-repeat only needs its number.
+all the randomness. The main result pools six repeats; any further repeat only needs its number.
 
-**Paired setups.** The four setups use the same addresses, so PhyKAN network k and SiLU network k of
+**Paired setups.** All setups use the same addresses, so PhyKAN network k and SiLU network k of
 the same repeat, budget and stage train from the same episode starts and the same noise. Their
 networks still differ, because the network types differ. This pairing is what the paired test in
 section 9 uses.
 
 ## 8. The two measures
 
-1. **No-drop networks:** how many of the 450 final networks never drop from any of the 100 starts.
-   This is what the figure shows.
-2. **Score:** the exponential decay P^d per network (P = 0.9, d = drops), as when picking the rate.
-   It is the same idea, softened: a network that drops once still scores 0.9.
+1. **No-drop networks:** how many of the final networks never drop from any of the 100 starts. The figures and the
+   conclusions use this.
+2. **Score:** the mean of 0.9^d per network (d = drops), as in the tie-break of the picking. It also gives credit to
+   networks that drop only a few times. It is reported for each repeat, next to the first measure.
 
-Networks are almost all-or-nothing: they either never drop or drop from every start. So the two
-measures mostly agree.
+Most networks are all-or-nothing: they either never drop or drop from every start.
 
 ## 9. Statistical tests
 
-At each budget, PhyKAN fixed is compared with each SiLU setup. Each budget is its own system,
+At each budget, PhyKAN fixed is compared with each SiLU setup and with each ReLU setup. Each budget is its own system,
 trained for a different length and with its own chosen learning rates, and asks its own question.
 So the correction for multiple comparisons is made within each budget, over its 3 comparisons.
 
@@ -252,21 +276,22 @@ PhyKAN vs ReLU, beside the first, PhyKAN vs SiLU. Each question has its own fami
 Holm over the 3 SiLU comparisons, and separately Holm over the 3 ReLU comparisons. The three
 variants of each activation are not arbitrary extra tests; they are that model's fair versions.
 
-- **On no-drop networks:** Fisher's exact test [1], two-sided, on the counts out of 450.
+- **On no-drop networks, within one repeat:** Fisher's exact test [1], two-sided, on the counts out of 450.
   Holm-corrected over the 3 comparisons at that budget [2].
-- **On the score:** paired sign-flip permutation test [3] on the per-network score differences. The
+- **On the score, within one repeat:** paired sign-flip permutation test [3] on the per-network score differences. The
   pairs are networks with the same network number (section 7). Two-sided, 100,000 random flips, seed 0.
   Holm-corrected over the 3 comparisons at that budget [2].
-- **Over several repeats:** within each repeat, given the total number of no-drop networks of the two
+- **On no-drop networks, over the six repeats (the main result):** within each repeat, given the total number of no-drop networks of the two
   setups, the count of PhyKAN fixed follows the hypergeometric distribution of Fisher's test if the
   setups do not differ. The repeats are independent, so the total count over repeats has the
   convolution of these distributions, which we compute exactly and compare with the observed total
   (the exact Cochran–Mantel–Haenszel test; with one repeat it is Fisher's test). Holm within each
   budget, as above (`common/stats.py`, `cmh_exact`).
-- The plan fixed the score test before the runs. The no-drop test was added because the figure
-  shows no-drop counts. At 300k both tests give the same verdict.
+- The first plan had only the score test. The no-drop test was added because the figure shows no-drop counts, and
+  it is the one we draw conclusions from. Within a single repeat the two tests do not always agree
+  (`silu_repeat1.json` has both).
 
-The figure's intervals are 95% Wilson intervals [4, 5] for a proportion out of 450.
+The intervals in the figures are 95% Wilson intervals [4, 5] for a proportion.
 
 The code is `common/stats.py` (Fisher's test from SciPy, `scipy.stats.fisher_exact`).
 
@@ -280,15 +305,19 @@ References:
 ## 10. Code checks
 
 - **Reproduction** (`cartpole/checks/reproduce.py`, about 1 minute; run after any change to the code):
-  - the score, the rate choice and the Holm correction on hand-made cases;
-  - every seed of repeats 1 to 3 (all networks, all streams, the test starts) distinct;
-  - all 42 stored learning-rate choices recomputed from the stored networks: same rate, same means;
+  - the score, the rate choice (with its ties) and the Holm correction on hand-made cases;
+  - every seed of repeats 1 to 6 (all networks, all streams, the test starts) distinct;
+  - all 270 stored learning-rate choices of the six repeats recomputed from the stored networks: same rate, same
+    shares and means;
   - networks retrained from scratch are bit-identical to the stored ones (weights, normalisation
     statistics, test episode lengths): one picking and one final network per setup, and one final
     network of the second batch;
   - the analysis recomputes `analysis/silu_repeat1.json` exactly.
-- **Two trainers** (`cartpole/checks/agreement.py`): the compiled trainer and plain PyTorch agree to
-  rounding in 22 cases.
+- **Two trainers** (`cartpole/checks/agreement.py`): the compiled trainer and plain PyTorch are
+  compared in 22 cases, with a limit of 10⁻¹² on every parameter. All the setups of this study are within it. One
+  case is outside it: a larger PhyKAN shape that we do not use (4-3-3-3-1), with a difference of 10⁻¹¹ and identical
+  episodes. The difference is rounding: in that case a falling pole amplifies the last digit of the action, and
+  moving only that digit in PyTorch already changes its result about 100 times more than in most other seeds.
 - **Drift** (`cartpole/checks/drift/`): over long training, rounding-level differences grow. The plain
   PyTorch trainer against itself, with one weight nudged by 10⁻¹⁴, diverges the same way. So a single
   network is reproducible bit for bit only on the same machine; results over many networks are what count.
@@ -303,19 +332,26 @@ sh common/fast_trainer/build.sh
 
 Python packages used: numpy, scipy, torch, matplotlib.
 
-1. All seven setups, 50 final networks each:
+1. Repeats 1 to 6 of the seven setups compared, 450 final networks each (`--repeat 1`, then 2, 3, 4, 5, 6):
    ```
-   python cartpole/run_budget.py --repeat 1 --test-networks 50 --only phykan/ silu/
+   python cartpole/run_budget.py --repeat 1 --only phykan/fixed_0.197 silu/no_normalisation silu/fixed_1/ silu/batchnorm_from_1 relu/
    ```
-2. The four setups to 450 final networks:
+2. The three other setups of repeat 1, 50 final networks each:
    ```
-   python cartpole/run_budget.py --repeat 1 --only phykan/fixed_0.197 silu/no_normalisation silu/fixed_1/ silu/batchnorm_from_1
+   python cartpole/run_budget.py --repeat 1 --test-networks 50 --only phykan/batchnorm silu/fixed_0.394
    ```
-3. Statistics and figure:
+3. Statistics: each repeat (`--repeat 1` to 6, `--group silu` and `relu`), the six repeats pooled, and the
+   sensitivity analysis:
    ```
-   python cartpole/analysis/budget450.py
-   python cartpole/figures/figure_budget/extract_data.py
-   python cartpole/figures/figure_budget/make_figure.py
+   python cartpole/analysis/budget450.py --repeat 1 --group silu
+   python cartpole/analysis/pooled.py --repeats 6 --group silu
+   python cartpole/analysis/pooled.py --repeats 6 --group relu
+   python cartpole/analysis/sensitivity.py
+   ```
+4. Figures:
+   ```
+   python cartpole/figures/figure_pooled/make_figure.py --repeats 6
+   python cartpole/figures/figure_pooled/make_figure.py --repeats 6 --group relu
    ```
 
 To check that the code reproduces the stored results exactly (after any change to the code; about 1 minute):
@@ -327,10 +363,9 @@ python cartpole/checks/reproduce.py
 It retrains networks from scratch and requires them to be bit-identical to the stored ones, recomputes every
 stored learning-rate choice and the 450-network analysis, and prints PASS or FAIL.
 
-On 4 CPU cores, step 1 takes about 2.6 hours and step 2 about 3 hours. An interrupted run resumes
-where it stopped.
+On 4 CPU cores, one repeat of step 1 takes about 6 hours. An interrupted run resumes where it stopped.
 
-Networks go to `cartpole/results/budget/networks/repeat_1/standard_12deg/`, with one folder per
+Networks go to `cartpole/results/budget/networks/repeat_<n>/standard_12deg/`, with one folder per
 setup and budget. Each holds `choice.json` and one `.npz` file per network: its weights, the
 normalisation statistics, training episode lengths and test episode lengths. The statistics go to
 `cartpole/results/budget/analysis/`, and the report and summary are in `cartpole/results/budget/report/`.
@@ -338,4 +373,4 @@ normalisation statistics, training episode lengths and test episode lengths. The
 ## 12. Not done yet
 
 - **Mean episode length as an alternative measure,** to see whether it changes any result.
-- **ReLU MLPs** (code ready, not run) and **larger networks**.
+- **Larger networks.**

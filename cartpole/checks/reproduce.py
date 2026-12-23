@@ -3,8 +3,9 @@
     python cartpole/checks/reproduce.py
 
 1. Rule      hand-made cases of the score, the rate choice and the Holm correction; every seed of repeats
-             1 to 3 (all networks, all streams, the test starts) distinct, and the same each time it is made.
-2. Picks     every stored learning-rate choice recomputed from the stored networks: same rate, same means.
+             1 to 6 (all networks, all streams, the test starts) distinct, and the same each time it is made.
+2. Picks     every stored learning-rate choice of the six repeats recomputed from the stored networks: same rate,
+             same share of networks that never drop, same mean score.
 3. Networks  networks retrained from scratch are bit-identical to the stored ones: weights, normalisation
              statistics and test episode lengths. Per setup, one picking network and one final network
              (50k budget); one more final network from the second batch.
@@ -29,6 +30,7 @@ from common.selection import (RATES, HIGHER_RATE, LOWER_RATE, BUDGETS, TUNING_NE
 from common.stats import holm                                               # noqa: E402
 
 torch.set_num_threads(1)
+REPEATS = range(1, 7)
 SETUPS = ["PhyKAN fixed", "PhyKAN BN 0.197", "PhyKAN BN 1", "SiLU fixed 0.394", "SiLU fixed 1", "SiLU BN", "SiLU none",
           "ReLU none", "ReLU fixed 1", "ReLU BN"]
 
@@ -43,13 +45,17 @@ def rule():
     ok &= round(drop_score([500] * 90 + [3] * 10, 500), 4) == 0.3487 and drop_score([1000] * 99 + [600], 1000) == 0.9
     ok &= choose({0.001: [1.0] * 20 + [0.0] * 5, 0.003: [1.0] * 22 + [0.0] * 3, 0.01: [1.0] * 21 + [0.0] * 4})[0] == 0.003
     ok &= choose({0.001: [1.0] * 25, 0.003: [1.0] * 25, 0.01: [0.5] * 25})[0] == 0.001
+    # the share that never drops decides, even against a higher mean score
+    ok &= choose({0.001: [1.0] * 20 + [0.0] * 5, 0.003: [1.0] * 15 + [0.9] * 10})[0] == 0.001
+    # equal shares: the higher mean score decides
+    ok &= choose({0.001: [1.0] * 20 + [0.0] * 5, 0.003: [1.0] * 20 + [0.9] * 5})[0] == 0.003
     ok &= holm([0.01, 0.04, 0.03]) == [0.03, 0.06, 0.06]
-    places = [rb.address(repeat, b, "tuning", r, k) for repeat in (1, 2, 3) for b in BUDGETS
+    places = [rb.address(repeat, b, "tuning", r, k) for repeat in REPEATS for b in BUDGETS
               for r in RATES + [HIGHER_RATE, LOWER_RATE] for k in range(1, TUNING_NETWORKS + 1)]
-    places += [rb.address(repeat, b, "test", k=k) for repeat in (1, 2, 3) for b in BUDGETS
+    places += [rb.address(repeat, b, "test", k=k) for repeat in REPEATS for b in BUDGETS
                for k in range(1, TEST_NETWORKS + 1)]
     ok &= len(set(places)) == len(places)
-    every = [v for a in places for v in seeds.network_seeds(a).values()] + [rb.test_seed(r) for r in (1, 2, 3)]
+    every = [v for a in places for v in seeds.network_seeds(a).values()] + [rb.test_seed(r) for r in REPEATS]
     every.append(seeds.single_seed((seeds.NEW_TEST_STARTS, 1)))
     ok &= len(set(every)) == len(every)
     ok &= seeds.network_seeds(places[0]) == seeds.network_seeds(places[0])
@@ -58,8 +64,9 @@ def rule():
 
 
 def picks():
+    # repeat 1 has all ten setups; repeats 2 to 6 the seven that are compared
     n, bad = 0, []
-    for where in sorted((su.NETWORKS / "repeat_1").glob("*/*/*/*/budget_*/choice.json")):
+    for where in sorted(su.NETWORKS.glob("repeat_*/*/*/*/*/budget_*/choice.json")):
         info = json.loads(where.read_text())
         rates = list(RATES)
         for extra in (HIGHER_RATE, LOWER_RATE):
@@ -68,9 +75,10 @@ def picks():
         ks = range(1, TUNING_NETWORKS + 1)
         chosen, rep = choose({r: rb.scores(where.parent, "tuning", r, ks, info["pick_test_steps"]) for r in rates})
         n += 1
-        if chosen != info["chosen"] or any(rep[r]["mean"] != info["tuning"][str(r)]["mean"] for r in rates):
+        if chosen != info["chosen"] or any(rep[r][key] != info["tuning"][str(r)][key] for r in rates
+                                           for key in ("never_drop", "mean")):
             bad.append(str(where.parent.relative_to(su.NETWORKS)))
-    return report("2 Picks", not bad and n == 6 * len(SETUPS), f"{n} stored choices recomputed"
+    return report("2 Picks", not bad and n == len(BUDGETS) * (len(SETUPS) + 5 * 7), f"{n} stored choices recomputed"
                   + (f"; differ: {bad}" if bad else ""))
 
 

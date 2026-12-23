@@ -123,15 +123,15 @@
   "setup": "SiLU none",
   "budget": 150000,
   "nodrop": [
-   423,
+   415,
    414
   ],
   "rate": [
-   0.03,
+   0.1,
    0.1
   ],
-  "fisher": 0.2959156617817141,
-  "same_rate": false,
+  "fisher": 1.0,
+  "same_rate": true,
   "fisher_holm": 1.0
  },
  {
@@ -183,15 +183,15 @@
   "setup": "SiLU fixed 1",
   "budget": 50000,
   "nodrop": [
-   371,
+   355,
    375
   ],
   "rate": [
-   0.03,
+   0.01,
    0.01
   ],
-  "fisher": 0.7906738380838637,
-  "same_rate": false,
+  "fisher": 0.1054704063245207,
+  "same_rate": true,
   "fisher_holm": 1.0
  },
  {

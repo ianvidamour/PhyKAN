@@ -48,7 +48,7 @@ def steps(count, group="silu"):
     return [
         ("Setups, budgets", f"PhyKAN 19, fixed rule\n{name}: none, fixed 1,\nbatch normalisation\n\n6 training budgets,\n50k to 300k steps"),
         ("1. Pick learning rate", "6 rates, 25 new\nnetworks per rate,\ntrained for the budget\n\ntest: 100 starts × 50 s\n"
-                                  "score $P^{\\,d}$, d = drops\n(penalty P = 0.9)\nhighest mean wins"),
+                                  "most networks with\nno drop wins; tie:\nmean $0.9^{\\,d}$, d = drops"),
         ("2. Train new networks", "450 new networks\nat the chosen rate,\nsame budget\n\nnone of them\nused in step 1"),
         ("3. Test them", f"100 starts,\n100 s each\n\nno drop = the pole\nnever falls\n\n"
                          f"steps 1-3 run {count} times\n({count} repeats, new seeds)"),
@@ -93,7 +93,7 @@ def main(count=3, group="silu"):
     fig = layout.new_figure(CONFIG)
     gs = layout.grid(fig, CONFIG["layout"])
     ax_a, ax_b = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[1, 0])
-    budget_figure.process(ax_a, steps(count, group))
+    budget_figure.process(ax_a, steps(count, group), NAME[group])
     result(ax_b, d, group)
     layout.place_panel_letters(fig, {"a": ax_a, "b": ax_b})
     layout.check_label_gutters(fig)

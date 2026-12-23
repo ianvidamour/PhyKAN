@@ -26,7 +26,9 @@ than all three ReLU setups at every budget, from 50k on (every Holm p below 10�
 repeat.
 
 Six budgets, each compared on its own; 450 final networks per setup and budget in each repeat, 2700 per
-point over six repeats. Each setup gets its own learning rate, picked at each budget.
+point over six repeats. Each setup gets its own learning rate at each budget: the rate with the most
+networks, out of 25, that never drop the pole, the same criterion by which the final networks are judged. The conclusions are the
+same with the earlier criterion (mean score) and with another tie-break parameter.
 
 - Summary: [`cartpole/results/budget/report/SUMMARY.md`](cartpole/results/budget/report/SUMMARY.md)
 - Report: [`cartpole/results/budget/report/REPORT.md`](cartpole/results/budget/report/REPORT.md)
@@ -54,14 +56,15 @@ PhyKAN_normalisation/
     ├── cartpole.py, cartpole.hpp    the task (Python, and C++ for the fast trainer)
     ├── setups.py                the named setups, results folders, building and saving a network
     ├── run_budget.py            per budget: pick the learning rate, then train and test new networks
-    ├── analysis/                the statistics: budget450.py (each repeat), pooled.py (repeats pooled)
+    ├── analysis/                the statistics: budget450.py (each repeat), pooled.py (repeats pooled),
+    │                            sensitivity.py (other ways of picking the rate), subsampling.py, repeats.py
     ├── checks/                  reproduce.py (stored results reproduced exactly), agreement.py (C++ = PyTorch),
     │                            drift/ (rounding differences over long training)
     ├── figures/                 one folder per figure (figkit), theme.py (colours per setup)
     └── results/budget/
         ├── report/              REPORT.md, SUMMARY.md and their PDFs
         ├── analysis/            the statistics: silu_repeat1.json … silu_repeat6.json, silu_pooled6.json,
-        │                        relu_repeat1.json … relu_repeat6.json, relu_pooled6.json, subsampling.json, ...
+        │                        relu_repeat1.json … relu_repeat6.json, relu_pooled6.json, sensitivity.json, ...
         └── networks/            repeat_1 … repeat_6/standard_12deg/<network>/<normalisation>/<shape>/budget_<steps>/
                                  (each rate choice in choice.json; the trained networks, .npz, are not in git)
 ```
@@ -76,7 +79,7 @@ sh common/fast_trainer/build.sh
 
 The commands that made the stored results, the statistics and the figure are in
 `cartpole/METHODOLOGY.md`, section 11. Every network is stored as a `.npz` file; these files are not
-in git (about 240 MB).
+in git (about 1.4 GB).
 
 Checks:
 

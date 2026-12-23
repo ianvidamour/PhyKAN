@@ -5,10 +5,7 @@ rate per setup, then train new networks at the chosen rate and test them.
     python cartpole/run_budget.py --repeat 1 --budgets 50000
     python cartpole/run_budget.py --repeat 1 --angle-limit 30 --start-range 0.2   # harder task
 
-The stored results (results/budget/report/REPORT.md) were made with:
-    python cartpole/run_budget.py --repeat 1 --test-networks 50 --only phykan/ silu/
-    python cartpole/run_budget.py --repeat 1 --only phykan/fixed_0.197 silu/no_normalisation silu/fixed_1/ silu/batchnorm_from_1
-and the same two commands with --repeat 2 (the stability repeat).
+The commands that made the stored results are in cartpole/METHODOLOGY.md, section 11.
 
 --angle-limit       degrees the pole may lean before the episode fails (default 12, the standard task)
 --start-range       every state variable starts uniform in [-r, r], for training and test (default 0.05)
@@ -198,7 +195,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
                 means = []
                 for r in report:
-                    means.append(f"{r:g}:{report[r]['mean']:.3f}±{report[r]['se']:.3f}")
+                    means.append(f"{r:g}: {report[r]['never_drop']:.0%} never drop, score {report[r]['mean']:.3f}")
                 print(f"budget {budget} {where.parent.relative_to(su.NETWORKS)}  chosen {rate}  "
                       + "  ".join(means), flush=True)
 
@@ -219,7 +216,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--repeat", type=int, required=True, help="1 = main result; 2, 3, ... = stability repeats")
+    p.add_argument("--repeat", type=int, required=True, help="1, 2, ...: each repeat has new seeds; the main result pools six")
     p.add_argument("--budgets", type=int, nargs="+", default=BUDGETS, choices=BUDGETS)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--angle-limit", type=float, default=12.0, help="degrees (default 12)")

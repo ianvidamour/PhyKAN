@@ -1,4 +1,4 @@
-# one row per final network: 4 setups x 6 budgets x 450 networks; drops = test starts (of 100) where the pole fell before 1000 steps (100 s); source cartpole/results/budget/repeat_1/standard_12deg/<setup>/budget_<steps>/test at the chosen rate
+# one row per final network: 4 setups x 6 budgets x 450 networks; drops = test starts (of 100) where the pole fell before 1000 steps (100 s); source cartpole/results/budget/networks/repeat_1/standard_12deg/<setup>/budget_<steps>/test at the chosen rate
 setup	budget_k	rate	run	drops
 PhyKAN fixed	50	0.01	1	0
 PhyKAN fixed	50	0.01	2	0
@@ -3600,456 +3600,456 @@ SiLU none	100	0.03	447	0
 SiLU none	100	0.03	448	0
 SiLU none	100	0.03	449	0
 SiLU none	100	0.03	450	0
-SiLU none	150	0.03	1	0
-SiLU none	150	0.03	2	0
-SiLU none	150	0.03	3	0
-SiLU none	150	0.03	4	0
-SiLU none	150	0.03	5	0
-SiLU none	150	0.03	6	0
-SiLU none	150	0.03	7	100
-SiLU none	150	0.03	8	0
-SiLU none	150	0.03	9	0
-SiLU none	150	0.03	10	0
-SiLU none	150	0.03	11	0
-SiLU none	150	0.03	12	0
-SiLU none	150	0.03	13	0
-SiLU none	150	0.03	14	0
-SiLU none	150	0.03	15	0
-SiLU none	150	0.03	16	0
-SiLU none	150	0.03	17	0
-SiLU none	150	0.03	18	0
-SiLU none	150	0.03	19	0
-SiLU none	150	0.03	20	0
-SiLU none	150	0.03	21	0
-SiLU none	150	0.03	22	0
-SiLU none	150	0.03	23	0
-SiLU none	150	0.03	24	0
-SiLU none	150	0.03	25	0
-SiLU none	150	0.03	26	0
-SiLU none	150	0.03	27	0
-SiLU none	150	0.03	28	0
-SiLU none	150	0.03	29	0
-SiLU none	150	0.03	30	0
-SiLU none	150	0.03	31	0
-SiLU none	150	0.03	32	0
-SiLU none	150	0.03	33	0
-SiLU none	150	0.03	34	0
-SiLU none	150	0.03	35	0
-SiLU none	150	0.03	36	0
-SiLU none	150	0.03	37	0
-SiLU none	150	0.03	38	0
-SiLU none	150	0.03	39	0
-SiLU none	150	0.03	40	0
-SiLU none	150	0.03	41	0
-SiLU none	150	0.03	42	0
-SiLU none	150	0.03	43	0
-SiLU none	150	0.03	44	0
-SiLU none	150	0.03	45	0
-SiLU none	150	0.03	46	0
-SiLU none	150	0.03	47	0
-SiLU none	150	0.03	48	6
-SiLU none	150	0.03	49	0
-SiLU none	150	0.03	50	0
-SiLU none	150	0.03	51	100
-SiLU none	150	0.03	52	0
-SiLU none	150	0.03	53	0
-SiLU none	150	0.03	54	0
-SiLU none	150	0.03	55	0
-SiLU none	150	0.03	56	0
-SiLU none	150	0.03	57	0
-SiLU none	150	0.03	58	0
-SiLU none	150	0.03	59	0
-SiLU none	150	0.03	60	0
-SiLU none	150	0.03	61	0
-SiLU none	150	0.03	62	0
-SiLU none	150	0.03	63	0
-SiLU none	150	0.03	64	0
-SiLU none	150	0.03	65	0
-SiLU none	150	0.03	66	0
-SiLU none	150	0.03	67	0
-SiLU none	150	0.03	68	0
-SiLU none	150	0.03	69	0
-SiLU none	150	0.03	70	0
-SiLU none	150	0.03	71	0
-SiLU none	150	0.03	72	0
-SiLU none	150	0.03	73	0
-SiLU none	150	0.03	74	100
-SiLU none	150	0.03	75	0
-SiLU none	150	0.03	76	0
-SiLU none	150	0.03	77	0
-SiLU none	150	0.03	78	0
-SiLU none	150	0.03	79	0
-SiLU none	150	0.03	80	0
-SiLU none	150	0.03	81	0
-SiLU none	150	0.03	82	0
-SiLU none	150	0.03	83	0
-SiLU none	150	0.03	84	0
-SiLU none	150	0.03	85	0
-SiLU none	150	0.03	86	0
-SiLU none	150	0.03	87	0
-SiLU none	150	0.03	88	0
-SiLU none	150	0.03	89	0
-SiLU none	150	0.03	90	0
-SiLU none	150	0.03	91	0
-SiLU none	150	0.03	92	0
-SiLU none	150	0.03	93	0
-SiLU none	150	0.03	94	0
-SiLU none	150	0.03	95	0
-SiLU none	150	0.03	96	0
-SiLU none	150	0.03	97	0
-SiLU none	150	0.03	98	0
-SiLU none	150	0.03	99	0
-SiLU none	150	0.03	100	0
-SiLU none	150	0.03	101	0
-SiLU none	150	0.03	102	0
-SiLU none	150	0.03	103	0
-SiLU none	150	0.03	104	0
-SiLU none	150	0.03	105	0
-SiLU none	150	0.03	106	0
-SiLU none	150	0.03	107	100
-SiLU none	150	0.03	108	0
-SiLU none	150	0.03	109	0
-SiLU none	150	0.03	110	0
-SiLU none	150	0.03	111	0
-SiLU none	150	0.03	112	0
-SiLU none	150	0.03	113	0
-SiLU none	150	0.03	114	0
-SiLU none	150	0.03	115	0
-SiLU none	150	0.03	116	0
-SiLU none	150	0.03	117	0
-SiLU none	150	0.03	118	0
-SiLU none	150	0.03	119	0
-SiLU none	150	0.03	120	0
-SiLU none	150	0.03	121	0
-SiLU none	150	0.03	122	0
-SiLU none	150	0.03	123	0
-SiLU none	150	0.03	124	0
-SiLU none	150	0.03	125	0
-SiLU none	150	0.03	126	0
-SiLU none	150	0.03	127	0
-SiLU none	150	0.03	128	0
-SiLU none	150	0.03	129	0
-SiLU none	150	0.03	130	0
-SiLU none	150	0.03	131	0
-SiLU none	150	0.03	132	0
-SiLU none	150	0.03	133	0
-SiLU none	150	0.03	134	0
-SiLU none	150	0.03	135	0
-SiLU none	150	0.03	136	0
-SiLU none	150	0.03	137	100
-SiLU none	150	0.03	138	0
-SiLU none	150	0.03	139	0
-SiLU none	150	0.03	140	0
-SiLU none	150	0.03	141	0
-SiLU none	150	0.03	142	0
-SiLU none	150	0.03	143	0
-SiLU none	150	0.03	144	0
-SiLU none	150	0.03	145	0
-SiLU none	150	0.03	146	0
-SiLU none	150	0.03	147	0
-SiLU none	150	0.03	148	0
-SiLU none	150	0.03	149	0
-SiLU none	150	0.03	150	0
-SiLU none	150	0.03	151	0
-SiLU none	150	0.03	152	0
-SiLU none	150	0.03	153	0
-SiLU none	150	0.03	154	0
-SiLU none	150	0.03	155	0
-SiLU none	150	0.03	156	0
-SiLU none	150	0.03	157	0
-SiLU none	150	0.03	158	100
-SiLU none	150	0.03	159	0
-SiLU none	150	0.03	160	0
-SiLU none	150	0.03	161	0
-SiLU none	150	0.03	162	0
-SiLU none	150	0.03	163	0
-SiLU none	150	0.03	164	0
-SiLU none	150	0.03	165	0
-SiLU none	150	0.03	166	0
-SiLU none	150	0.03	167	0
-SiLU none	150	0.03	168	0
-SiLU none	150	0.03	169	0
-SiLU none	150	0.03	170	0
-SiLU none	150	0.03	171	0
-SiLU none	150	0.03	172	0
-SiLU none	150	0.03	173	0
-SiLU none	150	0.03	174	0
-SiLU none	150	0.03	175	0
-SiLU none	150	0.03	176	0
-SiLU none	150	0.03	177	0
-SiLU none	150	0.03	178	0
-SiLU none	150	0.03	179	0
-SiLU none	150	0.03	180	0
-SiLU none	150	0.03	181	100
-SiLU none	150	0.03	182	0
-SiLU none	150	0.03	183	0
-SiLU none	150	0.03	184	0
-SiLU none	150	0.03	185	0
-SiLU none	150	0.03	186	100
-SiLU none	150	0.03	187	0
-SiLU none	150	0.03	188	0
-SiLU none	150	0.03	189	0
-SiLU none	150	0.03	190	0
-SiLU none	150	0.03	191	0
-SiLU none	150	0.03	192	0
-SiLU none	150	0.03	193	0
-SiLU none	150	0.03	194	61
-SiLU none	150	0.03	195	0
-SiLU none	150	0.03	196	0
-SiLU none	150	0.03	197	0
-SiLU none	150	0.03	198	0
-SiLU none	150	0.03	199	0
-SiLU none	150	0.03	200	0
-SiLU none	150	0.03	201	0
-SiLU none	150	0.03	202	0
-SiLU none	150	0.03	203	100
-SiLU none	150	0.03	204	0
-SiLU none	150	0.03	205	0
-SiLU none	150	0.03	206	0
-SiLU none	150	0.03	207	0
-SiLU none	150	0.03	208	0
-SiLU none	150	0.03	209	0
-SiLU none	150	0.03	210	0
-SiLU none	150	0.03	211	0
-SiLU none	150	0.03	212	0
-SiLU none	150	0.03	213	0
-SiLU none	150	0.03	214	0
-SiLU none	150	0.03	215	0
-SiLU none	150	0.03	216	0
-SiLU none	150	0.03	217	0
-SiLU none	150	0.03	218	0
-SiLU none	150	0.03	219	0
-SiLU none	150	0.03	220	0
-SiLU none	150	0.03	221	0
-SiLU none	150	0.03	222	0
-SiLU none	150	0.03	223	0
-SiLU none	150	0.03	224	0
-SiLU none	150	0.03	225	0
-SiLU none	150	0.03	226	0
-SiLU none	150	0.03	227	0
-SiLU none	150	0.03	228	0
-SiLU none	150	0.03	229	0
-SiLU none	150	0.03	230	0
-SiLU none	150	0.03	231	0
-SiLU none	150	0.03	232	0
-SiLU none	150	0.03	233	0
-SiLU none	150	0.03	234	0
-SiLU none	150	0.03	235	0
-SiLU none	150	0.03	236	0
-SiLU none	150	0.03	237	0
-SiLU none	150	0.03	238	0
-SiLU none	150	0.03	239	100
-SiLU none	150	0.03	240	0
-SiLU none	150	0.03	241	0
-SiLU none	150	0.03	242	0
-SiLU none	150	0.03	243	0
-SiLU none	150	0.03	244	0
-SiLU none	150	0.03	245	0
-SiLU none	150	0.03	246	0
-SiLU none	150	0.03	247	0
-SiLU none	150	0.03	248	0
-SiLU none	150	0.03	249	0
-SiLU none	150	0.03	250	0
-SiLU none	150	0.03	251	0
-SiLU none	150	0.03	252	0
-SiLU none	150	0.03	253	0
-SiLU none	150	0.03	254	0
-SiLU none	150	0.03	255	0
-SiLU none	150	0.03	256	0
-SiLU none	150	0.03	257	100
-SiLU none	150	0.03	258	0
-SiLU none	150	0.03	259	0
-SiLU none	150	0.03	260	0
-SiLU none	150	0.03	261	0
-SiLU none	150	0.03	262	0
-SiLU none	150	0.03	263	0
-SiLU none	150	0.03	264	0
-SiLU none	150	0.03	265	0
-SiLU none	150	0.03	266	0
-SiLU none	150	0.03	267	0
-SiLU none	150	0.03	268	0
-SiLU none	150	0.03	269	0
-SiLU none	150	0.03	270	0
-SiLU none	150	0.03	271	0
-SiLU none	150	0.03	272	0
-SiLU none	150	0.03	273	0
-SiLU none	150	0.03	274	0
-SiLU none	150	0.03	275	0
-SiLU none	150	0.03	276	0
-SiLU none	150	0.03	277	0
-SiLU none	150	0.03	278	100
-SiLU none	150	0.03	279	0
-SiLU none	150	0.03	280	0
-SiLU none	150	0.03	281	0
-SiLU none	150	0.03	282	0
-SiLU none	150	0.03	283	0
-SiLU none	150	0.03	284	0
-SiLU none	150	0.03	285	0
-SiLU none	150	0.03	286	0
-SiLU none	150	0.03	287	0
-SiLU none	150	0.03	288	0
-SiLU none	150	0.03	289	8
-SiLU none	150	0.03	290	0
-SiLU none	150	0.03	291	0
-SiLU none	150	0.03	292	0
-SiLU none	150	0.03	293	1
-SiLU none	150	0.03	294	0
-SiLU none	150	0.03	295	0
-SiLU none	150	0.03	296	0
-SiLU none	150	0.03	297	0
-SiLU none	150	0.03	298	0
-SiLU none	150	0.03	299	0
-SiLU none	150	0.03	300	0
-SiLU none	150	0.03	301	0
-SiLU none	150	0.03	302	0
-SiLU none	150	0.03	303	0
-SiLU none	150	0.03	304	0
-SiLU none	150	0.03	305	0
-SiLU none	150	0.03	306	0
-SiLU none	150	0.03	307	0
-SiLU none	150	0.03	308	0
-SiLU none	150	0.03	309	100
-SiLU none	150	0.03	310	0
-SiLU none	150	0.03	311	0
-SiLU none	150	0.03	312	100
-SiLU none	150	0.03	313	0
-SiLU none	150	0.03	314	0
-SiLU none	150	0.03	315	0
-SiLU none	150	0.03	316	0
-SiLU none	150	0.03	317	0
-SiLU none	150	0.03	318	0
-SiLU none	150	0.03	319	0
-SiLU none	150	0.03	320	0
-SiLU none	150	0.03	321	100
-SiLU none	150	0.03	322	0
-SiLU none	150	0.03	323	0
-SiLU none	150	0.03	324	100
-SiLU none	150	0.03	325	0
-SiLU none	150	0.03	326	0
-SiLU none	150	0.03	327	0
-SiLU none	150	0.03	328	0
-SiLU none	150	0.03	329	0
-SiLU none	150	0.03	330	0
-SiLU none	150	0.03	331	100
-SiLU none	150	0.03	332	0
-SiLU none	150	0.03	333	0
-SiLU none	150	0.03	334	0
-SiLU none	150	0.03	335	0
-SiLU none	150	0.03	336	0
-SiLU none	150	0.03	337	0
-SiLU none	150	0.03	338	0
-SiLU none	150	0.03	339	0
-SiLU none	150	0.03	340	0
-SiLU none	150	0.03	341	0
-SiLU none	150	0.03	342	0
-SiLU none	150	0.03	343	0
-SiLU none	150	0.03	344	0
-SiLU none	150	0.03	345	0
-SiLU none	150	0.03	346	0
-SiLU none	150	0.03	347	0
-SiLU none	150	0.03	348	0
-SiLU none	150	0.03	349	0
-SiLU none	150	0.03	350	0
-SiLU none	150	0.03	351	0
-SiLU none	150	0.03	352	0
-SiLU none	150	0.03	353	0
-SiLU none	150	0.03	354	0
-SiLU none	150	0.03	355	0
-SiLU none	150	0.03	356	0
-SiLU none	150	0.03	357	0
-SiLU none	150	0.03	358	0
-SiLU none	150	0.03	359	0
-SiLU none	150	0.03	360	0
-SiLU none	150	0.03	361	0
-SiLU none	150	0.03	362	0
-SiLU none	150	0.03	363	0
-SiLU none	150	0.03	364	0
-SiLU none	150	0.03	365	0
-SiLU none	150	0.03	366	0
-SiLU none	150	0.03	367	0
-SiLU none	150	0.03	368	0
-SiLU none	150	0.03	369	0
-SiLU none	150	0.03	370	0
-SiLU none	150	0.03	371	0
-SiLU none	150	0.03	372	0
-SiLU none	150	0.03	373	0
-SiLU none	150	0.03	374	0
-SiLU none	150	0.03	375	0
-SiLU none	150	0.03	376	0
-SiLU none	150	0.03	377	0
-SiLU none	150	0.03	378	0
-SiLU none	150	0.03	379	0
-SiLU none	150	0.03	380	0
-SiLU none	150	0.03	381	0
-SiLU none	150	0.03	382	0
-SiLU none	150	0.03	383	0
-SiLU none	150	0.03	384	0
-SiLU none	150	0.03	385	0
-SiLU none	150	0.03	386	0
-SiLU none	150	0.03	387	0
-SiLU none	150	0.03	388	0
-SiLU none	150	0.03	389	0
-SiLU none	150	0.03	390	0
-SiLU none	150	0.03	391	0
-SiLU none	150	0.03	392	100
-SiLU none	150	0.03	393	0
-SiLU none	150	0.03	394	0
-SiLU none	150	0.03	395	0
-SiLU none	150	0.03	396	0
-SiLU none	150	0.03	397	0
-SiLU none	150	0.03	398	0
-SiLU none	150	0.03	399	0
-SiLU none	150	0.03	400	0
-SiLU none	150	0.03	401	0
-SiLU none	150	0.03	402	0
-SiLU none	150	0.03	403	0
-SiLU none	150	0.03	404	0
-SiLU none	150	0.03	405	0
-SiLU none	150	0.03	406	100
-SiLU none	150	0.03	407	0
-SiLU none	150	0.03	408	0
-SiLU none	150	0.03	409	0
-SiLU none	150	0.03	410	72
-SiLU none	150	0.03	411	0
-SiLU none	150	0.03	412	0
-SiLU none	150	0.03	413	0
-SiLU none	150	0.03	414	100
-SiLU none	150	0.03	415	0
-SiLU none	150	0.03	416	0
-SiLU none	150	0.03	417	0
-SiLU none	150	0.03	418	0
-SiLU none	150	0.03	419	100
-SiLU none	150	0.03	420	0
-SiLU none	150	0.03	421	0
-SiLU none	150	0.03	422	0
-SiLU none	150	0.03	423	0
-SiLU none	150	0.03	424	0
-SiLU none	150	0.03	425	0
-SiLU none	150	0.03	426	0
-SiLU none	150	0.03	427	0
-SiLU none	150	0.03	428	0
-SiLU none	150	0.03	429	0
-SiLU none	150	0.03	430	0
-SiLU none	150	0.03	431	0
-SiLU none	150	0.03	432	100
-SiLU none	150	0.03	433	0
-SiLU none	150	0.03	434	0
-SiLU none	150	0.03	435	0
-SiLU none	150	0.03	436	0
-SiLU none	150	0.03	437	0
-SiLU none	150	0.03	438	0
-SiLU none	150	0.03	439	0
-SiLU none	150	0.03	440	0
-SiLU none	150	0.03	441	0
-SiLU none	150	0.03	442	0
-SiLU none	150	0.03	443	0
-SiLU none	150	0.03	444	0
-SiLU none	150	0.03	445	0
-SiLU none	150	0.03	446	0
-SiLU none	150	0.03	447	0
-SiLU none	150	0.03	448	0
-SiLU none	150	0.03	449	0
-SiLU none	150	0.03	450	0
+SiLU none	150	0.1	1	0
+SiLU none	150	0.1	2	0
+SiLU none	150	0.1	3	0
+SiLU none	150	0.1	4	0
+SiLU none	150	0.1	5	0
+SiLU none	150	0.1	6	0
+SiLU none	150	0.1	7	0
+SiLU none	150	0.1	8	2
+SiLU none	150	0.1	9	0
+SiLU none	150	0.1	10	0
+SiLU none	150	0.1	11	0
+SiLU none	150	0.1	12	0
+SiLU none	150	0.1	13	0
+SiLU none	150	0.1	14	0
+SiLU none	150	0.1	15	0
+SiLU none	150	0.1	16	0
+SiLU none	150	0.1	17	0
+SiLU none	150	0.1	18	0
+SiLU none	150	0.1	19	0
+SiLU none	150	0.1	20	0
+SiLU none	150	0.1	21	0
+SiLU none	150	0.1	22	0
+SiLU none	150	0.1	23	0
+SiLU none	150	0.1	24	25
+SiLU none	150	0.1	25	0
+SiLU none	150	0.1	26	0
+SiLU none	150	0.1	27	0
+SiLU none	150	0.1	28	0
+SiLU none	150	0.1	29	0
+SiLU none	150	0.1	30	0
+SiLU none	150	0.1	31	0
+SiLU none	150	0.1	32	0
+SiLU none	150	0.1	33	0
+SiLU none	150	0.1	34	0
+SiLU none	150	0.1	35	0
+SiLU none	150	0.1	36	0
+SiLU none	150	0.1	37	0
+SiLU none	150	0.1	38	0
+SiLU none	150	0.1	39	1
+SiLU none	150	0.1	40	0
+SiLU none	150	0.1	41	0
+SiLU none	150	0.1	42	0
+SiLU none	150	0.1	43	0
+SiLU none	150	0.1	44	0
+SiLU none	150	0.1	45	0
+SiLU none	150	0.1	46	0
+SiLU none	150	0.1	47	0
+SiLU none	150	0.1	48	0
+SiLU none	150	0.1	49	0
+SiLU none	150	0.1	50	0
+SiLU none	150	0.1	51	0
+SiLU none	150	0.1	52	0
+SiLU none	150	0.1	53	0
+SiLU none	150	0.1	54	0
+SiLU none	150	0.1	55	0
+SiLU none	150	0.1	56	0
+SiLU none	150	0.1	57	0
+SiLU none	150	0.1	58	0
+SiLU none	150	0.1	59	0
+SiLU none	150	0.1	60	0
+SiLU none	150	0.1	61	0
+SiLU none	150	0.1	62	0
+SiLU none	150	0.1	63	0
+SiLU none	150	0.1	64	0
+SiLU none	150	0.1	65	0
+SiLU none	150	0.1	66	100
+SiLU none	150	0.1	67	0
+SiLU none	150	0.1	68	0
+SiLU none	150	0.1	69	0
+SiLU none	150	0.1	70	0
+SiLU none	150	0.1	71	0
+SiLU none	150	0.1	72	0
+SiLU none	150	0.1	73	0
+SiLU none	150	0.1	74	0
+SiLU none	150	0.1	75	0
+SiLU none	150	0.1	76	0
+SiLU none	150	0.1	77	0
+SiLU none	150	0.1	78	0
+SiLU none	150	0.1	79	0
+SiLU none	150	0.1	80	0
+SiLU none	150	0.1	81	0
+SiLU none	150	0.1	82	0
+SiLU none	150	0.1	83	0
+SiLU none	150	0.1	84	100
+SiLU none	150	0.1	85	0
+SiLU none	150	0.1	86	0
+SiLU none	150	0.1	87	0
+SiLU none	150	0.1	88	0
+SiLU none	150	0.1	89	0
+SiLU none	150	0.1	90	0
+SiLU none	150	0.1	91	0
+SiLU none	150	0.1	92	0
+SiLU none	150	0.1	93	0
+SiLU none	150	0.1	94	0
+SiLU none	150	0.1	95	0
+SiLU none	150	0.1	96	0
+SiLU none	150	0.1	97	0
+SiLU none	150	0.1	98	13
+SiLU none	150	0.1	99	100
+SiLU none	150	0.1	100	0
+SiLU none	150	0.1	101	0
+SiLU none	150	0.1	102	0
+SiLU none	150	0.1	103	0
+SiLU none	150	0.1	104	0
+SiLU none	150	0.1	105	0
+SiLU none	150	0.1	106	0
+SiLU none	150	0.1	107	0
+SiLU none	150	0.1	108	0
+SiLU none	150	0.1	109	0
+SiLU none	150	0.1	110	1
+SiLU none	150	0.1	111	0
+SiLU none	150	0.1	112	100
+SiLU none	150	0.1	113	100
+SiLU none	150	0.1	114	0
+SiLU none	150	0.1	115	0
+SiLU none	150	0.1	116	0
+SiLU none	150	0.1	117	0
+SiLU none	150	0.1	118	0
+SiLU none	150	0.1	119	0
+SiLU none	150	0.1	120	0
+SiLU none	150	0.1	121	0
+SiLU none	150	0.1	122	0
+SiLU none	150	0.1	123	0
+SiLU none	150	0.1	124	0
+SiLU none	150	0.1	125	100
+SiLU none	150	0.1	126	0
+SiLU none	150	0.1	127	0
+SiLU none	150	0.1	128	0
+SiLU none	150	0.1	129	0
+SiLU none	150	0.1	130	0
+SiLU none	150	0.1	131	0
+SiLU none	150	0.1	132	0
+SiLU none	150	0.1	133	0
+SiLU none	150	0.1	134	0
+SiLU none	150	0.1	135	0
+SiLU none	150	0.1	136	0
+SiLU none	150	0.1	137	0
+SiLU none	150	0.1	138	0
+SiLU none	150	0.1	139	0
+SiLU none	150	0.1	140	0
+SiLU none	150	0.1	141	0
+SiLU none	150	0.1	142	0
+SiLU none	150	0.1	143	0
+SiLU none	150	0.1	144	0
+SiLU none	150	0.1	145	0
+SiLU none	150	0.1	146	0
+SiLU none	150	0.1	147	0
+SiLU none	150	0.1	148	0
+SiLU none	150	0.1	149	0
+SiLU none	150	0.1	150	0
+SiLU none	150	0.1	151	0
+SiLU none	150	0.1	152	0
+SiLU none	150	0.1	153	0
+SiLU none	150	0.1	154	100
+SiLU none	150	0.1	155	0
+SiLU none	150	0.1	156	0
+SiLU none	150	0.1	157	0
+SiLU none	150	0.1	158	0
+SiLU none	150	0.1	159	0
+SiLU none	150	0.1	160	100
+SiLU none	150	0.1	161	0
+SiLU none	150	0.1	162	0
+SiLU none	150	0.1	163	0
+SiLU none	150	0.1	164	0
+SiLU none	150	0.1	165	0
+SiLU none	150	0.1	166	0
+SiLU none	150	0.1	167	0
+SiLU none	150	0.1	168	0
+SiLU none	150	0.1	169	0
+SiLU none	150	0.1	170	0
+SiLU none	150	0.1	171	0
+SiLU none	150	0.1	172	0
+SiLU none	150	0.1	173	0
+SiLU none	150	0.1	174	100
+SiLU none	150	0.1	175	0
+SiLU none	150	0.1	176	0
+SiLU none	150	0.1	177	0
+SiLU none	150	0.1	178	0
+SiLU none	150	0.1	179	0
+SiLU none	150	0.1	180	0
+SiLU none	150	0.1	181	0
+SiLU none	150	0.1	182	0
+SiLU none	150	0.1	183	0
+SiLU none	150	0.1	184	0
+SiLU none	150	0.1	185	0
+SiLU none	150	0.1	186	0
+SiLU none	150	0.1	187	0
+SiLU none	150	0.1	188	0
+SiLU none	150	0.1	189	0
+SiLU none	150	0.1	190	0
+SiLU none	150	0.1	191	0
+SiLU none	150	0.1	192	0
+SiLU none	150	0.1	193	0
+SiLU none	150	0.1	194	0
+SiLU none	150	0.1	195	0
+SiLU none	150	0.1	196	0
+SiLU none	150	0.1	197	0
+SiLU none	150	0.1	198	0
+SiLU none	150	0.1	199	0
+SiLU none	150	0.1	200	0
+SiLU none	150	0.1	201	0
+SiLU none	150	0.1	202	0
+SiLU none	150	0.1	203	0
+SiLU none	150	0.1	204	0
+SiLU none	150	0.1	205	0
+SiLU none	150	0.1	206	0
+SiLU none	150	0.1	207	0
+SiLU none	150	0.1	208	0
+SiLU none	150	0.1	209	0
+SiLU none	150	0.1	210	0
+SiLU none	150	0.1	211	0
+SiLU none	150	0.1	212	0
+SiLU none	150	0.1	213	0
+SiLU none	150	0.1	214	0
+SiLU none	150	0.1	215	0
+SiLU none	150	0.1	216	0
+SiLU none	150	0.1	217	100
+SiLU none	150	0.1	218	0
+SiLU none	150	0.1	219	0
+SiLU none	150	0.1	220	0
+SiLU none	150	0.1	221	1
+SiLU none	150	0.1	222	0
+SiLU none	150	0.1	223	0
+SiLU none	150	0.1	224	0
+SiLU none	150	0.1	225	0
+SiLU none	150	0.1	226	0
+SiLU none	150	0.1	227	0
+SiLU none	150	0.1	228	0
+SiLU none	150	0.1	229	0
+SiLU none	150	0.1	230	0
+SiLU none	150	0.1	231	0
+SiLU none	150	0.1	232	0
+SiLU none	150	0.1	233	0
+SiLU none	150	0.1	234	0
+SiLU none	150	0.1	235	0
+SiLU none	150	0.1	236	0
+SiLU none	150	0.1	237	0
+SiLU none	150	0.1	238	0
+SiLU none	150	0.1	239	100
+SiLU none	150	0.1	240	0
+SiLU none	150	0.1	241	0
+SiLU none	150	0.1	242	0
+SiLU none	150	0.1	243	2
+SiLU none	150	0.1	244	0
+SiLU none	150	0.1	245	0
+SiLU none	150	0.1	246	0
+SiLU none	150	0.1	247	0
+SiLU none	150	0.1	248	0
+SiLU none	150	0.1	249	0
+SiLU none	150	0.1	250	0
+SiLU none	150	0.1	251	0
+SiLU none	150	0.1	252	0
+SiLU none	150	0.1	253	0
+SiLU none	150	0.1	254	0
+SiLU none	150	0.1	255	0
+SiLU none	150	0.1	256	0
+SiLU none	150	0.1	257	0
+SiLU none	150	0.1	258	0
+SiLU none	150	0.1	259	0
+SiLU none	150	0.1	260	0
+SiLU none	150	0.1	261	0
+SiLU none	150	0.1	262	0
+SiLU none	150	0.1	263	0
+SiLU none	150	0.1	264	0
+SiLU none	150	0.1	265	5
+SiLU none	150	0.1	266	0
+SiLU none	150	0.1	267	0
+SiLU none	150	0.1	268	0
+SiLU none	150	0.1	269	0
+SiLU none	150	0.1	270	0
+SiLU none	150	0.1	271	0
+SiLU none	150	0.1	272	0
+SiLU none	150	0.1	273	0
+SiLU none	150	0.1	274	0
+SiLU none	150	0.1	275	0
+SiLU none	150	0.1	276	0
+SiLU none	150	0.1	277	0
+SiLU none	150	0.1	278	0
+SiLU none	150	0.1	279	100
+SiLU none	150	0.1	280	0
+SiLU none	150	0.1	281	0
+SiLU none	150	0.1	282	0
+SiLU none	150	0.1	283	0
+SiLU none	150	0.1	284	0
+SiLU none	150	0.1	285	0
+SiLU none	150	0.1	286	0
+SiLU none	150	0.1	287	0
+SiLU none	150	0.1	288	0
+SiLU none	150	0.1	289	0
+SiLU none	150	0.1	290	0
+SiLU none	150	0.1	291	0
+SiLU none	150	0.1	292	0
+SiLU none	150	0.1	293	0
+SiLU none	150	0.1	294	0
+SiLU none	150	0.1	295	0
+SiLU none	150	0.1	296	0
+SiLU none	150	0.1	297	0
+SiLU none	150	0.1	298	0
+SiLU none	150	0.1	299	0
+SiLU none	150	0.1	300	0
+SiLU none	150	0.1	301	0
+SiLU none	150	0.1	302	0
+SiLU none	150	0.1	303	100
+SiLU none	150	0.1	304	100
+SiLU none	150	0.1	305	0
+SiLU none	150	0.1	306	0
+SiLU none	150	0.1	307	0
+SiLU none	150	0.1	308	0
+SiLU none	150	0.1	309	0
+SiLU none	150	0.1	310	0
+SiLU none	150	0.1	311	0
+SiLU none	150	0.1	312	0
+SiLU none	150	0.1	313	0
+SiLU none	150	0.1	314	0
+SiLU none	150	0.1	315	0
+SiLU none	150	0.1	316	0
+SiLU none	150	0.1	317	0
+SiLU none	150	0.1	318	0
+SiLU none	150	0.1	319	0
+SiLU none	150	0.1	320	0
+SiLU none	150	0.1	321	0
+SiLU none	150	0.1	322	0
+SiLU none	150	0.1	323	0
+SiLU none	150	0.1	324	14
+SiLU none	150	0.1	325	0
+SiLU none	150	0.1	326	0
+SiLU none	150	0.1	327	0
+SiLU none	150	0.1	328	0
+SiLU none	150	0.1	329	0
+SiLU none	150	0.1	330	0
+SiLU none	150	0.1	331	0
+SiLU none	150	0.1	332	0
+SiLU none	150	0.1	333	0
+SiLU none	150	0.1	334	100
+SiLU none	150	0.1	335	4
+SiLU none	150	0.1	336	0
+SiLU none	150	0.1	337	0
+SiLU none	150	0.1	338	0
+SiLU none	150	0.1	339	0
+SiLU none	150	0.1	340	0
+SiLU none	150	0.1	341	100
+SiLU none	150	0.1	342	0
+SiLU none	150	0.1	343	0
+SiLU none	150	0.1	344	100
+SiLU none	150	0.1	345	0
+SiLU none	150	0.1	346	0
+SiLU none	150	0.1	347	0
+SiLU none	150	0.1	348	0
+SiLU none	150	0.1	349	0
+SiLU none	150	0.1	350	0
+SiLU none	150	0.1	351	0
+SiLU none	150	0.1	352	0
+SiLU none	150	0.1	353	0
+SiLU none	150	0.1	354	0
+SiLU none	150	0.1	355	0
+SiLU none	150	0.1	356	0
+SiLU none	150	0.1	357	0
+SiLU none	150	0.1	358	1
+SiLU none	150	0.1	359	0
+SiLU none	150	0.1	360	0
+SiLU none	150	0.1	361	0
+SiLU none	150	0.1	362	0
+SiLU none	150	0.1	363	0
+SiLU none	150	0.1	364	0
+SiLU none	150	0.1	365	0
+SiLU none	150	0.1	366	0
+SiLU none	150	0.1	367	100
+SiLU none	150	0.1	368	0
+SiLU none	150	0.1	369	0
+SiLU none	150	0.1	370	0
+SiLU none	150	0.1	371	0
+SiLU none	150	0.1	372	0
+SiLU none	150	0.1	373	0
+SiLU none	150	0.1	374	0
+SiLU none	150	0.1	375	0
+SiLU none	150	0.1	376	0
+SiLU none	150	0.1	377	4
+SiLU none	150	0.1	378	0
+SiLU none	150	0.1	379	0
+SiLU none	150	0.1	380	0
+SiLU none	150	0.1	381	0
+SiLU none	150	0.1	382	0
+SiLU none	150	0.1	383	0
+SiLU none	150	0.1	384	0
+SiLU none	150	0.1	385	0
+SiLU none	150	0.1	386	0
+SiLU none	150	0.1	387	0
+SiLU none	150	0.1	388	0
+SiLU none	150	0.1	389	0
+SiLU none	150	0.1	390	100
+SiLU none	150	0.1	391	0
+SiLU none	150	0.1	392	0
+SiLU none	150	0.1	393	0
+SiLU none	150	0.1	394	0
+SiLU none	150	0.1	395	0
+SiLU none	150	0.1	396	0
+SiLU none	150	0.1	397	0
+SiLU none	150	0.1	398	0
+SiLU none	150	0.1	399	0
+SiLU none	150	0.1	400	0
+SiLU none	150	0.1	401	0
+SiLU none	150	0.1	402	0
+SiLU none	150	0.1	403	0
+SiLU none	150	0.1	404	0
+SiLU none	150	0.1	405	100
+SiLU none	150	0.1	406	2
+SiLU none	150	0.1	407	0
+SiLU none	150	0.1	408	0
+SiLU none	150	0.1	409	100
+SiLU none	150	0.1	410	0
+SiLU none	150	0.1	411	100
+SiLU none	150	0.1	412	0
+SiLU none	150	0.1	413	0
+SiLU none	150	0.1	414	0
+SiLU none	150	0.1	415	0
+SiLU none	150	0.1	416	0
+SiLU none	150	0.1	417	0
+SiLU none	150	0.1	418	0
+SiLU none	150	0.1	419	0
+SiLU none	150	0.1	420	0
+SiLU none	150	0.1	421	0
+SiLU none	150	0.1	422	0
+SiLU none	150	0.1	423	0
+SiLU none	150	0.1	424	0
+SiLU none	150	0.1	425	0
+SiLU none	150	0.1	426	0
+SiLU none	150	0.1	427	0
+SiLU none	150	0.1	428	0
+SiLU none	150	0.1	429	0
+SiLU none	150	0.1	430	0
+SiLU none	150	0.1	431	0
+SiLU none	150	0.1	432	0
+SiLU none	150	0.1	433	0
+SiLU none	150	0.1	434	0
+SiLU none	150	0.1	435	0
+SiLU none	150	0.1	436	0
+SiLU none	150	0.1	437	0
+SiLU none	150	0.1	438	0
+SiLU none	150	0.1	439	0
+SiLU none	150	0.1	440	0
+SiLU none	150	0.1	441	0
+SiLU none	150	0.1	442	0
+SiLU none	150	0.1	443	0
+SiLU none	150	0.1	444	0
+SiLU none	150	0.1	445	0
+SiLU none	150	0.1	446	0
+SiLU none	150	0.1	447	0
+SiLU none	150	0.1	448	0
+SiLU none	150	0.1	449	0
+SiLU none	150	0.1	450	0
 SiLU none	200	0.03	1	0
 SiLU none	200	0.03	2	0
 SiLU none	200	0.03	3	0
@@ -5400,456 +5400,456 @@ SiLU none	300	0.01	447	0
 SiLU none	300	0.01	448	0
 SiLU none	300	0.01	449	0
 SiLU none	300	0.01	450	0
-SiLU fixed 1	50	0.03	1	0
-SiLU fixed 1	50	0.03	2	0
-SiLU fixed 1	50	0.03	3	100
-SiLU fixed 1	50	0.03	4	0
-SiLU fixed 1	50	0.03	5	0
-SiLU fixed 1	50	0.03	6	0
-SiLU fixed 1	50	0.03	7	0
-SiLU fixed 1	50	0.03	8	0
-SiLU fixed 1	50	0.03	9	100
-SiLU fixed 1	50	0.03	10	0
-SiLU fixed 1	50	0.03	11	0
-SiLU fixed 1	50	0.03	12	100
-SiLU fixed 1	50	0.03	13	0
-SiLU fixed 1	50	0.03	14	0
-SiLU fixed 1	50	0.03	15	0
-SiLU fixed 1	50	0.03	16	100
-SiLU fixed 1	50	0.03	17	100
-SiLU fixed 1	50	0.03	18	0
-SiLU fixed 1	50	0.03	19	0
-SiLU fixed 1	50	0.03	20	0
-SiLU fixed 1	50	0.03	21	0
-SiLU fixed 1	50	0.03	22	0
-SiLU fixed 1	50	0.03	23	0
-SiLU fixed 1	50	0.03	24	0
-SiLU fixed 1	50	0.03	25	0
-SiLU fixed 1	50	0.03	26	0
-SiLU fixed 1	50	0.03	27	0
-SiLU fixed 1	50	0.03	28	0
-SiLU fixed 1	50	0.03	29	0
-SiLU fixed 1	50	0.03	30	0
-SiLU fixed 1	50	0.03	31	0
-SiLU fixed 1	50	0.03	32	100
-SiLU fixed 1	50	0.03	33	0
-SiLU fixed 1	50	0.03	34	0
-SiLU fixed 1	50	0.03	35	1
-SiLU fixed 1	50	0.03	36	0
-SiLU fixed 1	50	0.03	37	0
-SiLU fixed 1	50	0.03	38	0
-SiLU fixed 1	50	0.03	39	0
-SiLU fixed 1	50	0.03	40	0
-SiLU fixed 1	50	0.03	41	0
-SiLU fixed 1	50	0.03	42	0
-SiLU fixed 1	50	0.03	43	0
-SiLU fixed 1	50	0.03	44	0
-SiLU fixed 1	50	0.03	45	0
-SiLU fixed 1	50	0.03	46	0
-SiLU fixed 1	50	0.03	47	0
-SiLU fixed 1	50	0.03	48	0
-SiLU fixed 1	50	0.03	49	3
-SiLU fixed 1	50	0.03	50	0
-SiLU fixed 1	50	0.03	51	0
-SiLU fixed 1	50	0.03	52	0
-SiLU fixed 1	50	0.03	53	0
-SiLU fixed 1	50	0.03	54	0
-SiLU fixed 1	50	0.03	55	0
-SiLU fixed 1	50	0.03	56	0
-SiLU fixed 1	50	0.03	57	100
-SiLU fixed 1	50	0.03	58	0
-SiLU fixed 1	50	0.03	59	0
-SiLU fixed 1	50	0.03	60	0
-SiLU fixed 1	50	0.03	61	0
-SiLU fixed 1	50	0.03	62	100
-SiLU fixed 1	50	0.03	63	0
-SiLU fixed 1	50	0.03	64	0
-SiLU fixed 1	50	0.03	65	0
-SiLU fixed 1	50	0.03	66	0
-SiLU fixed 1	50	0.03	67	0
-SiLU fixed 1	50	0.03	68	0
-SiLU fixed 1	50	0.03	69	0
-SiLU fixed 1	50	0.03	70	0
-SiLU fixed 1	50	0.03	71	0
-SiLU fixed 1	50	0.03	72	0
-SiLU fixed 1	50	0.03	73	100
-SiLU fixed 1	50	0.03	74	11
-SiLU fixed 1	50	0.03	75	0
-SiLU fixed 1	50	0.03	76	0
-SiLU fixed 1	50	0.03	77	100
-SiLU fixed 1	50	0.03	78	0
-SiLU fixed 1	50	0.03	79	4
-SiLU fixed 1	50	0.03	80	0
-SiLU fixed 1	50	0.03	81	0
-SiLU fixed 1	50	0.03	82	0
-SiLU fixed 1	50	0.03	83	0
-SiLU fixed 1	50	0.03	84	0
-SiLU fixed 1	50	0.03	85	0
-SiLU fixed 1	50	0.03	86	100
-SiLU fixed 1	50	0.03	87	0
-SiLU fixed 1	50	0.03	88	0
-SiLU fixed 1	50	0.03	89	0
-SiLU fixed 1	50	0.03	90	100
-SiLU fixed 1	50	0.03	91	0
-SiLU fixed 1	50	0.03	92	0
-SiLU fixed 1	50	0.03	93	0
-SiLU fixed 1	50	0.03	94	0
-SiLU fixed 1	50	0.03	95	0
-SiLU fixed 1	50	0.03	96	0
-SiLU fixed 1	50	0.03	97	0
-SiLU fixed 1	50	0.03	98	52
-SiLU fixed 1	50	0.03	99	9
-SiLU fixed 1	50	0.03	100	0
-SiLU fixed 1	50	0.03	101	0
-SiLU fixed 1	50	0.03	102	0
-SiLU fixed 1	50	0.03	103	0
-SiLU fixed 1	50	0.03	104	0
-SiLU fixed 1	50	0.03	105	0
-SiLU fixed 1	50	0.03	106	100
-SiLU fixed 1	50	0.03	107	0
-SiLU fixed 1	50	0.03	108	0
-SiLU fixed 1	50	0.03	109	0
-SiLU fixed 1	50	0.03	110	0
-SiLU fixed 1	50	0.03	111	100
-SiLU fixed 1	50	0.03	112	100
-SiLU fixed 1	50	0.03	113	0
-SiLU fixed 1	50	0.03	114	0
-SiLU fixed 1	50	0.03	115	0
-SiLU fixed 1	50	0.03	116	0
-SiLU fixed 1	50	0.03	117	0
-SiLU fixed 1	50	0.03	118	100
-SiLU fixed 1	50	0.03	119	0
-SiLU fixed 1	50	0.03	120	0
-SiLU fixed 1	50	0.03	121	0
-SiLU fixed 1	50	0.03	122	0
-SiLU fixed 1	50	0.03	123	0
-SiLU fixed 1	50	0.03	124	100
-SiLU fixed 1	50	0.03	125	0
-SiLU fixed 1	50	0.03	126	0
-SiLU fixed 1	50	0.03	127	0
-SiLU fixed 1	50	0.03	128	100
-SiLU fixed 1	50	0.03	129	0
-SiLU fixed 1	50	0.03	130	0
-SiLU fixed 1	50	0.03	131	0
-SiLU fixed 1	50	0.03	132	100
-SiLU fixed 1	50	0.03	133	100
-SiLU fixed 1	50	0.03	134	0
-SiLU fixed 1	50	0.03	135	0
-SiLU fixed 1	50	0.03	136	0
-SiLU fixed 1	50	0.03	137	0
-SiLU fixed 1	50	0.03	138	5
-SiLU fixed 1	50	0.03	139	0
-SiLU fixed 1	50	0.03	140	0
-SiLU fixed 1	50	0.03	141	3
-SiLU fixed 1	50	0.03	142	0
-SiLU fixed 1	50	0.03	143	0
-SiLU fixed 1	50	0.03	144	0
-SiLU fixed 1	50	0.03	145	0
-SiLU fixed 1	50	0.03	146	0
-SiLU fixed 1	50	0.03	147	0
-SiLU fixed 1	50	0.03	148	0
-SiLU fixed 1	50	0.03	149	0
-SiLU fixed 1	50	0.03	150	0
-SiLU fixed 1	50	0.03	151	0
-SiLU fixed 1	50	0.03	152	100
-SiLU fixed 1	50	0.03	153	0
-SiLU fixed 1	50	0.03	154	0
-SiLU fixed 1	50	0.03	155	0
-SiLU fixed 1	50	0.03	156	100
-SiLU fixed 1	50	0.03	157	0
-SiLU fixed 1	50	0.03	158	0
-SiLU fixed 1	50	0.03	159	0
-SiLU fixed 1	50	0.03	160	0
-SiLU fixed 1	50	0.03	161	0
-SiLU fixed 1	50	0.03	162	0
-SiLU fixed 1	50	0.03	163	100
-SiLU fixed 1	50	0.03	164	0
-SiLU fixed 1	50	0.03	165	0
-SiLU fixed 1	50	0.03	166	0
-SiLU fixed 1	50	0.03	167	0
-SiLU fixed 1	50	0.03	168	0
-SiLU fixed 1	50	0.03	169	0
-SiLU fixed 1	50	0.03	170	0
-SiLU fixed 1	50	0.03	171	0
-SiLU fixed 1	50	0.03	172	0
-SiLU fixed 1	50	0.03	173	0
-SiLU fixed 1	50	0.03	174	10
-SiLU fixed 1	50	0.03	175	0
-SiLU fixed 1	50	0.03	176	0
-SiLU fixed 1	50	0.03	177	1
-SiLU fixed 1	50	0.03	178	0
-SiLU fixed 1	50	0.03	179	0
-SiLU fixed 1	50	0.03	180	100
-SiLU fixed 1	50	0.03	181	0
-SiLU fixed 1	50	0.03	182	0
-SiLU fixed 1	50	0.03	183	0
-SiLU fixed 1	50	0.03	184	0
-SiLU fixed 1	50	0.03	185	100
-SiLU fixed 1	50	0.03	186	100
-SiLU fixed 1	50	0.03	187	0
-SiLU fixed 1	50	0.03	188	0
-SiLU fixed 1	50	0.03	189	0
-SiLU fixed 1	50	0.03	190	1
-SiLU fixed 1	50	0.03	191	0
-SiLU fixed 1	50	0.03	192	0
-SiLU fixed 1	50	0.03	193	3
-SiLU fixed 1	50	0.03	194	0
-SiLU fixed 1	50	0.03	195	0
-SiLU fixed 1	50	0.03	196	0
-SiLU fixed 1	50	0.03	197	0
-SiLU fixed 1	50	0.03	198	0
-SiLU fixed 1	50	0.03	199	0
-SiLU fixed 1	50	0.03	200	0
-SiLU fixed 1	50	0.03	201	0
-SiLU fixed 1	50	0.03	202	0
-SiLU fixed 1	50	0.03	203	0
-SiLU fixed 1	50	0.03	204	0
-SiLU fixed 1	50	0.03	205	0
-SiLU fixed 1	50	0.03	206	0
-SiLU fixed 1	50	0.03	207	0
-SiLU fixed 1	50	0.03	208	0
-SiLU fixed 1	50	0.03	209	100
-SiLU fixed 1	50	0.03	210	0
-SiLU fixed 1	50	0.03	211	0
-SiLU fixed 1	50	0.03	212	0
-SiLU fixed 1	50	0.03	213	100
-SiLU fixed 1	50	0.03	214	0
-SiLU fixed 1	50	0.03	215	0
-SiLU fixed 1	50	0.03	216	0
-SiLU fixed 1	50	0.03	217	0
-SiLU fixed 1	50	0.03	218	0
-SiLU fixed 1	50	0.03	219	0
-SiLU fixed 1	50	0.03	220	0
-SiLU fixed 1	50	0.03	221	0
-SiLU fixed 1	50	0.03	222	0
-SiLU fixed 1	50	0.03	223	0
-SiLU fixed 1	50	0.03	224	0
-SiLU fixed 1	50	0.03	225	0
-SiLU fixed 1	50	0.03	226	0
-SiLU fixed 1	50	0.03	227	0
-SiLU fixed 1	50	0.03	228	0
-SiLU fixed 1	50	0.03	229	0
-SiLU fixed 1	50	0.03	230	0
-SiLU fixed 1	50	0.03	231	0
-SiLU fixed 1	50	0.03	232	0
-SiLU fixed 1	50	0.03	233	0
-SiLU fixed 1	50	0.03	234	0
-SiLU fixed 1	50	0.03	235	100
-SiLU fixed 1	50	0.03	236	100
-SiLU fixed 1	50	0.03	237	0
-SiLU fixed 1	50	0.03	238	0
-SiLU fixed 1	50	0.03	239	0
-SiLU fixed 1	50	0.03	240	0
-SiLU fixed 1	50	0.03	241	0
-SiLU fixed 1	50	0.03	242	0
-SiLU fixed 1	50	0.03	243	0
-SiLU fixed 1	50	0.03	244	0
-SiLU fixed 1	50	0.03	245	0
-SiLU fixed 1	50	0.03	246	0
-SiLU fixed 1	50	0.03	247	100
-SiLU fixed 1	50	0.03	248	0
-SiLU fixed 1	50	0.03	249	0
-SiLU fixed 1	50	0.03	250	0
-SiLU fixed 1	50	0.03	251	0
-SiLU fixed 1	50	0.03	252	0
-SiLU fixed 1	50	0.03	253	0
-SiLU fixed 1	50	0.03	254	0
-SiLU fixed 1	50	0.03	255	88
-SiLU fixed 1	50	0.03	256	0
-SiLU fixed 1	50	0.03	257	0
-SiLU fixed 1	50	0.03	258	0
-SiLU fixed 1	50	0.03	259	0
-SiLU fixed 1	50	0.03	260	0
-SiLU fixed 1	50	0.03	261	0
-SiLU fixed 1	50	0.03	262	0
-SiLU fixed 1	50	0.03	263	0
-SiLU fixed 1	50	0.03	264	0
-SiLU fixed 1	50	0.03	265	0
-SiLU fixed 1	50	0.03	266	0
-SiLU fixed 1	50	0.03	267	100
-SiLU fixed 1	50	0.03	268	0
-SiLU fixed 1	50	0.03	269	0
-SiLU fixed 1	50	0.03	270	0
-SiLU fixed 1	50	0.03	271	100
-SiLU fixed 1	50	0.03	272	0
-SiLU fixed 1	50	0.03	273	0
-SiLU fixed 1	50	0.03	274	100
-SiLU fixed 1	50	0.03	275	0
-SiLU fixed 1	50	0.03	276	0
-SiLU fixed 1	50	0.03	277	0
-SiLU fixed 1	50	0.03	278	0
-SiLU fixed 1	50	0.03	279	0
-SiLU fixed 1	50	0.03	280	0
-SiLU fixed 1	50	0.03	281	100
-SiLU fixed 1	50	0.03	282	0
-SiLU fixed 1	50	0.03	283	0
-SiLU fixed 1	50	0.03	284	0
-SiLU fixed 1	50	0.03	285	0
-SiLU fixed 1	50	0.03	286	0
-SiLU fixed 1	50	0.03	287	0
-SiLU fixed 1	50	0.03	288	0
-SiLU fixed 1	50	0.03	289	0
-SiLU fixed 1	50	0.03	290	0
-SiLU fixed 1	50	0.03	291	0
-SiLU fixed 1	50	0.03	292	0
-SiLU fixed 1	50	0.03	293	0
-SiLU fixed 1	50	0.03	294	0
-SiLU fixed 1	50	0.03	295	0
-SiLU fixed 1	50	0.03	296	100
-SiLU fixed 1	50	0.03	297	0
-SiLU fixed 1	50	0.03	298	0
-SiLU fixed 1	50	0.03	299	100
-SiLU fixed 1	50	0.03	300	0
-SiLU fixed 1	50	0.03	301	0
-SiLU fixed 1	50	0.03	302	0
-SiLU fixed 1	50	0.03	303	0
-SiLU fixed 1	50	0.03	304	0
-SiLU fixed 1	50	0.03	305	0
-SiLU fixed 1	50	0.03	306	100
-SiLU fixed 1	50	0.03	307	0
-SiLU fixed 1	50	0.03	308	100
-SiLU fixed 1	50	0.03	309	0
-SiLU fixed 1	50	0.03	310	0
-SiLU fixed 1	50	0.03	311	0
-SiLU fixed 1	50	0.03	312	0
-SiLU fixed 1	50	0.03	313	0
-SiLU fixed 1	50	0.03	314	0
-SiLU fixed 1	50	0.03	315	100
-SiLU fixed 1	50	0.03	316	8
-SiLU fixed 1	50	0.03	317	0
-SiLU fixed 1	50	0.03	318	0
-SiLU fixed 1	50	0.03	319	0
-SiLU fixed 1	50	0.03	320	0
-SiLU fixed 1	50	0.03	321	0
-SiLU fixed 1	50	0.03	322	0
-SiLU fixed 1	50	0.03	323	0
-SiLU fixed 1	50	0.03	324	0
-SiLU fixed 1	50	0.03	325	0
-SiLU fixed 1	50	0.03	326	100
-SiLU fixed 1	50	0.03	327	100
-SiLU fixed 1	50	0.03	328	1
-SiLU fixed 1	50	0.03	329	0
-SiLU fixed 1	50	0.03	330	100
-SiLU fixed 1	50	0.03	331	0
-SiLU fixed 1	50	0.03	332	0
-SiLU fixed 1	50	0.03	333	0
-SiLU fixed 1	50	0.03	334	0
-SiLU fixed 1	50	0.03	335	0
-SiLU fixed 1	50	0.03	336	0
-SiLU fixed 1	50	0.03	337	0
-SiLU fixed 1	50	0.03	338	0
-SiLU fixed 1	50	0.03	339	0
-SiLU fixed 1	50	0.03	340	0
-SiLU fixed 1	50	0.03	341	0
-SiLU fixed 1	50	0.03	342	0
-SiLU fixed 1	50	0.03	343	0
-SiLU fixed 1	50	0.03	344	0
-SiLU fixed 1	50	0.03	345	0
-SiLU fixed 1	50	0.03	346	0
-SiLU fixed 1	50	0.03	347	0
-SiLU fixed 1	50	0.03	348	100
-SiLU fixed 1	50	0.03	349	100
-SiLU fixed 1	50	0.03	350	2
-SiLU fixed 1	50	0.03	351	0
-SiLU fixed 1	50	0.03	352	37
-SiLU fixed 1	50	0.03	353	0
-SiLU fixed 1	50	0.03	354	100
-SiLU fixed 1	50	0.03	355	0
-SiLU fixed 1	50	0.03	356	0
-SiLU fixed 1	50	0.03	357	0
-SiLU fixed 1	50	0.03	358	0
-SiLU fixed 1	50	0.03	359	100
-SiLU fixed 1	50	0.03	360	0
-SiLU fixed 1	50	0.03	361	11
-SiLU fixed 1	50	0.03	362	100
-SiLU fixed 1	50	0.03	363	3
-SiLU fixed 1	50	0.03	364	0
-SiLU fixed 1	50	0.03	365	0
-SiLU fixed 1	50	0.03	366	0
-SiLU fixed 1	50	0.03	367	0
-SiLU fixed 1	50	0.03	368	0
-SiLU fixed 1	50	0.03	369	0
-SiLU fixed 1	50	0.03	370	0
-SiLU fixed 1	50	0.03	371	0
-SiLU fixed 1	50	0.03	372	0
-SiLU fixed 1	50	0.03	373	100
-SiLU fixed 1	50	0.03	374	0
-SiLU fixed 1	50	0.03	375	0
-SiLU fixed 1	50	0.03	376	0
-SiLU fixed 1	50	0.03	377	0
-SiLU fixed 1	50	0.03	378	100
-SiLU fixed 1	50	0.03	379	0
-SiLU fixed 1	50	0.03	380	0
-SiLU fixed 1	50	0.03	381	0
-SiLU fixed 1	50	0.03	382	0
-SiLU fixed 1	50	0.03	383	0
-SiLU fixed 1	50	0.03	384	0
-SiLU fixed 1	50	0.03	385	0
-SiLU fixed 1	50	0.03	386	100
-SiLU fixed 1	50	0.03	387	100
-SiLU fixed 1	50	0.03	388	0
-SiLU fixed 1	50	0.03	389	100
-SiLU fixed 1	50	0.03	390	0
-SiLU fixed 1	50	0.03	391	0
-SiLU fixed 1	50	0.03	392	0
-SiLU fixed 1	50	0.03	393	0
-SiLU fixed 1	50	0.03	394	0
-SiLU fixed 1	50	0.03	395	0
-SiLU fixed 1	50	0.03	396	0
-SiLU fixed 1	50	0.03	397	0
-SiLU fixed 1	50	0.03	398	0
-SiLU fixed 1	50	0.03	399	100
-SiLU fixed 1	50	0.03	400	0
-SiLU fixed 1	50	0.03	401	0
-SiLU fixed 1	50	0.03	402	0
-SiLU fixed 1	50	0.03	403	0
-SiLU fixed 1	50	0.03	404	0
-SiLU fixed 1	50	0.03	405	1
-SiLU fixed 1	50	0.03	406	0
-SiLU fixed 1	50	0.03	407	0
-SiLU fixed 1	50	0.03	408	0
-SiLU fixed 1	50	0.03	409	0
-SiLU fixed 1	50	0.03	410	100
-SiLU fixed 1	50	0.03	411	0
-SiLU fixed 1	50	0.03	412	0
-SiLU fixed 1	50	0.03	413	0
-SiLU fixed 1	50	0.03	414	0
-SiLU fixed 1	50	0.03	415	0
-SiLU fixed 1	50	0.03	416	0
-SiLU fixed 1	50	0.03	417	4
-SiLU fixed 1	50	0.03	418	0
-SiLU fixed 1	50	0.03	419	0
-SiLU fixed 1	50	0.03	420	0
-SiLU fixed 1	50	0.03	421	0
-SiLU fixed 1	50	0.03	422	0
-SiLU fixed 1	50	0.03	423	0
-SiLU fixed 1	50	0.03	424	100
-SiLU fixed 1	50	0.03	425	0
-SiLU fixed 1	50	0.03	426	0
-SiLU fixed 1	50	0.03	427	0
-SiLU fixed 1	50	0.03	428	0
-SiLU fixed 1	50	0.03	429	0
-SiLU fixed 1	50	0.03	430	0
-SiLU fixed 1	50	0.03	431	0
-SiLU fixed 1	50	0.03	432	0
-SiLU fixed 1	50	0.03	433	0
-SiLU fixed 1	50	0.03	434	0
-SiLU fixed 1	50	0.03	435	0
-SiLU fixed 1	50	0.03	436	0
-SiLU fixed 1	50	0.03	437	0
-SiLU fixed 1	50	0.03	438	0
-SiLU fixed 1	50	0.03	439	0
-SiLU fixed 1	50	0.03	440	8
-SiLU fixed 1	50	0.03	441	0
-SiLU fixed 1	50	0.03	442	0
-SiLU fixed 1	50	0.03	443	0
-SiLU fixed 1	50	0.03	444	0
-SiLU fixed 1	50	0.03	445	0
-SiLU fixed 1	50	0.03	446	0
-SiLU fixed 1	50	0.03	447	0
-SiLU fixed 1	50	0.03	448	0
-SiLU fixed 1	50	0.03	449	100
-SiLU fixed 1	50	0.03	450	0
+SiLU fixed 1	50	0.01	1	0
+SiLU fixed 1	50	0.01	2	0
+SiLU fixed 1	50	0.01	3	100
+SiLU fixed 1	50	0.01	4	0
+SiLU fixed 1	50	0.01	5	100
+SiLU fixed 1	50	0.01	6	0
+SiLU fixed 1	50	0.01	7	0
+SiLU fixed 1	50	0.01	8	0
+SiLU fixed 1	50	0.01	9	100
+SiLU fixed 1	50	0.01	10	0
+SiLU fixed 1	50	0.01	11	0
+SiLU fixed 1	50	0.01	12	0
+SiLU fixed 1	50	0.01	13	0
+SiLU fixed 1	50	0.01	14	0
+SiLU fixed 1	50	0.01	15	0
+SiLU fixed 1	50	0.01	16	0
+SiLU fixed 1	50	0.01	17	0
+SiLU fixed 1	50	0.01	18	0
+SiLU fixed 1	50	0.01	19	100
+SiLU fixed 1	50	0.01	20	0
+SiLU fixed 1	50	0.01	21	100
+SiLU fixed 1	50	0.01	22	0
+SiLU fixed 1	50	0.01	23	0
+SiLU fixed 1	50	0.01	24	0
+SiLU fixed 1	50	0.01	25	0
+SiLU fixed 1	50	0.01	26	0
+SiLU fixed 1	50	0.01	27	0
+SiLU fixed 1	50	0.01	28	0
+SiLU fixed 1	50	0.01	29	100
+SiLU fixed 1	50	0.01	30	0
+SiLU fixed 1	50	0.01	31	0
+SiLU fixed 1	50	0.01	32	100
+SiLU fixed 1	50	0.01	33	100
+SiLU fixed 1	50	0.01	34	0
+SiLU fixed 1	50	0.01	35	0
+SiLU fixed 1	50	0.01	36	0
+SiLU fixed 1	50	0.01	37	1
+SiLU fixed 1	50	0.01	38	0
+SiLU fixed 1	50	0.01	39	0
+SiLU fixed 1	50	0.01	40	0
+SiLU fixed 1	50	0.01	41	0
+SiLU fixed 1	50	0.01	42	0
+SiLU fixed 1	50	0.01	43	0
+SiLU fixed 1	50	0.01	44	0
+SiLU fixed 1	50	0.01	45	0
+SiLU fixed 1	50	0.01	46	0
+SiLU fixed 1	50	0.01	47	0
+SiLU fixed 1	50	0.01	48	0
+SiLU fixed 1	50	0.01	49	0
+SiLU fixed 1	50	0.01	50	0
+SiLU fixed 1	50	0.01	51	0
+SiLU fixed 1	50	0.01	52	0
+SiLU fixed 1	50	0.01	53	0
+SiLU fixed 1	50	0.01	54	0
+SiLU fixed 1	50	0.01	55	0
+SiLU fixed 1	50	0.01	56	0
+SiLU fixed 1	50	0.01	57	0
+SiLU fixed 1	50	0.01	58	0
+SiLU fixed 1	50	0.01	59	0
+SiLU fixed 1	50	0.01	60	0
+SiLU fixed 1	50	0.01	61	0
+SiLU fixed 1	50	0.01	62	100
+SiLU fixed 1	50	0.01	63	0
+SiLU fixed 1	50	0.01	64	0
+SiLU fixed 1	50	0.01	65	100
+SiLU fixed 1	50	0.01	66	100
+SiLU fixed 1	50	0.01	67	0
+SiLU fixed 1	50	0.01	68	100
+SiLU fixed 1	50	0.01	69	0
+SiLU fixed 1	50	0.01	70	0
+SiLU fixed 1	50	0.01	71	0
+SiLU fixed 1	50	0.01	72	0
+SiLU fixed 1	50	0.01	73	1
+SiLU fixed 1	50	0.01	74	100
+SiLU fixed 1	50	0.01	75	0
+SiLU fixed 1	50	0.01	76	0
+SiLU fixed 1	50	0.01	77	100
+SiLU fixed 1	50	0.01	78	0
+SiLU fixed 1	50	0.01	79	0
+SiLU fixed 1	50	0.01	80	100
+SiLU fixed 1	50	0.01	81	0
+SiLU fixed 1	50	0.01	82	0
+SiLU fixed 1	50	0.01	83	0
+SiLU fixed 1	50	0.01	84	0
+SiLU fixed 1	50	0.01	85	0
+SiLU fixed 1	50	0.01	86	0
+SiLU fixed 1	50	0.01	87	0
+SiLU fixed 1	50	0.01	88	0
+SiLU fixed 1	50	0.01	89	100
+SiLU fixed 1	50	0.01	90	0
+SiLU fixed 1	50	0.01	91	0
+SiLU fixed 1	50	0.01	92	0
+SiLU fixed 1	50	0.01	93	0
+SiLU fixed 1	50	0.01	94	0
+SiLU fixed 1	50	0.01	95	100
+SiLU fixed 1	50	0.01	96	0
+SiLU fixed 1	50	0.01	97	100
+SiLU fixed 1	50	0.01	98	100
+SiLU fixed 1	50	0.01	99	0
+SiLU fixed 1	50	0.01	100	0
+SiLU fixed 1	50	0.01	101	0
+SiLU fixed 1	50	0.01	102	0
+SiLU fixed 1	50	0.01	103	0
+SiLU fixed 1	50	0.01	104	0
+SiLU fixed 1	50	0.01	105	0
+SiLU fixed 1	50	0.01	106	100
+SiLU fixed 1	50	0.01	107	0
+SiLU fixed 1	50	0.01	108	100
+SiLU fixed 1	50	0.01	109	0
+SiLU fixed 1	50	0.01	110	0
+SiLU fixed 1	50	0.01	111	0
+SiLU fixed 1	50	0.01	112	100
+SiLU fixed 1	50	0.01	113	15
+SiLU fixed 1	50	0.01	114	100
+SiLU fixed 1	50	0.01	115	0
+SiLU fixed 1	50	0.01	116	0
+SiLU fixed 1	50	0.01	117	100
+SiLU fixed 1	50	0.01	118	0
+SiLU fixed 1	50	0.01	119	0
+SiLU fixed 1	50	0.01	120	100
+SiLU fixed 1	50	0.01	121	0
+SiLU fixed 1	50	0.01	122	100
+SiLU fixed 1	50	0.01	123	0
+SiLU fixed 1	50	0.01	124	0
+SiLU fixed 1	50	0.01	125	0
+SiLU fixed 1	50	0.01	126	0
+SiLU fixed 1	50	0.01	127	0
+SiLU fixed 1	50	0.01	128	0
+SiLU fixed 1	50	0.01	129	0
+SiLU fixed 1	50	0.01	130	100
+SiLU fixed 1	50	0.01	131	0
+SiLU fixed 1	50	0.01	132	100
+SiLU fixed 1	50	0.01	133	0
+SiLU fixed 1	50	0.01	134	7
+SiLU fixed 1	50	0.01	135	0
+SiLU fixed 1	50	0.01	136	0
+SiLU fixed 1	50	0.01	137	0
+SiLU fixed 1	50	0.01	138	0
+SiLU fixed 1	50	0.01	139	0
+SiLU fixed 1	50	0.01	140	0
+SiLU fixed 1	50	0.01	141	0
+SiLU fixed 1	50	0.01	142	0
+SiLU fixed 1	50	0.01	143	0
+SiLU fixed 1	50	0.01	144	0
+SiLU fixed 1	50	0.01	145	100
+SiLU fixed 1	50	0.01	146	0
+SiLU fixed 1	50	0.01	147	0
+SiLU fixed 1	50	0.01	148	0
+SiLU fixed 1	50	0.01	149	0
+SiLU fixed 1	50	0.01	150	0
+SiLU fixed 1	50	0.01	151	0
+SiLU fixed 1	50	0.01	152	24
+SiLU fixed 1	50	0.01	153	0
+SiLU fixed 1	50	0.01	154	0
+SiLU fixed 1	50	0.01	155	0
+SiLU fixed 1	50	0.01	156	100
+SiLU fixed 1	50	0.01	157	0
+SiLU fixed 1	50	0.01	158	0
+SiLU fixed 1	50	0.01	159	0
+SiLU fixed 1	50	0.01	160	100
+SiLU fixed 1	50	0.01	161	0
+SiLU fixed 1	50	0.01	162	0
+SiLU fixed 1	50	0.01	163	0
+SiLU fixed 1	50	0.01	164	0
+SiLU fixed 1	50	0.01	165	0
+SiLU fixed 1	50	0.01	166	0
+SiLU fixed 1	50	0.01	167	100
+SiLU fixed 1	50	0.01	168	6
+SiLU fixed 1	50	0.01	169	100
+SiLU fixed 1	50	0.01	170	0
+SiLU fixed 1	50	0.01	171	0
+SiLU fixed 1	50	0.01	172	22
+SiLU fixed 1	50	0.01	173	0
+SiLU fixed 1	50	0.01	174	100
+SiLU fixed 1	50	0.01	175	0
+SiLU fixed 1	50	0.01	176	0
+SiLU fixed 1	50	0.01	177	0
+SiLU fixed 1	50	0.01	178	0
+SiLU fixed 1	50	0.01	179	0
+SiLU fixed 1	50	0.01	180	0
+SiLU fixed 1	50	0.01	181	0
+SiLU fixed 1	50	0.01	182	0
+SiLU fixed 1	50	0.01	183	0
+SiLU fixed 1	50	0.01	184	0
+SiLU fixed 1	50	0.01	185	100
+SiLU fixed 1	50	0.01	186	0
+SiLU fixed 1	50	0.01	187	0
+SiLU fixed 1	50	0.01	188	0
+SiLU fixed 1	50	0.01	189	0
+SiLU fixed 1	50	0.01	190	0
+SiLU fixed 1	50	0.01	191	0
+SiLU fixed 1	50	0.01	192	0
+SiLU fixed 1	50	0.01	193	0
+SiLU fixed 1	50	0.01	194	0
+SiLU fixed 1	50	0.01	195	0
+SiLU fixed 1	50	0.01	196	0
+SiLU fixed 1	50	0.01	197	0
+SiLU fixed 1	50	0.01	198	0
+SiLU fixed 1	50	0.01	199	0
+SiLU fixed 1	50	0.01	200	0
+SiLU fixed 1	50	0.01	201	0
+SiLU fixed 1	50	0.01	202	100
+SiLU fixed 1	50	0.01	203	0
+SiLU fixed 1	50	0.01	204	0
+SiLU fixed 1	50	0.01	205	0
+SiLU fixed 1	50	0.01	206	0
+SiLU fixed 1	50	0.01	207	100
+SiLU fixed 1	50	0.01	208	0
+SiLU fixed 1	50	0.01	209	0
+SiLU fixed 1	50	0.01	210	0
+SiLU fixed 1	50	0.01	211	0
+SiLU fixed 1	50	0.01	212	0
+SiLU fixed 1	50	0.01	213	30
+SiLU fixed 1	50	0.01	214	0
+SiLU fixed 1	50	0.01	215	0
+SiLU fixed 1	50	0.01	216	0
+SiLU fixed 1	50	0.01	217	0
+SiLU fixed 1	50	0.01	218	0
+SiLU fixed 1	50	0.01	219	0
+SiLU fixed 1	50	0.01	220	0
+SiLU fixed 1	50	0.01	221	100
+SiLU fixed 1	50	0.01	222	0
+SiLU fixed 1	50	0.01	223	0
+SiLU fixed 1	50	0.01	224	100
+SiLU fixed 1	50	0.01	225	0
+SiLU fixed 1	50	0.01	226	12
+SiLU fixed 1	50	0.01	227	0
+SiLU fixed 1	50	0.01	228	0
+SiLU fixed 1	50	0.01	229	100
+SiLU fixed 1	50	0.01	230	0
+SiLU fixed 1	50	0.01	231	0
+SiLU fixed 1	50	0.01	232	0
+SiLU fixed 1	50	0.01	233	0
+SiLU fixed 1	50	0.01	234	0
+SiLU fixed 1	50	0.01	235	0
+SiLU fixed 1	50	0.01	236	0
+SiLU fixed 1	50	0.01	237	0
+SiLU fixed 1	50	0.01	238	0
+SiLU fixed 1	50	0.01	239	0
+SiLU fixed 1	50	0.01	240	100
+SiLU fixed 1	50	0.01	241	0
+SiLU fixed 1	50	0.01	242	0
+SiLU fixed 1	50	0.01	243	0
+SiLU fixed 1	50	0.01	244	0
+SiLU fixed 1	50	0.01	245	0
+SiLU fixed 1	50	0.01	246	0
+SiLU fixed 1	50	0.01	247	0
+SiLU fixed 1	50	0.01	248	0
+SiLU fixed 1	50	0.01	249	0
+SiLU fixed 1	50	0.01	250	0
+SiLU fixed 1	50	0.01	251	0
+SiLU fixed 1	50	0.01	252	0
+SiLU fixed 1	50	0.01	253	0
+SiLU fixed 1	50	0.01	254	0
+SiLU fixed 1	50	0.01	255	0
+SiLU fixed 1	50	0.01	256	100
+SiLU fixed 1	50	0.01	257	100
+SiLU fixed 1	50	0.01	258	0
+SiLU fixed 1	50	0.01	259	0
+SiLU fixed 1	50	0.01	260	0
+SiLU fixed 1	50	0.01	261	0
+SiLU fixed 1	50	0.01	262	0
+SiLU fixed 1	50	0.01	263	100
+SiLU fixed 1	50	0.01	264	0
+SiLU fixed 1	50	0.01	265	0
+SiLU fixed 1	50	0.01	266	0
+SiLU fixed 1	50	0.01	267	0
+SiLU fixed 1	50	0.01	268	0
+SiLU fixed 1	50	0.01	269	0
+SiLU fixed 1	50	0.01	270	0
+SiLU fixed 1	50	0.01	271	100
+SiLU fixed 1	50	0.01	272	0
+SiLU fixed 1	50	0.01	273	0
+SiLU fixed 1	50	0.01	274	0
+SiLU fixed 1	50	0.01	275	0
+SiLU fixed 1	50	0.01	276	0
+SiLU fixed 1	50	0.01	277	0
+SiLU fixed 1	50	0.01	278	0
+SiLU fixed 1	50	0.01	279	0
+SiLU fixed 1	50	0.01	280	0
+SiLU fixed 1	50	0.01	281	0
+SiLU fixed 1	50	0.01	282	0
+SiLU fixed 1	50	0.01	283	0
+SiLU fixed 1	50	0.01	284	0
+SiLU fixed 1	50	0.01	285	0
+SiLU fixed 1	50	0.01	286	0
+SiLU fixed 1	50	0.01	287	0
+SiLU fixed 1	50	0.01	288	8
+SiLU fixed 1	50	0.01	289	0
+SiLU fixed 1	50	0.01	290	0
+SiLU fixed 1	50	0.01	291	0
+SiLU fixed 1	50	0.01	292	0
+SiLU fixed 1	50	0.01	293	100
+SiLU fixed 1	50	0.01	294	0
+SiLU fixed 1	50	0.01	295	0
+SiLU fixed 1	50	0.01	296	100
+SiLU fixed 1	50	0.01	297	0
+SiLU fixed 1	50	0.01	298	0
+SiLU fixed 1	50	0.01	299	0
+SiLU fixed 1	50	0.01	300	0
+SiLU fixed 1	50	0.01	301	0
+SiLU fixed 1	50	0.01	302	100
+SiLU fixed 1	50	0.01	303	100
+SiLU fixed 1	50	0.01	304	0
+SiLU fixed 1	50	0.01	305	0
+SiLU fixed 1	50	0.01	306	100
+SiLU fixed 1	50	0.01	307	0
+SiLU fixed 1	50	0.01	308	0
+SiLU fixed 1	50	0.01	309	0
+SiLU fixed 1	50	0.01	310	0
+SiLU fixed 1	50	0.01	311	0
+SiLU fixed 1	50	0.01	312	0
+SiLU fixed 1	50	0.01	313	0
+SiLU fixed 1	50	0.01	314	0
+SiLU fixed 1	50	0.01	315	2
+SiLU fixed 1	50	0.01	316	0
+SiLU fixed 1	50	0.01	317	0
+SiLU fixed 1	50	0.01	318	0
+SiLU fixed 1	50	0.01	319	0
+SiLU fixed 1	50	0.01	320	100
+SiLU fixed 1	50	0.01	321	0
+SiLU fixed 1	50	0.01	322	0
+SiLU fixed 1	50	0.01	323	0
+SiLU fixed 1	50	0.01	324	0
+SiLU fixed 1	50	0.01	325	100
+SiLU fixed 1	50	0.01	326	0
+SiLU fixed 1	50	0.01	327	0
+SiLU fixed 1	50	0.01	328	0
+SiLU fixed 1	50	0.01	329	0
+SiLU fixed 1	50	0.01	330	0
+SiLU fixed 1	50	0.01	331	100
+SiLU fixed 1	50	0.01	332	0
+SiLU fixed 1	50	0.01	333	0
+SiLU fixed 1	50	0.01	334	0
+SiLU fixed 1	50	0.01	335	0
+SiLU fixed 1	50	0.01	336	0
+SiLU fixed 1	50	0.01	337	100
+SiLU fixed 1	50	0.01	338	0
+SiLU fixed 1	50	0.01	339	0
+SiLU fixed 1	50	0.01	340	0
+SiLU fixed 1	50	0.01	341	0
+SiLU fixed 1	50	0.01	342	0
+SiLU fixed 1	50	0.01	343	100
+SiLU fixed 1	50	0.01	344	0
+SiLU fixed 1	50	0.01	345	0
+SiLU fixed 1	50	0.01	346	0
+SiLU fixed 1	50	0.01	347	0
+SiLU fixed 1	50	0.01	348	100
+SiLU fixed 1	50	0.01	349	0
+SiLU fixed 1	50	0.01	350	0
+SiLU fixed 1	50	0.01	351	0
+SiLU fixed 1	50	0.01	352	100
+SiLU fixed 1	50	0.01	353	0
+SiLU fixed 1	50	0.01	354	100
+SiLU fixed 1	50	0.01	355	0
+SiLU fixed 1	50	0.01	356	0
+SiLU fixed 1	50	0.01	357	0
+SiLU fixed 1	50	0.01	358	0
+SiLU fixed 1	50	0.01	359	0
+SiLU fixed 1	50	0.01	360	0
+SiLU fixed 1	50	0.01	361	100
+SiLU fixed 1	50	0.01	362	100
+SiLU fixed 1	50	0.01	363	0
+SiLU fixed 1	50	0.01	364	0
+SiLU fixed 1	50	0.01	365	0
+SiLU fixed 1	50	0.01	366	100
+SiLU fixed 1	50	0.01	367	0
+SiLU fixed 1	50	0.01	368	0
+SiLU fixed 1	50	0.01	369	100
+SiLU fixed 1	50	0.01	370	0
+SiLU fixed 1	50	0.01	371	0
+SiLU fixed 1	50	0.01	372	0
+SiLU fixed 1	50	0.01	373	0
+SiLU fixed 1	50	0.01	374	0
+SiLU fixed 1	50	0.01	375	0
+SiLU fixed 1	50	0.01	376	100
+SiLU fixed 1	50	0.01	377	0
+SiLU fixed 1	50	0.01	378	100
+SiLU fixed 1	50	0.01	379	0
+SiLU fixed 1	50	0.01	380	0
+SiLU fixed 1	50	0.01	381	0
+SiLU fixed 1	50	0.01	382	0
+SiLU fixed 1	50	0.01	383	0
+SiLU fixed 1	50	0.01	384	100
+SiLU fixed 1	50	0.01	385	0
+SiLU fixed 1	50	0.01	386	100
+SiLU fixed 1	50	0.01	387	100
+SiLU fixed 1	50	0.01	388	17
+SiLU fixed 1	50	0.01	389	0
+SiLU fixed 1	50	0.01	390	0
+SiLU fixed 1	50	0.01	391	0
+SiLU fixed 1	50	0.01	392	100
+SiLU fixed 1	50	0.01	393	0
+SiLU fixed 1	50	0.01	394	0
+SiLU fixed 1	50	0.01	395	0
+SiLU fixed 1	50	0.01	396	0
+SiLU fixed 1	50	0.01	397	0
+SiLU fixed 1	50	0.01	398	100
+SiLU fixed 1	50	0.01	399	0
+SiLU fixed 1	50	0.01	400	0
+SiLU fixed 1	50	0.01	401	0
+SiLU fixed 1	50	0.01	402	2
+SiLU fixed 1	50	0.01	403	0
+SiLU fixed 1	50	0.01	404	0
+SiLU fixed 1	50	0.01	405	0
+SiLU fixed 1	50	0.01	406	0
+SiLU fixed 1	50	0.01	407	100
+SiLU fixed 1	50	0.01	408	0
+SiLU fixed 1	50	0.01	409	100
+SiLU fixed 1	50	0.01	410	0
+SiLU fixed 1	50	0.01	411	0
+SiLU fixed 1	50	0.01	412	100
+SiLU fixed 1	50	0.01	413	0
+SiLU fixed 1	50	0.01	414	0
+SiLU fixed 1	50	0.01	415	0
+SiLU fixed 1	50	0.01	416	100
+SiLU fixed 1	50	0.01	417	0
+SiLU fixed 1	50	0.01	418	100
+SiLU fixed 1	50	0.01	419	0
+SiLU fixed 1	50	0.01	420	0
+SiLU fixed 1	50	0.01	421	0
+SiLU fixed 1	50	0.01	422	0
+SiLU fixed 1	50	0.01	423	0
+SiLU fixed 1	50	0.01	424	100
+SiLU fixed 1	50	0.01	425	100
+SiLU fixed 1	50	0.01	426	0
+SiLU fixed 1	50	0.01	427	0
+SiLU fixed 1	50	0.01	428	100
+SiLU fixed 1	50	0.01	429	0
+SiLU fixed 1	50	0.01	430	0
+SiLU fixed 1	50	0.01	431	0
+SiLU fixed 1	50	0.01	432	0
+SiLU fixed 1	50	0.01	433	0
+SiLU fixed 1	50	0.01	434	0
+SiLU fixed 1	50	0.01	435	100
+SiLU fixed 1	50	0.01	436	1
+SiLU fixed 1	50	0.01	437	0
+SiLU fixed 1	50	0.01	438	0
+SiLU fixed 1	50	0.01	439	0
+SiLU fixed 1	50	0.01	440	0
+SiLU fixed 1	50	0.01	441	0
+SiLU fixed 1	50	0.01	442	0
+SiLU fixed 1	50	0.01	443	0
+SiLU fixed 1	50	0.01	444	100
+SiLU fixed 1	50	0.01	445	6
+SiLU fixed 1	50	0.01	446	0
+SiLU fixed 1	50	0.01	447	100
+SiLU fixed 1	50	0.01	448	0
+SiLU fixed 1	50	0.01	449	0
+SiLU fixed 1	50	0.01	450	0
 SiLU fixed 1	100	0.03	1	0
 SiLU fixed 1	100	0.03	2	0
 SiLU fixed 1	100	0.03	3	0

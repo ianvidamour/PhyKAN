@@ -36,18 +36,18 @@ S = style.SCHEMATIC_STYLE
 
 STEPS = [  # (title, body) of each box of panel a, left to right
     ("Setups, budgets", "PhyKAN 19, fixed rule\nSiLU: none, fixed 1,\nbatch normalisation\n\n6 training budgets,\n50k to 300k steps"),
-    ("1. Pick learning rate", "6 rates, 25 new\nnetworks per rate,\ntrained for the budget\n\ntest: 100 starts × 50 s\nscore $P^{\\,d}$, d = drops\n(penalty P = 0.9)\nhighest mean wins"),
+    ("1. Pick learning rate", "6 rates, 25 new\nnetworks per rate,\ntrained for the budget\n\ntest: 100 starts × 50 s\nmost networks with\nno drop wins; tie:\nmean $0.9^{\\,d}$, d = drops"),
     ("2. Train new networks", "450 new networks\nat the chosen rate,\nsame budget\n\nnone of them\nused in step 1"),
     ("3. Test them", "the same 100 starts\nfor every network,\n100 s each\n\nno drop = the pole\nnever falls"),
     ("4. Compare", "PhyKAN fixed against\neach SiLU setup,\nat every budget\n\nno-drop counts:\nFisher's exact test,\nHolm over 3\nwithin each budget"),
 ]
 
 
-def process(ax, steps=STEPS):
-    """Panel a: the question, then the steps as boxes joined by arrows."""
+def process(ax, steps=STEPS, family="SiLU"):
+    """Panel a: what is compared, then the steps as boxes joined by arrows."""
     ax.set_xlim(0, 100); ax.set_ylim(0, 30); ax.axis("off")
-    schematic.text(ax, 0, 28.4, "Question: at a given training budget, which network gives the more reliable controller,\n"
-                   "each trained with the learning rate that suits it at that budget?", S["title_size"], weight="bold",
+    schematic.text(ax, 0, 28.4, f"Comparison of PhyKAN and {family} networks at each training budget,\n"
+                   "each trained with the learning rate chosen for it at that budget", S["title_size"], weight="bold",
                    ha="left", va="center")
     schematic.text(ax, 0, 24.6, "Every network is trained from scratch with its own seeds. The steps run separately for "
                    "each setup and each budget.", S["legend_text_size"], ha="left", color=schematic.MUTED)

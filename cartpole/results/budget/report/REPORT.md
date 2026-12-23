@@ -4,7 +4,7 @@
 
 ## Result
 
-From 150k steps on, PhyKAN comes first at every budget. At 250k and 300k, 98.0% and 98.7% of PhyKAN networks hold the pole for the full 100 s from every one of the 100 starts, against 93–95% for the SiLU setups. PhyKAN levels off by 250k, so a larger budget would not change the picture.
+From 150k steps on, PhyKAN comes first at every budget. At 250k and 300k, 98.0% and 98.7% of PhyKAN networks hold the pole for the full 100 s from every one of the 100 starts, against 93–95% for the SiLU setups.
 
 At 150k, 250k and 300k PhyKAN is significantly better than all three SiLU setups (Holm p < 0.01 for every comparison). At 200k it is significantly better than SiLU none and SiLU fixed 1, and ahead of SiLU with batch normalisation without significance (p = 0.056). At 100k SiLU with batch normalisation is significantly ahead. At 50k the differences are at the edge of significance in both directions (PhyKAN ahead of SiLU none, SiLU with batch normalisation ahead of PhyKAN, both p = 0.04998). At these small budgets no setup is yet a reliable controller.
 
@@ -14,7 +14,7 @@ All networks have 19 trainable parameters (23 with batch normalisation, whose no
 
 ## The method
 
-For each setup and each training budget, we first pick the learning rate. We train 25 new networks at each of six rates (0.0003 to 0.1, with 0.3 added if 0.1 wins and 0.0001 added if 0.0003 wins), each for exactly the budget, and test each network from the same 100 starts for 50 s. A network's score is 0.9 to the power of its number of drops, so a controller is rewarded for never dropping, not for mostly working. The rate with the highest mean score over its 25 networks wins; an exact tie goes to the smaller rate.
+For each setup and each training budget, we first pick the learning rate. We train 25 new networks at each of six rates (0.0003 to 0.1, with 0.3 added if 0.1 wins and 0.0001 added if 0.0003 wins), each for exactly the budget, and test each network from the same 100 starts for 50 s. The rate with the most networks that never drop wins. This is the same criterion by which the final networks are judged. On a tie, each network scores 0.9 to the power of its number of drops and the rate with the highest mean score wins; if that ties too, the smaller rate wins.
 
 We then train 450 new networks at the chosen rate and test each from 100 starts for 100 s (1000 steps). A network with no drop holds the pole for the full 100 s from all 100 starts. The networks used to pick the rate are never used again.
 
@@ -31,9 +31,9 @@ Full detail: `cartpole/METHODOLOGY.md`.
 | Setup | 50k | 100k | 150k | 200k | 250k | 300k |
 |---|---|---|---|---|---|---|
 | PhyKAN fixed | 2226 (82.4%) | 2437 (90.3%) | 2557 (94.7%) | 2602 (96.4%) | 2647 (98.0%) | 2665 (98.7%) |
-| SiLU none | 2158 (79.9%) | 2394 (88.7%) | 2478 (91.8%) | 2541 (94.1%) | 2558 (94.7%) | 2572 (95.3%) |
-| SiLU fixed 1 | 2196 (81.3%) | 2405 (89.1%) | 2429 (90.0%) | 2522 (93.4%) | 2508 (92.9%) | 2559 (94.8%) |
-| SiLU BN | 2292 (84.9%) | 2526 (93.6%) | 2481 (91.9%) | 2573 (95.3%) | 2522 (93.4%) | 2575 (95.4%) |
+| SiLU none | 2158 (79.9%) | 2394 (88.7%) | 2451 (90.8%) | 2551 (94.5%) | 2558 (94.7%) | 2572 (95.3%) |
+| SiLU fixed 1 | 2180 (80.7%) | 2405 (89.1%) | 2478 (91.8%) | 2500 (92.6%) | 2513 (93.1%) | 2559 (94.8%) |
+| SiLU BN | 2292 (84.9%) | 2526 (93.6%) | 2497 (92.5%) | 2573 (95.3%) | 2522 (93.4%) | 2575 (95.4%) |
 
 ## Holm p-values, PhyKAN against each SiLU setup
 
@@ -41,9 +41,9 @@ Exact Cochran–Mantel–Haenszel test on the no-drop counts, two-sided, Holm ov
 
 | Budget | vs SiLU none | vs SiLU fixed 1 | vs SiLU BN |
 |---|---|---|---|
-| 50k | **0.04998** | 0.31 | **0.04998** (SiLU ahead) |
+| 50k | **0.04998** | 0.11 | **0.04998** (SiLU ahead) |
 | 100k | 0.12 | 0.17 | **< 0.0001** (SiLU ahead) |
-| 150k | **< 0.0001** | **< 0.0001** | **< 0.0001** |
+| 150k | **< 0.0001** | **< 0.0001** | **< 0.001** |
 | 200k | **< 0.01** | **< 0.0001** | 0.06 |
 | 250k | **< 0.0001** | **< 0.0001** | **< 0.0001** |
 | 300k | **< 0.0001** | **< 0.0001** | **< 0.0001** |
@@ -53,20 +53,31 @@ Exact Cochran–Mantel–Haenszel test on the no-drop counts, two-sided, Holm ov
 | Setup | 50k | 100k | 150k | 200k | 250k | 300k |
 |---|---|---|---|---|---|---|
 | PhyKAN fixed | 366, 353, 377, 373, 386, 371 | 395, 407, 418, 405, 405, 407 | 430, 428, 441, 393, 439, 426 | 424, 440, 442, 421, 443, 432 | 446, 441, 447, 438, 444, 431 | 446, 444, 445, 447, 442, 441 |
-| SiLU none | 370, 372, 377, 297, 370, 372 | 387, 415, 403, 399, 410, 380 | 423, 414, 415, 395, 432, 399 | 429, 428, 435, 427, 419, 403 | 436, 438, 426, 418, 411, 429 | 436, 432, 429, 437, 442, 396 |
-| SiLU fixed 1 | 371, 375, 375, 358, 364, 353 | 401, 400, 410, 403, 404, 387 | 412, 425, 420, 394, 410, 368 | 417, 416, 411, 417, 432, 429 | 421, 425, 419, 409, 425, 409 | 432, 430, 424, 435, 426, 412 |
-| SiLU BN | 390, 396, 366, 386, 389, 365 | 423, 427, 425, 418, 416, 417 | 418, 412, 432, 417, 417, 385 | 443, 432, 434, 421, 427, 416 | 430, 424, 435, 407, 410, 416 | 440, 442, 436, 434, 428, 395 |
+| SiLU none | 370, 372, 377, 297, 370, 372 | 387, 415, 403, 399, 410, 380 | 415, 414, 415, 376, 432, 399 | 429, 428, 435, 427, 419, 413 | 436, 438, 426, 418, 411, 429 | 436, 432, 429, 437, 442, 396 |
+| SiLU fixed 1 | 355, 375, 375, 358, 364, 353 | 401, 400, 410, 403, 404, 387 | 412, 425, 420, 394, 429, 398 | 417, 416, 411, 395, 432, 429 | 421, 425, 419, 409, 430, 409 | 432, 430, 424, 435, 426, 412 |
+| SiLU BN | 390, 396, 366, 386, 389, 365 | 423, 427, 425, 418, 416, 417 | 418, 412, 432, 417, 417, 401 | 443, 432, 434, 421, 427, 416 | 430, 424, 435, 407, 410, 416 | 440, 442, 436, 434, 428, 395 |
 
 ## Chosen learning rates over the six repeats (number of repeats in brackets)
 
 | Setup | 50k | 100k | 150k | 200k | 250k | 300k |
 |---|---|---|---|---|---|---|
 | PhyKAN fixed | 0.01 (5), 0.003 (1) | 0.003 (6) | 0.003 (5), 0.01 (1) | 0.003 (4), 0.001 (2) | 0.003 (5), 0.001 (1) | 0.003 (5), 0.001 (1) |
-| SiLU none | 0.1 (5), 0.03 (1) | 0.03 (3), 0.1 (3) | 0.1 (4), 0.03 (2) | 0.03 (4), 0.1 (2) | 0.03 (4), 0.01 (1), 0.1 (1) | 0.01 (3), 0.03 (2), 0.1 (1) |
-| SiLU fixed 1 | 0.03 (4), 0.01 (2) | 0.01 (4), 0.03 (2) | 0.03 (3), 0.01 (2), 0.003 (1) | 0.01 (3), 0.03 (2), 0.003 (1) | 0.003 (5), 0.01 (1) | 0.01 (3), 0.003 (3) |
-| SiLU BN | 0.01 (4), 0.03 (2) | 0.01 (6) | 0.003 (3), 0.01 (2), 0.03 (1) | 0.01 (5), 0.003 (1) | 0.003 (4), 0.03 (1), 0.01 (1) | 0.003 (3), 0.01 (2), 0.03 (1) |
+| SiLU none | 0.1 (5), 0.03 (1) | 0.03 (3), 0.1 (3) | 0.1 (4), 0.01 (1), 0.03 (1) | 0.03 (4), 0.1 (1), 0.01 (1) | 0.03 (4), 0.01 (1), 0.1 (1) | 0.01 (3), 0.03 (2), 0.1 (1) |
+| SiLU fixed 1 | 0.01 (3), 0.03 (3) | 0.01 (4), 0.03 (2) | 0.01 (3), 0.003 (2), 0.03 (1) | 0.03 (2), 0.003 (2), 0.01 (2) | 0.003 (6) | 0.01 (3), 0.003 (3) |
+| SiLU BN | 0.01 (4), 0.03 (2) | 0.01 (6) | 0.003 (4), 0.01 (2) | 0.01 (5), 0.003 (1) | 0.003 (4), 0.03 (1), 0.01 (1) | 0.003 (3), 0.01 (2), 0.03 (1) |
 
-From 100k on, PhyKAN picks 0.003 in 25 of the 30 cases. Where a setup picks different rates in different repeats, the rates scored almost the same in its picking.
+From 100k on, PhyKAN picks 0.003 in 25 of the 30 cases. The other setups pick different rates in different repeats more often: rates next to each other often give similar controllers, and 25 networks per rate cannot always tell them apart. This noise is part of the method, and the six repeats include it.
+
+## Does the way of picking the rate matter?
+
+We made every pick again in two other ways, from the same picking networks. Where a pick changed, we took the result from 450 final networks trained at the other rate, and ran the main test again (`analysis/sensitivity.py`).
+
+| Way of picking | Picks that change (of 252) | Conclusions that change (of 36) |
+|---|---|---|
+| Tie-break 0.5 instead of 0.9 | 2 (both ReLU fixed 1) | 0 |
+| Mean score 0.9^d alone (the criterion until 23 December 2026) | 14 (9 SiLU, 5 ReLU) | 0 |
+
+No PhyKAN pick changes in either. With the tie-break 0.5, the two changed cases went from 390 to 329 and from 412 to 411 no-drop networks of 450.
 
 ## PhyKAN against ReLU
 
@@ -74,7 +85,7 @@ From 100k on, PhyKAN picks 0.003 in 25 of the 30 cases. Where a setup picks diff
 
 We first concentrated on SiLU because we expected it to be the stronger competitor. To answer the question for the other common activation, we ran ReLU in the same three variants: no normalisation, the fixed scale 1, and batch normalisation from 1. The method, the six repeats, the budgets and the seeds are the same as for SiLU, so each ReLU network is paired with the PhyKAN and SiLU networks of the same address, and the PhyKAN numbers are the same networks as above.
 
-PhyKAN is significantly better than all three ReLU setups at every budget. The largest Holm-corrected p-value of the 18 comparisons is 2.5 × 10⁻⁹ (100k, against ReLU fixed 1); every other is smaller. PhyKAN has more no-drop networks than each ReLU setup in all 36 cases of budget and repeat. ReLU does best with the fixed scale 1, which reaches about 90% from 200k on, against 96–99% for PhyKAN; without normalisation ReLU stays below 66% at every budget. Unlike SiLU, ReLU with batch normalisation is not ahead of PhyKAN even at 50k.
+PhyKAN is significantly better than all three ReLU setups at every budget. The largest Holm-corrected p-value of the 18 comparisons is 2.5 × 10⁻⁹ (100k, against ReLU fixed 1); every other is smaller. PhyKAN has more no-drop networks than each ReLU setup in all 36 cases of budget and repeat. ReLU does best with the fixed scale 1, which reaches 87–91% from 150k on, against 95–99% for PhyKAN; without normalisation ReLU stays below 66% at every budget. Unlike SiLU, ReLU with batch normalisation is not ahead of PhyKAN even at 50k.
 
 **The lower rate.** At 250k and 300k ReLU without normalisation picked 0.0003, the lowest rate of the grid, in three cases (repeat 4 at 300k, repeat 5 at 250k, repeat 6 at 300k). The method tried a higher rate when the highest won, but no lower rate when the lowest won. We added the mirror rule for every setup: if 0.0003 wins, 25 new networks are trained at 0.0001 and the choice is made again. No other setup had picked 0.0003, so only these three cases were affected. In all three, 0.0001 scored far below 0.0003 (mean score 0.16 against 0.68, 0.12 against 0.60, 0.12 against 0.80), so no choice and no result changed.
 
@@ -84,30 +95,30 @@ No-drop networks, six repeats pooled (of 2700):
 |---|---|---|---|---|---|---|
 | PhyKAN fixed | 2226 (82.4%) | 2437 (90.3%) | 2557 (94.7%) | 2602 (96.4%) | 2647 (98.0%) | 2665 (98.7%) |
 | ReLU none | 771 (28.6%) | 988 (36.6%) | 1352 (50.1%) | 1579 (58.5%) | 1750 (64.8%) | 1777 (65.8%) |
-| ReLU fixed 1 | 1761 (65.2%) | 2292 (84.9%) | 2350 (87.0%) | 2446 (90.6%) | 2392 (88.6%) | 2431 (90.0%) |
-| ReLU BN | 1625 (60.2%) | 1981 (73.4%) | 2266 (83.9%) | 2330 (86.3%) | 2319 (85.9%) | 2423 (89.7%) |
+| ReLU fixed 1 | 1761 (65.2%) | 2292 (84.9%) | 2350 (87.0%) | 2446 (90.6%) | 2353 (87.1%) | 2442 (90.4%) |
+| ReLU BN | 1625 (60.2%) | 1981 (73.4%) | 2266 (83.9%) | 2365 (87.6%) | 2319 (85.9%) | 2423 (89.7%) |
 
 No-drop networks in each repeat (of 450), repeats 1 to 6:
 
 | Setup | 50k | 100k | 150k | 200k | 250k | 300k |
 |---|---|---|---|---|---|---|
 | ReLU none | 139, 143, 124, 109, 150, 106 | 147, 158, 153, 161, 209, 160 | 229, 237, 230, 245, 204, 207 | 264, 282, 243, 279, 246, 265 | 281, 313, 284, 304, 259, 309 | 301, 324, 272, 293, 308, 279 |
-| ReLU fixed 1 | 277, 281, 298, 304, 317, 284 | 379, 390, 388, 382, 378, 375 | 408, 400, 404, 347, 405, 386 | 417, 418, 401, 397, 409, 404 | 411, 380, 406, 382, 404, 409 | 407, 415, 414, 389, 412, 394 |
-| ReLU BN | 291, 287, 208, 258, 303, 278 | 330, 351, 262, 349, 364, 325 | 391, 371, 383, 368, 380, 373 | 389, 391, 396, 385, 392, 377 | 397, 401, 341, 385, 402, 393 | 405, 410, 407, 399, 401, 401 |
+| ReLU fixed 1 | 277, 281, 298, 304, 317, 284 | 379, 390, 388, 382, 378, 375 | 408, 400, 404, 347, 405, 386 | 417, 418, 401, 397, 409, 404 | 387, 380, 406, 382, 389, 409 | 407, 415, 414, 400, 412, 394 |
+| ReLU BN | 291, 287, 208, 258, 303, 278 | 330, 351, 262, 349, 364, 325 | 391, 371, 383, 368, 380, 373 | 389, 391, 396, 396, 392, 401 | 397, 401, 341, 385, 402, 393 | 405, 410, 407, 399, 401, 401 |
 
 Chosen learning rates over the six repeats (number of repeats in brackets):
 
 | Setup | 50k | 100k | 150k | 200k | 250k | 300k |
 |---|---|---|---|---|---|---|
 | ReLU none | 0.01 (3), 0.003 (2), 0.03 (1) | 0.03 (4), 0.01 (1), 0.003 (1) | 0.001 (4), 0.01 (2) | 0.001 (3), 0.01 (2), 0.003 (1) | 0.001 (4), 0.003 (1), 0.0003 (1) | 0.001 (2), 0.0003 (2), 0.01 (1), 0.003 (1) |
-| ReLU fixed 1 | 0.03 (3), 0.01 (2), 0.003 (1) | 0.01 (6) | 0.01 (4), 0.03 (1), 0.003 (1) | 0.003 (5), 0.01 (1) | 0.01 (3), 0.003 (2), 0.001 (1) | 0.003 (4), 0.01 (1), 0.001 (1) |
-| ReLU BN | 0.01 (3), 0.003 (2), 0.001 (1) | 0.01 (3), 0.003 (2), 0.001 (1) | 0.01 (5), 0.003 (1) | 0.003 (5), 0.01 (1) | 0.01 (3), 0.003 (2), 0.001 (1) | 0.003 (4), 0.01 (2) |
+| ReLU fixed 1 | 0.03 (3), 0.01 (2), 0.003 (1) | 0.01 (6) | 0.01 (4), 0.03 (1), 0.003 (1) | 0.003 (5), 0.01 (1) | 0.001 (3), 0.01 (2), 0.003 (1) | 0.003 (3), 0.01 (2), 0.001 (1) |
+| ReLU BN | 0.01 (3), 0.003 (2), 0.001 (1) | 0.01 (3), 0.003 (2), 0.001 (1) | 0.01 (5), 0.003 (1) | 0.01 (3), 0.003 (3) | 0.01 (3), 0.003 (2), 0.001 (1) | 0.003 (4), 0.01 (2) |
 
 Code: `analysis/budget450.py --group relu`, `analysis/pooled.py --repeats 6 --group relu` (`analysis/relu_pooled6.json`); figure: `figures/figure_pooled/make_figure.py --repeats 6 --group relu`.
 
 ## The same networks from new test starts
 
-The 450 final networks per point of repeat 1, with their stored weights, were tested again from 100 new starting positions (`cartpole/checks/new_test_starts.py`, `analysis/new_test_starts.json`). The picture is the same. At 250k PhyKAN is significantly ahead of all three SiLU setups, and at 150k and 300k of SiLU fixed 1. The original starts did not flatter PhyKAN.
+The 450 final networks per point of repeat 1, with their stored weights, were tested again from 100 new starting positions (`cartpole/checks/new_test_starts.py`, `analysis/new_test_starts.json`). The picture is the same as with the original starts. At 250k PhyKAN is significantly ahead of all three SiLU setups, and at 150k and 300k of SiLU fixed 1; at 100k and 200k SiLU with batch normalisation is significantly ahead, as it is in this repeat with the original starts. The original starts did not flatter PhyKAN.
 
 ## The other three setups (repeat 1, 50 final networks each)
 
@@ -126,17 +137,17 @@ PhyKAN with batch normalisation (from 0.197 or from 1) and SiLU with the fixed s
 
 We asked how many repeats would have been enough to reach the conclusions of all six. For each number of repeats k from 1 to 6, we took every set of k repeats out of the six, never the same repeat twice, because two different repeats never give exactly the same numbers. That makes 6, 15, 20, 15, 6 and 1 sets, and the method is known as subsampling (Politis, Romano and Wolf, 1999; the delete-d jackknife of Shao and Wu, 1989). For each set we ran exactly the test of the main analysis, and counted how often its verdict (PhyKAN better, SiLU better, or not significant) was the same as with all six repeats. The dashed line marks 80%, the usual standard for statistical power.
 
-The number of repeats needed depends on the size of the lead. At 250k and 300k, where PhyKAN leads by 3.3 to 5 percentage points, 3 repeats give the six-repeat verdict in every one of the 20 possible sets. At 150k and 200k, where the leads are 2.3 to 3 points, 4 to 5 repeats are needed. Leads of about 2.5 points or less at the smallest budgets are not reliably detected even with fewer than six repeats. For future studies we keep six repeats as the default; the number needed is set by the smallest lead one wants to show.
+The number of repeats needed depends on the size of the lead. At 250k and 300k, where PhyKAN leads by 3.3 to 5 percentage points, 3 repeats give the six-repeat verdict in every one of the 20 possible sets, except for one set against SiLU none at 250k. At 150k and 200k, where the significant leads are 1.9 to 3.9 points, 2 to 5 repeats are needed to reach the 80% line. Leads of about 2.5 points or less at 50k need all six. For future studies we keep six repeats as the default; the number needed is set by the smallest lead one wants to show.
 
 Code: `cartpole/analysis/subsampling.py` (`analysis/subsampling.json`); figure: `cartpole/figures/figure_subsampling/`.
 
 ## Files
 
-- `figures/figure_pooled/`: the figures above (`figure_pooled_6` for SiLU, `figure_pooled_6_relu` for ReLU) and the caption.
-This report is in `cartpole/results/budget/report/`, with the summary and the PDFs of both. Next to it:
+This report is in `cartpole/results/budget/report/`, with the summary and the PDFs of both. The figures and their caption are in `cartpole/figures/figure_pooled/` (`figure_pooled_6` for SiLU, `figure_pooled_6_relu` for ReLU). Next to the report:
 
 - `analysis/silu_pooled6.json` (`analysis/pooled.py --repeats 6`): the pooled counts, the rates and every p-value; `analysis/relu_pooled6.json` (`--group relu`) the same for ReLU.
 - `analysis/silu_repeat1.json` … `analysis/silu_repeat6.json` (`analysis/budget450.py --repeat n`): each repeat on its own; `analysis/relu_repeat1.json` … `analysis/relu_repeat6.json` (`--group relu`) the same for ReLU.
+- `analysis/sensitivity.json` (`analysis/sensitivity.py`): the other two ways of picking the rate, with every changed pick.
 - `analysis/subsampling.json` (`analysis/subsampling.py`, figure in `figures/figure_subsampling/`): the supplement.
 - `analysis/new_test_starts.json`: the new test starts; `analysis/silu_pooled3.json` and `analysis/silu_repeat1_vs_2.json`: the first three repeats pooled, and repeat 1 against repeat 2.
 - `networks/repeat_n/standard_12deg/`: every rate choice (`choice.json`) and every network's settings, weights and test lengths (the `.npz` files are not in git).
