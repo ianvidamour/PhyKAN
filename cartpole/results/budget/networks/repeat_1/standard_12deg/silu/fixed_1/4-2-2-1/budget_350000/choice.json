@@ -1,0 +1,84 @@
+{
+  "setup": {
+    "network": "mlp",
+    "normalisation": "fixed",
+    "value": 1.0,
+    "shape": "4-2-2-1",
+    "angle_limit": 12.0,
+    "start_range": 0.05,
+    "activation": "silu",
+    "pick_test_steps": 500,
+    "final_test_steps": 1000,
+    "backend": "fast"
+  },
+  "budget": 350000,
+  "repeat": 1,
+  "root": "48850747171690900142348779888597910173",
+  "test_starts": 100,
+  "test_seed": 4240436298075191586,
+  "pick_test_steps": 500,
+  "final_test_steps": 1000,
+  "start_range": 0.05,
+  "angle_limit": 12.0,
+  "tuning_networks": [
+    1,
+    25
+  ],
+  "tuning": {
+    "0.0003": {
+      "never_drop": 0.6,
+      "mean": 0.600010624559555,
+      "sd": 0.4999867193005562,
+      "se": 0.09999734386011125,
+      "n": 25
+    },
+    "0.001": {
+      "never_drop": 0.88,
+      "mean": 0.8800031873678665,
+      "sd": 0.3316536696161383,
+      "se": 0.06633073392322766,
+      "n": 25
+    },
+    "0.003": {
+      "never_drop": 1.0,
+      "mean": 1.0,
+      "sd": 0.0,
+      "se": 0.0,
+      "n": 25
+    },
+    "0.01": {
+      "never_drop": 1.0,
+      "mean": 1.0,
+      "sd": 0.0,
+      "se": 0.0,
+      "n": 25
+    },
+    "0.03": {
+      "never_drop": 1.0,
+      "mean": 1.0,
+      "sd": 0.0,
+      "se": 0.0,
+      "n": 25
+    },
+    "0.1": {
+      "never_drop": 0.68,
+      "mean": 0.7091674371916885,
+      "sd": 0.454536378064363,
+      "se": 0.0909072756128726,
+      "n": 25
+    }
+  },
+  "first_choice": 0.003,
+  "chosen": 0.003,
+  "test_networks": [
+    1,
+    450
+  ],
+  "test": {
+    "never_drop": 0.9511111111111111,
+    "mean": 0.9665429125624198,
+    "sd": 0.1625838356449583,
+    "se": 0.0076642755130579415,
+    "n": 450
+  }
+}

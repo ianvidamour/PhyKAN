@@ -1,22 +1,22 @@
 # no-drop networks of 450 (panels a-c) and chosen learning rates (panel d); sources in CAPTION.md
-panel	setup	50k	100k	150k	200k	250k	300k
-a	PhyKAN fixed	366	395	430	424	446	446
-a	SiLU none	370	387	415	429	436	436
-a	SiLU fixed 1	355	401	412	417	421	432
-a	SiLU BN	390	423	418	443	430	440
-b	PhyKAN fixed	366	395	431	424	446	446
-b	SiLU none	370	388	414	427	433	436
-b	SiLU fixed 1	357	398	409	408	420	433
-b	SiLU BN	390	424	418	443	431	440
-c	PhyKAN fixed	353	407	428	440	441	444
-c	SiLU none	372	415	414	428	438	432
-c	SiLU fixed 1	375	400	425	416	425	430
-c	SiLU BN	396	427	412	432	424	442
-rate repeat 1	PhyKAN fixed	0.01	0.003	0.003	0.001	0.003	0.003
-rate repeat 1	SiLU none	0.1	0.03	0.1	0.03	0.03	0.01
-rate repeat 1	SiLU fixed 1	0.01	0.03	0.03	0.03	0.003	0.01
-rate repeat 1	SiLU BN	0.01	0.01	0.003	0.01	0.003	0.003
-rate repeat 2	PhyKAN fixed	0.01	0.003	0.003	0.003	0.003	0.003
-rate repeat 2	SiLU none	0.1	0.1	0.1	0.03	0.03	0.03
-rate repeat 2	SiLU fixed 1	0.01	0.03	0.01	0.03	0.003	0.003
-rate repeat 2	SiLU BN	0.01	0.01	0.003	0.01	0.003	0.01
+panel	setup	50k	100k	150k	200k	250k	300k	350k
+a	PhyKAN fixed	366	395	430	424	446	446	449
+a	SiLU none	370	387	415	429	436	436	436
+a	SiLU fixed 1	355	401	412	417	421	432	428
+a	SiLU BN	390	423	418	443	430	440	407
+b	PhyKAN fixed	366	395	431	424	446	446	449
+b	SiLU none	370	388	414	427	433	436	436
+b	SiLU fixed 1	357	398	409	408	420	433	427
+b	SiLU BN	390	424	418	443	431	440	407
+c	PhyKAN fixed	353	407	428	440	441	444	447
+c	SiLU none	372	415	414	428	438	432	434
+c	SiLU fixed 1	375	400	425	416	425	430	423
+c	SiLU BN	396	427	412	432	424	442	416
+rate repeat 1	PhyKAN fixed	0.01	0.003	0.003	0.001	0.003	0.003	0.001
+rate repeat 1	SiLU none	0.1	0.03	0.1	0.03	0.03	0.01	0.01
+rate repeat 1	SiLU fixed 1	0.01	0.03	0.03	0.03	0.003	0.01	0.003
+rate repeat 1	SiLU BN	0.01	0.01	0.003	0.01	0.003	0.003	0.03
+rate repeat 2	PhyKAN fixed	0.01	0.003	0.003	0.003	0.003	0.003	0.001
+rate repeat 2	SiLU none	0.1	0.1	0.1	0.03	0.03	0.03	0.01
+rate repeat 2	SiLU fixed 1	0.01	0.03	0.01	0.03	0.003	0.003	0.003
+rate repeat 2	SiLU BN	0.01	0.01	0.003	0.01	0.003	0.01	0.001

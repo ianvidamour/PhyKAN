@@ -2,8 +2,8 @@
 
     python cartpole/analysis/repeats.py     writes cartpole/results/budget/analysis/silu_repeat1_vs_2.json and prints the table
 
-For every setup and budget (4 x 6 = 24 pairs): no-drop networks of 450 in repeat 1 and in repeat 2, the rate
-each repeat chose, and Fisher's exact test on the two no-drop counts, two-sided, Holm over the 24 pairs.
+For every setup and budget (4 x 7 = 28 pairs): no-drop networks of 450 in repeat 1 and in repeat 2, the rate
+each repeat chose, and Fisher's exact test on the two no-drop counts, two-sided, Holm over the 28 pairs.
 Pairs where both repeats chose the same rate show how much two repeats differ from the runs alone;
 pairs where the rate differed show whether the other rate changed the outcome.
 """
@@ -35,7 +35,7 @@ def analyse():
 if __name__ == "__main__":
     rows = analyse()
     OUT.write_text(json.dumps(rows, indent=1))
-    print("setup          budget  rate 1 / rate 2   no-drop 1 / 2   Fisher p   Holm p (over 24)")
+    print("setup          budget  rate 1 / rate 2   no-drop 1 / 2   Fisher p   Holm p (over all pairs)")
     for r in rows:
         print(f"{r['setup']:13} {r['budget'] // 1000:5}k  {r['rate'][0]:7g} / {r['rate'][1]:<7g}{' ' if r['same_rate'] else '*'}"
               f"   {r['nodrop'][0]:4d} / {r['nodrop'][1]:<4d}   {r['fisher']:8.2g}   {r['fisher_holm']:.2g}")

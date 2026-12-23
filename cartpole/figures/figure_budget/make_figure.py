@@ -22,6 +22,7 @@ import numpy as np  # noqa: E402
 from figkit import config, layout, modload, schematic, style, tables  # noqa: E402
 
 from cartpole.analysis import budget450  # noqa: E402
+from common.selection import BUDGETS  # noqa: E402
 from common.stats import wilson  # noqa: E402
 
 theme = modload.load_module("cartpole_theme", _REPO_ROOT / "figures" / "theme.py")
@@ -35,7 +36,8 @@ SHIFT_K = {"PhyKAN fixed": 0, "SiLU none": -5, "SiLU fixed 1": 5, "SiLU BN": 10,
 S = style.SCHEMATIC_STYLE
 
 STEPS = [  # (title, body) of each box of panel a, left to right
-    ("Setups, budgets", "PhyKAN 19, fixed rule\nSiLU: none, fixed 1,\nbatch normalisation\n\n6 training budgets,\n50k to 300k steps"),
+    ("Setups, budgets", "PhyKAN 19, fixed rule\nSiLU: none, fixed 1,\nbatch normalisation\n\n"
+                        f"{len(BUDGETS)} training budgets,\n{BUDGETS[0] // 1000}k to {BUDGETS[-1] // 1000}k steps"),
     ("1. Pick learning rate", "6 rates, 25 new\nnetworks per rate,\ntrained for the budget\n\ntest: 100 starts × 50 s\nmost networks with\nno drop wins; tie:\nmean $0.9^{\\,d}$, d = drops"),
     ("2. Train new networks", "450 new networks\nat the chosen rate,\nsame budget\n\nnone of them\nused in step 1"),
     ("3. Test them", "the same 100 starts\nfor every network,\n100 s each\n\nno drop = the pole\nnever falls"),
@@ -87,8 +89,8 @@ def result(ax, drops):
     assert [r["fisher_holm"] for r in rows] == [c["fisher_holm"] for c in stored["comparisons"]], \
         "figure and analysis disagree"
     phykan_y = {b: 100 * k / NETWORKS for b, k in zip(budgets, nodrop[REFERENCE])}
-    theme.mark_better(ax, rows, "fisher_holm", phykan_y, dx=-6, ha="right")
-    ax.set_xticks(budgets); ax.set_xticklabels([f"{b}k" for b in budgets]); ax.set_xlim(35, 320)
+    theme.mark_better(ax, rows, "fisher_holm", phykan_y, narrow=True)
+    ax.set_xticks(budgets); ax.set_xticklabels([f"{b}k" for b in budgets]); ax.set_xlim(35, budgets[-1] + 20)
     ax.set_xlabel("Training budget (steps)")
     ax.set_ylim(78, 104); ax.set_yticks(range(80, 101, 5)); ax.set_ylabel("Networks with no drop (%)")
     ax.set_title("No-drop networks per training budget: 450 new networks per point, each tested from 100 starts "

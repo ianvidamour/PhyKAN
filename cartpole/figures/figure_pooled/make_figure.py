@@ -46,7 +46,8 @@ def steps(count, group="silu"):
     """The boxes of panel a for count repeats."""
     name = NAME[group]
     return [
-        ("Setups, budgets", f"PhyKAN 19, fixed rule\n{name}: none, fixed 1,\nbatch normalisation\n\n6 training budgets,\n50k to 300k steps"),
+        ("Setups, budgets", f"PhyKAN 19, fixed rule\n{name}: none, fixed 1,\nbatch normalisation\n\n"
+                            f"{len(BUDGETS)} training budgets,\n{BUDGETS[0] // 1000}k to {BUDGETS[-1] // 1000}k steps"),
         ("1. Pick learning rate", "6 rates, 25 new\nnetworks per rate,\ntrained for the budget\n\ntest: 100 starts × 50 s\n"
                                   "most networks with\nno drop wins; tie:\nmean $0.9^{\\,d}$, d = drops"),
         ("2. Train new networks", "450 new networks\nat the chosen rate,\nsame budget\n\nnone of them\nused in step 1"),
@@ -71,8 +72,8 @@ def result(ax, d, group="silu"):
     assert np.allclose([r["cmh_holm"] for r in rows], [c["cmh_holm"] for c in d["comparisons"]]), \
         "figure and analysis disagree"
     phykan_y = {b: 100 * k / n for b, k in zip(budgets, d["nodrop"][REFERENCE])}
-    theme.mark_better(ax, rows, "cmh_holm", phykan_y)
-    ax.set_xticks(budgets); ax.set_xticklabels([f"{b}k" for b in budgets]); ax.set_xlim(35, 320)
+    theme.mark_better(ax, rows, "cmh_holm", phykan_y, narrow=True)
+    ax.set_xticks(budgets); ax.set_xticklabels([f"{b}k" for b in budgets]); ax.set_xlim(35, budgets[-1] + 20)
     ax.set_xlabel("Training budget (steps)")
     lowest = min(100 * min(d["nodrop"][s]) / n for s in [REFERENCE] + GROUPS[group])
     if lowest >= 79:                            # the SiLU figures (lowest point 79.9%)

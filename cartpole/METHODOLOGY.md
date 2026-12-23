@@ -8,8 +8,8 @@ We compare PhyKAN with standard networks (SiLU and ReLU) at a given training bud
 learning rate that suits it at that budget. What we compare is how many of the trained networks are reliable
 controllers: networks that never drop the pole.
 
-From 150k training steps on, PhyKAN with the fixed normalisation has the most networks that never drop. At 300k,
-2665 of its 2700 networks (six repeats) never drop, which is significantly better than all three SiLU setups and
+From 150k training steps on, PhyKAN with the fixed normalisation has the most networks that never drop. At 350k,
+2686 of its 2700 networks (six repeats) never drop, which is significantly better than all three SiLU setups and
 all three ReLU setups.
 
 ## The process at a glance
@@ -63,8 +63,8 @@ for the C++ trainer is in `cartpole/cartpole.hpp`).
 | ReLU fixed 1 | ReLU MLP | 4-2-2-1 | fixed, scale 1 | 19 |
 | ReLU BN | ReLU MLP | 4-2-2-1 | batch normalisation, scale learned from 1 | 23 |
 
-These seven were run to 450 final networks in each of six repeats. Three more setups ran with 50 final networks only, and
-they are clearly weaker: PhyKAN BN 0.197, PhyKAN BN 1 and SiLU fixed 0.394 (table in `report/REPORT.md`).
+These seven were run to 450 final networks in each of six repeats. Three more setups ran with 50 final networks only, up to 300k,
+and they are clearly weaker: PhyKAN BN 0.197, PhyKAN BN 1 and SiLU fixed 0.394 (table in `report/REPORT.md`).
 
 **PhyKAN** (`common/phykan.py`; Methods 4.2–4.4 of the paper):
 - Each edge is a band-pass filter: a high-pass and a low-pass first-order stage and a gain. That is
@@ -161,8 +161,10 @@ PPO (`common/ppo.py`, following the paper's repository), in double precision:
 PyTorch version to rounding (about 10⁻¹⁴) in 22 test cases. One network trained to 300k steps takes
 about 7 s.
 
-**Budgets:** 50k, 100k, 150k, 200k, 250k and 300k training steps. Every network trains from scratch
-to exactly its budget.
+**Budgets:** 50k, 100k, 150k, 200k, 250k, 300k and 350k training steps. Every network trains from scratch
+to exactly its budget. The 350k budget was added on 23 December 2026, after the first six had been analysed, to
+see whether the differences hold with longer training. It follows the same method, and its seeds come from the
+same root; it was added after the others in the list of budgets, so the seeds of the first six are unchanged.
 
 ## 4. The test
 
@@ -202,13 +204,14 @@ every rate.
 networks were judged by whether they never drop. Picking and testing used slightly different criteria. We adopted
 the present one so that both use the same. This was after the results with the earlier criterion were known, so we
 report what changed: 14 of the 252 picks (7 setups, 6 budgets, 6 repeats). For each of them 450 new final networks
-were trained at the new rate. All 36 comparisons led to the same conclusion.
+were trained at the new rate. All 36 comparisons led to the same conclusion. With the 350k budget added, 17 of the
+294 picks differ between the two criteria, and all 42 comparisons lead to the same conclusion.
 
 **Sensitivity to the tie-break parameter.** The 0.9 was fixed before any result. To see whether the conclusions
 depend on it, we repeated the analysis with 0.5, where every drop halves the score. All PhyKAN and SiLU picks stayed
-the same. Two of the 108 ReLU picks changed, both for ReLU with fixed scale 1. New final networks were trained at
+the same. Two of the 126 ReLU picks changed, both for ReLU with fixed scale 1. New final networks were trained at
 the new rates: in one case the share that never drops fell from 86.7% to 73.1%, in the other it did not change
-(91.6% and 91.3%). All 36 comparisons led to the same conclusion.
+(91.6% and 91.3%). All 42 comparisons led to the same conclusion.
 
 Both comparisons are made by `analysis/sensitivity.py` and stored in `sensitivity.json`.
 
@@ -363,7 +366,7 @@ python cartpole/checks/reproduce.py
 It retrains networks from scratch and requires them to be bit-identical to the stored ones, recomputes every
 stored learning-rate choice and the 450-network analysis, and prints PASS or FAIL.
 
-On 4 CPU cores, one repeat of step 1 takes about 6 hours. An interrupted run resumes where it stopped.
+On 4 CPU cores, one repeat of step 1 takes about 8 hours. An interrupted run resumes where it stopped.
 
 Networks go to `cartpole/results/budget/networks/repeat_<n>/standard_12deg/`, with one folder per
 setup and budget. Each holds `choice.json` and one `.npz` file per network: its weights, the

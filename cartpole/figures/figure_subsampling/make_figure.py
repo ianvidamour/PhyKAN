@@ -33,7 +33,10 @@ def main():
         lead[f"{c['budget'] // 1000}k {c['other']}"] = 100 * (c["nodrop"][0] - c["nodrop"][1]) / pooled["networks"]
     budgets = [b // 1000 for b in BUDGETS]
     ks = sorted(int(k) for k in a["agreement"])
-    fig, axes = plt.subplots(2, 3, figsize=(7.2, 4.6), sharex=True, sharey=True)
+    columns = (len(budgets) + 1) // 2
+    fig, axes = plt.subplots(2, columns, figsize=(7.2, 4.6), sharex=True, sharey=True)
+    for ax in axes.flat[len(budgets):]:
+        ax.axis("off")
     for ax, b in zip(axes.flat, budgets):
         lines = []
         for s in OTHERS:
@@ -42,7 +45,7 @@ def main():
             lines.append(f"{s.replace('SiLU ', '')}: {SHORT[a['six_repeats'][key]]}, {lead[key]:+.1f}")
         ax.axhline(80, color="0.5", lw=0.7, ls="--")
         ax.set_title(f"{b}k", fontsize=9)
-        ax.text(6.1, 4, "\n".join(lines), ha="right", va="bottom", fontsize=6.2, color="0.25")
+        ax.text(6.1, 4, "\n".join(lines), ha="right", va="bottom", fontsize=6.2 if columns == 3 else 5.2, color="0.25")
         theme.tidy(ax)
         ax.set_ylim(0, 105); ax.set_xticks(ks)
     for ax in axes[1]:

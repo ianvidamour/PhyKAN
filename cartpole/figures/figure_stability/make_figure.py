@@ -67,7 +67,7 @@ def nodrop_panel(ax, nodrop, ahead, title):
         if ahead[b]:
             ax.text(b, 101.2, f"{ahead[b]} of 3", ha="center", va="bottom", fontsize=S["box_text_size"],
                     color=theme.PHYKAN, weight="bold")
-    ax.set_xticks(BUDGET_K); ax.set_xticklabels([f"{b}k" for b in BUDGET_K]); ax.set_xlim(35, 320)
+    ax.set_xticks(BUDGET_K); ax.set_xticklabels([f"{b}k" for b in BUDGET_K]); ax.set_xlim(35, BUDGET_K[-1] + 20)
     ax.set_xlabel("Training budget (steps)")
     ax.set_ylim(66, 104); ax.set_yticks(range(70, 101, 5)); ax.set_ylabel("Networks with no drop (%)")
     ax.set_title(title)
@@ -87,13 +87,13 @@ def rate_panel(ax, rate1, rate2):
             ax.plot(np.array(BUDGET_K) + dx, y, ls="none", marker=kw["marker"], ms=4.6, mew=0.9, mec=kw["color"],
                     mfc=kw["color"] if filled else "white")
         same = sum(a == b for a, b in zip(rate1[s], rate2[s]))
-        ax.text(38, base + len(rates) - 0.1, f"{theme.BUDGET[s]['label']}: same rate at {same} of 6 budgets",
+        ax.text(38, base + len(rates) - 0.1, f"{theme.BUDGET[s]['label']}: same rate at {same} of {len(BUDGET_K)} budgets",
                 ha="left", va="center", fontsize=S["box_text_size"], color=kw["color"] if s == REFERENCE else "black")
         for r, i in levels.items():
             ax.axhline(base + i, color="0.92", lw=0.5, zorder=0)
     ax.set_yticks([(len(SETUPS) - 1 - j) * band + levels[r] for j in range(len(SETUPS)) for r in (rates[0], rates[-1])])
     ax.set_yticklabels([f"{r:g}" for _ in SETUPS for r in (rates[0], rates[-1])])
-    ax.set_xticks(BUDGET_K); ax.set_xticklabels([f"{b}k" for b in BUDGET_K]); ax.set_xlim(35, 320)
+    ax.set_xticks(BUDGET_K); ax.set_xticklabels([f"{b}k" for b in BUDGET_K]); ax.set_xlim(35, BUDGET_K[-1] + 20)
     ax.set_ylim(-0.8, len(SETUPS) * band - 1.4)
     ax.set_xlabel("Training budget (steps)"); ax.set_ylabel("Chosen learning rate (log steps)")
     ax.set_title("Chosen learning rate: first repeat (filled)\nand second repeat (open)")

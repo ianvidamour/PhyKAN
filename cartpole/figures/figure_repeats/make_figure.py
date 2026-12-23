@@ -38,7 +38,7 @@ def main():
     adjusted = holm([fisher(*r["nodrop"], NETWORKS) for r in rows])
     assert np.allclose([r["fisher_holm"] for r in rows], adjusted), "figure and analysis disagree"
     (FIGURE_DIR / "extracted_data" / "plotted.tsv").write_text(
-        "# no-drop networks of 450 per repeat, chosen rates, Fisher p and Holm p over 24 (from results/budget/analysis/silu_repeat1_vs_2.json)\n"
+        "# no-drop networks of 450 per repeat, chosen rates, Fisher p and Holm p over all pairs (from results/budget/analysis/silu_repeat1_vs_2.json)\n"
         "setup\tbudget_k\tnodrop_1\tnodrop_2\trate_1\trate_2\tfisher\tfisher_holm\n"
         + "".join(f"{r['setup']}\t{r['budget'] // 1000}\t{r['nodrop'][0]}\t{r['nodrop'][1]}\t{r['rate'][0]:g}\t"
                   f"{r['rate'][1]:g}\t{r['fisher']:.3g}\t{r['fisher_holm']:.3g}\n" for r in rows))
@@ -64,9 +64,9 @@ def main():
                         fontsize=S["box_text_size"], weight="bold" if strong else "normal",
                         color="black" if strong else "0.45")
         same = sum(r["same_rate"] for r in mine)
-        ax.set_title(f"{theme.BUDGET[s]['label']}\nsame rate at {same} of 6 budgets", color=kw["color"]
+        ax.set_title(f"{theme.BUDGET[s]['label']}\nsame rate at {same} of {len(b)} budgets", color=kw["color"]
                      if s == "PhyKAN fixed" else "black")
-        ax.set_xticks(b); ax.set_xticklabels([f"{x}k" for x in b]); ax.set_xlim(35, 320)
+        ax.set_xticks(b); ax.set_xticklabels([f"{x}k" for x in b]); ax.set_xlim(35, max(b) + 20)
         ax.set_xlabel("Training budget (steps)")
         ax.set_ylim(66, 106); ax.set_yticks(range(70, 101, 5)); ax.set_ylabel("Networks with no drop (%)")
         theme.tidy(ax)

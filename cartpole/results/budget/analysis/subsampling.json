@@ -17,7 +17,10 @@
   "250k SiLU BN": "PhyKAN better",
   "300k SiLU none": "PhyKAN better",
   "300k SiLU fixed 1": "PhyKAN better",
-  "300k SiLU BN": "PhyKAN better"
+  "300k SiLU BN": "PhyKAN better",
+  "350k SiLU none": "PhyKAN better",
+  "350k SiLU fixed 1": "PhyKAN better",
+  "350k SiLU BN": "PhyKAN better"
  },
  "agreement": {
   "1": {
@@ -38,7 +41,10 @@
    "250k SiLU BN": 0.8333333333333334,
    "300k SiLU none": 0.6666666666666666,
    "300k SiLU fixed 1": 1.0,
-   "300k SiLU BN": 0.5
+   "300k SiLU BN": 0.5,
+   "350k SiLU none": 0.8333333333333334,
+   "350k SiLU fixed 1": 1.0,
+   "350k SiLU BN": 1.0
   },
   "2": {
    "50k SiLU none": 0.3333333333333333,
@@ -58,7 +64,10 @@
    "250k SiLU BN": 1.0,
    "300k SiLU none": 0.8,
    "300k SiLU fixed 1": 1.0,
-   "300k SiLU BN": 0.8666666666666667
+   "300k SiLU BN": 0.8666666666666667,
+   "350k SiLU none": 1.0,
+   "350k SiLU fixed 1": 1.0,
+   "350k SiLU BN": 1.0
   },
   "3": {
    "50k SiLU none": 0.5,
@@ -78,7 +87,10 @@
    "250k SiLU BN": 1.0,
    "300k SiLU none": 1.0,
    "300k SiLU fixed 1": 1.0,
-   "300k SiLU BN": 1.0
+   "300k SiLU BN": 1.0,
+   "350k SiLU none": 1.0,
+   "350k SiLU fixed 1": 1.0,
+   "350k SiLU BN": 1.0
   },
   "4": {
    "50k SiLU none": 0.4666666666666667,
@@ -98,7 +110,10 @@
    "250k SiLU BN": 1.0,
    "300k SiLU none": 1.0,
    "300k SiLU fixed 1": 1.0,
-   "300k SiLU BN": 1.0
+   "300k SiLU BN": 1.0,
+   "350k SiLU none": 1.0,
+   "350k SiLU fixed 1": 1.0,
+   "350k SiLU BN": 1.0
   },
   "5": {
    "50k SiLU none": 0.6666666666666666,
@@ -118,7 +133,10 @@
    "250k SiLU BN": 1.0,
    "300k SiLU none": 1.0,
    "300k SiLU fixed 1": 1.0,
-   "300k SiLU BN": 1.0
+   "300k SiLU BN": 1.0,
+   "350k SiLU none": 1.0,
+   "350k SiLU fixed 1": 1.0,
+   "350k SiLU BN": 1.0
   },
   "6": {
    "50k SiLU none": 1.0,
@@ -138,7 +156,10 @@
    "250k SiLU BN": 1.0,
    "300k SiLU none": 1.0,
    "300k SiLU fixed 1": 1.0,
-   "300k SiLU BN": 1.0
+   "300k SiLU BN": 1.0,
+   "350k SiLU none": 1.0,
+   "350k SiLU fixed 1": 1.0,
+   "350k SiLU BN": 1.0
   }
  },
  "sets": {

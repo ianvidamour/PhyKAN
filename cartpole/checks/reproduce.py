@@ -64,7 +64,7 @@ def rule():
 
 
 def picks():
-    # repeat 1 has all ten setups; repeats 2 to 6 the seven that are compared
+    # six repeats of the seven setups that are compared; the three others in repeat 1, up to 300k
     n, bad = 0, []
     for where in sorted(su.NETWORKS.glob("repeat_*/*/*/*/*/budget_*/choice.json")):
         info = json.loads(where.read_text())
@@ -78,7 +78,7 @@ def picks():
         if chosen != info["chosen"] or any(rep[r][key] != info["tuning"][str(r)][key] for r in rates
                                            for key in ("never_drop", "mean")):
             bad.append(str(where.parent.relative_to(su.NETWORKS)))
-    return report("2 Picks", not bad and n == len(BUDGETS) * (len(SETUPS) + 5 * 7), f"{n} stored choices recomputed"
+    return report("2 Picks", not bad and n == len(BUDGETS) * 6 * 7 + 6 * 3, f"{n} stored choices recomputed"
                   + (f"; differ: {bad}" if bad else ""))
 
 

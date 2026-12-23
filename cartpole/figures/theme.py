@@ -76,32 +76,50 @@ def better_than(rows, p_key):
     return found
 
 
-def mark_better(ax, rows, p_key, phykan_y, dx=0, ha="center"):
+def mark_better(ax, rows, p_key, phykan_y, dx=0, ha="center", narrow=False):
     """Above each budget where PhyKAN is significantly better, a label joined to its point (phykan_y: {budget_k: y}).
-    When every budget has the same label, it is written once, above a line joined to every point."""
+    Neighbouring budgets with the same setups in the label share it: it is written once, above a line joined to
+    their points, with the largest of their p-values. narrow: in a two-line label of one budget the p-value goes on
+    its own line, so that labels of neighbouring budgets fit side by side."""
     found = better_than(rows, p_key)
-    texts = {b: better_label([s for s, _ in better], max(p for _, p in better)) if better else None
-             for b, better in found.items()}
+    groups = []                                 # [budgets, setups, their p-values], neighbours with the same setups together
+    for b in sorted(found):
+        setups = [s for s, _ in found[b]]
+        ps = [p for _, p in found[b]]
+        if groups and setups and groups[-1][1] == setups:
+            groups[-1][0].append(b)
+            groups[-1][2].extend(ps)
+        else:
+            groups.append([[b], setups, ps])
+    groups = [g for g in groups if g[1]]
     size = style.SCHEMATIC_STYLE["box_text_size"]
     line = dict(color=schematic.MUTED, lw=0.6)
-    if None not in texts.values() and len(set(texts.values())) == 1:
-        first, last = min(texts), max(texts)
-        same = next(iter(texts.values())).split(" (")[0].replace("\n", " ")
-        worst = max(p for better in found.values() for _, p in better)
-        p = "p < 0.01" if worst < 0.01 else f"p = {worst:.2g}"
-        ax.plot([first, last], [101.5, 101.5], **line)
-        for b in texts:
+    if len(groups) == 1 and len(groups[0][0]) == len(found) and len(found) > 1:
+        budgets, setups, ps = groups[0]
+        same = better_label(setups, max(ps)).split(" (")[0].replace("\n", " ")
+        p = "p < 0.01" if max(ps) < 0.01 else f"p = {max(ps):.2g}"
+        ax.plot([budgets[0], budgets[-1]], [101.5, 101.5], **line)
+        for b in budgets:
             ax.plot([b, b], [phykan_y[b] + 0.9, 101.5], **line)
-        ax.text((first + last) / 2, 102.3, f"{same} at every budget ({p})", ha="center", va="bottom", fontsize=size)
+        ax.text((budgets[0] + budgets[-1]) / 2, 102.3, f"{same} at every budget ({p})", ha="center", va="bottom",
+                fontsize=size)
         return
-    leftmost = min(texts)
-    for budget_k, text in texts.items():
-        if not text:
-            continue
-        if budget_k == leftmost and ha == "center":
-            # the leftmost label starts at its line, so it does not run over the y-axis; the line stays vertical
-            ax.plot([budget_k, budget_k], [phykan_y[budget_k] + 0.9, 102.3], **line)
-            ax.text(budget_k - 1.5, 102.3, text, ha="left", va="bottom", fontsize=size)
+    leftmost = min(found)
+    for budgets, setups, ps in groups:
+        text = better_label(setups, max(ps))
+        if narrow and len(budgets) == 1 and budgets[0] != min(phykan_y) and text.count("\n") == 1:
+            text = text.replace(" (p", "\n(p")       # at most three lines, so the label stays below the title
+        if len(budgets) > 1:
+            ax.plot([budgets[0], budgets[-1]], [101.5, 101.5], **line)
+            for b in budgets:
+                ax.plot([b, b], [phykan_y[b] + 0.9, 101.5], **line)
+            ax.text((budgets[0] + budgets[-1]) / 2, 102.0, text, ha="center", va="bottom", fontsize=size)
+        elif budgets[0] == leftmost == min(phykan_y) and ha == "center":
+            # a label at the first budget starts at its line, so it does not run over the y-axis; the line stays vertical
+            b = budgets[0]
+            ax.plot([b, b], [phykan_y[b] + 0.9, 102.3], **line)
+            ax.text(b - 1.5, 102.3, text, ha="left", va="bottom", fontsize=size)
         else:
-            ax.annotate(text, xy=(budget_k, phykan_y[budget_k] + 0.9), xytext=(budget_k + dx, 101.5), ha=ha,
+            b = budgets[0]
+            ax.annotate(text, xy=(b, phykan_y[b] + 0.9), xytext=(b + dx, 101.5), ha=ha,
                         va="bottom", fontsize=size, arrowprops=dict(arrowstyle="-", **line))

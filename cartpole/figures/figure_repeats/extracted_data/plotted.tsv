@@ -1,26 +1,30 @@
-# no-drop networks of 450 per repeat, chosen rates, Fisher p and Holm p over 24 (from results/budget/analysis/silu_repeat1_vs_2.json)
+# no-drop networks of 450 per repeat, chosen rates, Fisher p and Holm p over all pairs (from results/budget/analysis/silu_repeat1_vs_2.json)
 setup	budget_k	nodrop_1	nodrop_2	rate_1	rate_2	fisher	fisher_holm
 PhyKAN fixed	50	366	353	0.01	0.01	0.318	1
 PhyKAN fixed	100	395	407	0.003	0.003	0.239	1
 PhyKAN fixed	150	430	428	0.003	0.003	0.875	1
-PhyKAN fixed	200	424	440	0.001	0.003	0.00978	0.225
+PhyKAN fixed	200	424	440	0.001	0.003	0.00978	0.264
 PhyKAN fixed	250	446	441	0.003	0.003	0.263	1
 PhyKAN fixed	300	446	444	0.003	0.003	0.753	1
+PhyKAN fixed	350	449	447	0.001	0.001	0.624	1
 SiLU none	50	370	372	0.1	0.1	0.93	1
-SiLU none	100	387	415	0.03	0.1	0.00368	0.0884
+SiLU none	100	387	415	0.03	0.1	0.00368	0.103
 SiLU none	150	415	414	0.1	0.1	1	1
 SiLU none	200	429	428	0.03	0.03	1	1
 SiLU none	250	436	438	0.03	0.03	0.843	1
 SiLU none	300	436	432	0.01	0.03	0.59	1
+SiLU none	350	436	434	0.01	0.01	0.853	1
 SiLU fixed 1	50	355	375	0.01	0.01	0.105	1
 SiLU fixed 1	100	401	400	0.03	0.03	1	1
 SiLU fixed 1	150	412	425	0.03	0.01	0.116	1
 SiLU fixed 1	200	417	416	0.03	0.03	1	1
 SiLU fixed 1	250	421	425	0.003	0.003	0.674	1
 SiLU fixed 1	300	432	430	0.01	0.003	0.869	1
+SiLU fixed 1	350	428	423	0.003	0.003	0.557	1
 SiLU BN	50	390	396	0.01	0.01	0.616	1
 SiLU BN	100	423	427	0.01	0.01	0.663	1
 SiLU BN	150	418	412	0.003	0.003	0.534	1
-SiLU BN	200	443	432	0.01	0.01	0.0404	0.89
+SiLU BN	200	443	432	0.01	0.01	0.0404	1
 SiLU BN	250	430	424	0.003	0.003	0.45	1
 SiLU BN	300	440	442	0.003	0.01	0.813	1
+SiLU BN	350	407	416	0.03	0.001	0.34	1
