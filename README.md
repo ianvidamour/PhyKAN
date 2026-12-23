@@ -2,7 +2,8 @@
 
 Experiments on normalising PhyKAN networks (arXiv:2606.23742), compared with standard networks (MLP).
 
-Developed by Eleni Vasilaki, with the help of Claude (Anthropic) and Codex (OpenAI).
+Developed by Eleni Vasilaki. The code was written mostly with Claude (Anthropic); some pilot runs and some
+additional checks and analyses were done with Codex (OpenAI).
 
 The shared code is in `common/`. Each experiment has its own folder, which holds its code, its results and its report.
 
