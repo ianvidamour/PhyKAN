@@ -20,6 +20,10 @@ BUDGET = RESULTS / "budget"          # the budget study
 NETWORKS = BUDGET / "networks"       # repeat_<n>/...: each rate choice (choice.json) and every trained network (.npz)
 ANALYSIS = BUDGET / "analysis"       # the statistics, written by cartpole/analysis and cartpole/checks
 REPORT = BUDGET / "report"           # REPORT.md, SUMMARY.md and their PDFs
+# Protocol 2 (cartpole/run_budget.py, common/selection.py): its own folder, so protocol-1 results stay as they are.
+BUDGET2 = RESULTS / "budget_protocol2"
+NETWORKS2 = BUDGET2 / "networks"
+ANALYSIS2 = BUDGET2 / "analysis"
 
 # label -> (network, normalisation, value, shape, activation)
 SETUPS = {
@@ -34,6 +38,9 @@ SETUPS = {
     "ReLU BN": ("mlp", "batchnorm", 1.0, "4-2-2-1", "relu"),
     "ReLU none": ("mlp", "none", None, "4-2-2-1", "relu"),
 }
+
+# The seven setups of the main comparison (protocol 2 runs these by default).
+MAIN = ["PhyKAN fixed", "SiLU none", "SiLU fixed 1", "SiLU BN", "ReLU none", "ReLU fixed 1", "ReLU BN"]
 
 
 def make_setup(label, angle_limit=12.0, start_range=STANDARD_START, **extra):
@@ -76,7 +83,7 @@ def run_file(folder, stage, rate, k):
 def build(setup, seed):
     """The actor, started from its own seed (the network's "actor" seed, common/seeds.py)."""
     return Network(setup["network"], setup["shape"], setup["normalisation"], setup["value"],
-                   seed=seed, activation=setup["activation"])
+                   seed=seed, activation=setup["activation"], output_scale=setup.get("output_scale", 1.0))
 
 
 def save_record(path, **arrays):

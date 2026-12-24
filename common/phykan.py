@@ -60,6 +60,15 @@ class PhyKAN:
         return FilterBank(inputs, outputs, self.filters, rng)
 
     @staticmethod
+    @torch.no_grad()
+    def scale_output(layer, factor):
+        """Start the output edges with `factor` times their physical gains: gain = 3 (sigmoid(raw / S) - 0.5),
+        so the raw gain becomes S logit(0.5 + factor gain / 3). The corners are unchanged."""
+        raw = layer.raw
+        gain = 3 * (torch.sigmoid(raw[..., 0] / S) - 0.5)
+        raw[..., 0] = S * torch.logit(0.5 + factor * gain / 3)
+
+    @staticmethod
     def condition(x):                   # inputs pass through the node sigmoid first
         return torch.sigmoid(x / S)
 

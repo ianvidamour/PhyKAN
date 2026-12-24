@@ -28,7 +28,28 @@ constexpr int M = 1024, B = 64, W = 64, C = 4 * W + W + W * W + W + W + 1;
 // eps: added to the batch variance. clock_hz: the FPAA clock warp 4e6 / pi (common/phykan.py, _WARP).
 constexpr double eps = 1e-5, ln10 = 2.302585092994045684, clock_hz = 4e6 / 3.14159265358979323846;
 inline double sq(double v) { return v * v; }
-inline double logistic(double z) { return 1. / (1. + exp(-z)); }
+// e^x from additions, multiplications and bit operations only, so that the compiler can compute
+// several at once (4 or 8 per instruction) inside loops; the library exp computes one at a time.
+// x = k ln2 + r with k an integer and |r| <= ln2 / 2; e^x = 2^k e^r. e^r from its Taylor series to
+// r^13 (remainder below 2e-17 of the result); 2^k written directly into the exponent bits.
+// Accuracy: within a few units in the last place of exp. Valid for -708 <= x <= 709; x is clamped there.
+inline double vexp(double x) {
+    x = x < -708. ? -708. : (x > 709. ? 709. : x);
+    constexpr double shift = 6755399441055744.0;             // 1.5 * 2^52: adding it rounds to an integer
+    constexpr double ln2_hi = 0.693147180369123816490, ln2_lo = 1.90821492927058770002e-10;
+    const double t = x * 1.4426950408889634074 + shift;      // k + shift; k sits in the low bits of t
+    const double k = t - shift;
+    const double r = (x - k * ln2_hi) - k * ln2_lo;
+    double q = 1. / 6227020800.;                             // 1/13!
+    q = q * r + 1. / 479001600.;  q = q * r + 1. / 39916800.; q = q * r + 1. / 3628800.;
+    q = q * r + 1. / 362880.;     q = q * r + 1. / 40320.;    q = q * r + 1. / 5040.;
+    q = q * r + 1. / 720.;        q = q * r + 1. / 120.;      q = q * r + 1. / 24.;
+    q = q * r + 1. / 6.;          q = q * r + .5;             q = q * r + 1.;
+    q = q * r + 1.;
+    const int64_t ki = __builtin_bit_cast(int64_t, t) - __builtin_bit_cast(int64_t, shift);
+    return q * __builtin_bit_cast(double, (ki + 1023) << 52);
+}
+inline double logistic(double z) { return 1. / (1. + vexp(-z)); }
 // Frequency presented to the filters for an activity in [0, 1]; jac = d frequency / d activity.
 inline double frequency(double activity, double *jac = nullptr) {
     const double t = exp(ln10 * (3.65 + 1.5 * activity)) / clock_hz;
@@ -254,37 +275,56 @@ void product(char ta, char tb, int m, int n, int k, const double *a, const doubl
 }
 struct Critic { double w1[W][4], b1[W], w2[W * W], b2[W], out[W], bias; };
 static_assert(sizeof(Critic) == C * sizeof(double));
+// Values of n <= B states; with g, also adds the gradient of the mean squared error to `target`.
+// Each loop over the 64 units is a plain loop over contiguous memory, so that the compiler computes
+// 4 or 8 units per instruction (exponentials included); sums over units stay in their original order.
 void values(const Critic &net, const double *obs, int n, double *val, Critic *g = nullptr, const double *target = nullptr) {
-    double a[B * W], j[B * W], b[B * W];
-    for (int i = 0; i < n; i++) for (int h = 0; h < W; h++) {
-        double x = net.b1[h];
-        for (int q = 0; q < 4; q++) x += net.w1[h][q] * obs[4 * i + q];
-        double s = logistic(x);
-        a[i * W + h] = x * s; j[i * W + h] = s * (1 + x * (1 - s));
+    alignas(64) double a[B * W], j[B * W], b[B * W], w1t[4][W];
+    for (int h = 0; h < W; h++) for (int q = 0; q < 4; q++) w1t[q][h] = net.w1[h][q];
+    for (int i = 0; i < n; i++) {
+        alignas(64) double u[W];
+        const double *x = obs + 4 * i;
+        for (int h = 0; h < W; h++) {            // same order of terms as before: b1, then q = 0..3
+            double v = net.b1[h];
+            v += w1t[0][h] * x[0]; v += w1t[1][h] * x[1]; v += w1t[2][h] * x[2]; v += w1t[3][h] * x[3];
+            u[h] = v;
+        }
+        double *ai = a + i * W, *ji = j + i * W;
+        for (int h = 0; h < W; h++) {
+            const double s = logistic(u[h]);
+            ai[h] = u[h] * s; ji[h] = s * (1 + u[h] * (1 - s));
+        }
     }
     product('N', 'T', n, W, W, a, net.w2, b);
     for (int i = 0; i < n; i++) {
-        double y = net.bias, act[W];
+        alignas(64) double act[W], u[W];
+        double *bi = b + i * W;
+        for (int h = 0; h < W; h++) u[h] = bi[h] + net.b2[h];
         for (int h = 0; h < W; h++) {
-            double x = b[i * W + h] + net.b2[h];
-            double s = logistic(x);
-            act[h] = x * s; y += net.out[h] * act[h];
-            b[i * W + h] = s * (1 + x * (1 - s));
+            const double s = logistic(u[h]);
+            act[h] = u[h] * s; bi[h] = s * (1 + u[h] * (1 - s));
         }
+        double y = net.bias;
+        for (int h = 0; h < W; h++) y += net.out[h] * act[h];
         val[i] = y;
         if (g) {
-            double dv = 2 * (y - target[i]) / n;
+            const double dv = 2 * (y - target[i]) / n;
             g->bias += dv;
-            for (int h = 0; h < W; h++) { g->out[h] += dv * act[h]; b[i * W + h] *= dv * net.out[h]; g->b2[h] += b[i * W + h]; }
+            for (int h = 0; h < W; h++) { g->out[h] += dv * act[h]; bi[h] *= dv * net.out[h]; g->b2[h] += bi[h]; }
         }
     }
     if (!g) return;
     product('T', 'N', W, W, n, b, a, g->w2);
     product('N', 'N', n, W, W, b, net.w2, a);
-    for (int i = 0; i < n; i++) for (int h = 0; h < W; h++) {
-        double d = a[i * W + h] * j[i * W + h]; g->b1[h] += d;
-        for (int q = 0; q < 4; q++) g->w1[h][q] += d * obs[4 * i + q];
+    alignas(64) double gw1t[4][W] = {};
+    for (int i = 0; i < n; i++) {
+        const double *di = a + i * W, *ji = j + i * W, *x = obs + 4 * i;
+        alignas(64) double d[W];
+        for (int h = 0; h < W; h++) d[h] = di[h] * ji[h];
+        for (int h = 0; h < W; h++) g->b1[h] += d[h];
+        for (int q = 0; q < 4; q++) for (int h = 0; h < W; h++) gw1t[q][h] += d[h] * x[q];
     }
+    for (int h = 0; h < W; h++) for (int q = 0; q < 4; q++) g->w1[h][q] += gw1t[q][h];
 }
 // Adam with the gradient norm clipped at 0.5, as torch.nn.utils.clip_grad_norm_ and torch.optim.Adam.
 void adam(double *w, double *m, double *v, const double *grad, int n, int t, double lr) {

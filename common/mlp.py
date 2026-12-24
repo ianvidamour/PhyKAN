@@ -26,5 +26,11 @@ class MLP:
         return layer
 
     @staticmethod
+    @torch.no_grad()
+    def scale_output(layer, factor):
+        """Start the output layer with `factor` times its weights (its bias starts at zero)."""
+        layer.weight.mul_(factor)
+
+    @staticmethod
     def condition(x):
         return x

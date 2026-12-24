@@ -1,6 +1,10 @@
-"""Does the code reproduce the stored results exactly? Run after any change to the code.
+"""Does the code reproduce the stored protocol-1 results (results/budget) exactly?
 
-    python cartpole/checks/reproduce.py
+Protocol 1 only: its networks were trained by the trainer of git tag seven-budgets, and the current code
+(protocol 2, faster trainer, sets from TEST_MASTER) differs from it in rounding and in the test starts. Run
+this file from that tag:
+
+    git checkout seven-budgets && sh common/fast_trainer/build.sh && python cartpole/checks/reproduce.py
 
 1. Rule      hand-made cases of the score, the rate choice and the Holm correction; every seed of repeats
              1 to 6 (all networks, all streams, the test starts) distinct, and the same each time it is made.

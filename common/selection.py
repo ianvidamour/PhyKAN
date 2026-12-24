@@ -5,6 +5,12 @@ The rate with the largest share of networks that never drop wins; a tie goes to 
 PENALTY ** drops (exponential decay with the number of drops), and a further tie to the smaller rate
 (rule adopted 23 December 2026; before, the mean score alone decided). Then new networks are trained at
 the chosen rate and tested for longer.
+
+Protocol 2 (24 December 2026; cartpole/run_budget.py): the picking networks are tested on a validation set
+and the final networks on a separate test set, SET_STARTS starts each, the same for every network
+(common/seeds.py, TEST_MASTER); every output layer starts at OUTPUT_SCALE times its usual start; and while
+the chosen rate is at an edge of the rates tried, the next rate beyond it is tried (neighbour()), with no
+limit. Protocol 1 (the stored results in results/budget) is reproduced by git tag seven-budgets.
 """
 import numpy as np
 
@@ -18,6 +24,38 @@ TEST_STARTS = 100
 PICK_TEST_STEPS = 500          # test episode cap when picking the rate (500 steps = 50 s simulated)
 FINAL_TEST_STEPS = 1000        # test episode cap for the final networks (100 s; training episodes stay at 500)
 PENALTY = 0.9                  # P: score = P ** drops, so every drop multiplies the score by P
+SET_STARTS = 500               # protocol 2: starts in the validation set and in the test set
+OUTPUT_SCALE = 0.01            # protocol 2: the output layer starts at 0.01 times its usual start
+
+
+def neighbour(rate, direction):
+    """The next rate of the grid 1, 3, 10, 30, ... x 10^e above (direction +1) or below (-1) `rate`:
+    0.1 -> 0.3 -> 1 -> 3; 0.0003 -> 0.0001 -> 0.00003."""
+    e = int(np.floor(np.log10(rate) + 1e-9))
+    m = round(rate / 10.0 ** e)
+    assert m in (1, 3) and abs(rate - m * 10.0 ** e) < 1e-12 * rate, rate
+    if direction > 0:
+        m, e = (3, e) if m == 1 else (1, e + 1)
+    else:
+        m, e = (1, e) if m == 3 else (3, e - 1)
+    return float(f"{m}e{e}")
+
+
+def rate_index(rate):
+    """The rate's place in a network's address (common/seeds.py): 0-5 the rates of RATES, 6 HIGHER_RATE,
+    7 LOWER_RATE (as in protocol 1), then 8, 10, 12, ... the rates further above and 9, 11, 13, ... further below."""
+    known = RATES + [HIGHER_RATE, LOWER_RATE]
+    for i, r in enumerate(known):
+        if abs(rate - r) < 1e-12 * r:
+            return i
+    up, down, step = HIGHER_RATE, LOWER_RATE, 0
+    while True:
+        up, down, step = neighbour(up, 1), neighbour(down, -1), step + 1
+        if abs(rate - up) < 1e-12 * up:
+            return 6 + 2 * step
+        if abs(rate - down) < 1e-12 * down:
+            return 7 + 2 * step
+        assert step < 40, rate
 
 
 def drop_score(lengths, test_steps):

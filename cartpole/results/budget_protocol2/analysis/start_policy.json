@@ -1,0 +1,114 @@
+{
+  "PhyKAN fixed": {
+    "1.0": {
+      "median_abs_mean": 0.10279007999379217,
+      "median_spread": 0.02459808831506718,
+      "preferred_direction": 0.5680126643688591,
+      "state_share": 0.0016779186037331713,
+      "actors": 2700
+    },
+    "0.01": {
+      "median_abs_mean": 0.001027900799937908,
+      "median_spread": 0.0002459808831506554,
+      "preferred_direction": 0.5006834548142725,
+      "state_share": 1.6807384640555622e-07,
+      "actors": 2700
+    }
+  },
+  "SiLU none": {
+    "1.0": {
+      "median_abs_mean": 0.002084151049306004,
+      "median_spread": 0.029960591196450576,
+      "preferred_direction": 0.5013857571671415,
+      "state_share": 0.0024872344198226125,
+      "actors": 2700
+    },
+    "0.01": {
+      "median_abs_mean": 2.084151049306004e-05,
+      "median_spread": 0.0002996059119645058,
+      "preferred_direction": 0.5000138575995358,
+      "state_share": 2.4934355583911786e-07,
+      "actors": 2700
+    }
+  },
+  "SiLU fixed 1": {
+    "1.0": {
+      "median_abs_mean": 0.18073884301607118,
+      "median_spread": 0.5659724810433282,
+      "preferred_direction": 0.6183809782059991,
+      "state_share": 0.4708410248849657,
+      "actors": 2700
+    },
+    "0.01": {
+      "median_abs_mean": 0.0018073884301607116,
+      "median_spread": 0.005659724810433282,
+      "preferred_direction": 0.5012017376190638,
+      "state_share": 8.897120822485388e-05,
+      "actors": 2700
+    }
+  },
+  "SiLU BN": {
+    "1.0": {
+      "median_abs_mean": 0.18073884301607118,
+      "median_spread": 0.5659724810433282,
+      "preferred_direction": 0.6183809782059991,
+      "state_share": 0.4708410248849657,
+      "actors": 2700
+    },
+    "0.01": {
+      "median_abs_mean": 0.0018073884301607116,
+      "median_spread": 0.005659724810433282,
+      "preferred_direction": 0.5012017376190638,
+      "state_share": 8.897120822485388e-05,
+      "actors": 2700
+    }
+  },
+  "ReLU none": {
+    "1.0": {
+      "median_abs_mean": 0.022790810755149632,
+      "median_spread": 0.03849087936847184,
+      "preferred_direction": 0.5151500534294391,
+      "state_share": 0.004098543351928612,
+      "actors": 2700
+    },
+    "0.01": {
+      "median_abs_mean": 0.0002279081075514963,
+      "median_spread": 0.0003849087936847184,
+      "preferred_direction": 0.5001515369632702,
+      "state_share": 4.1154088467798923e-07,
+      "actors": 2700
+    }
+  },
+  "ReLU fixed 1": {
+    "1.0": {
+      "median_abs_mean": 0.3655730997081943,
+      "median_spread": 0.5834730741308911,
+      "preferred_direction": 0.7288333856835512,
+      "state_share": 0.48603795568748276,
+      "actors": 2700
+    },
+    "0.01": {
+      "median_abs_mean": 0.0036557309970819433,
+      "median_spread": 0.005834730741308912,
+      "preferred_direction": 0.5024306943949626,
+      "state_share": 9.455795467981804e-05,
+      "actors": 2700
+    }
+  },
+  "ReLU BN": {
+    "1.0": {
+      "median_abs_mean": 0.3655730997081943,
+      "median_spread": 0.5834730741308911,
+      "preferred_direction": 0.7288333856835512,
+      "state_share": 0.48603795568748276,
+      "actors": 2700
+    },
+    "0.01": {
+      "median_abs_mean": 0.0036557309970819433,
+      "median_spread": 0.005834730741308912,
+      "preferred_direction": 0.5024306943949626,
+      "state_share": 9.455795467981804e-05,
+      "actors": 2700
+    }
+  }
+}
