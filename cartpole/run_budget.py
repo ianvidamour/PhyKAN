@@ -14,6 +14,7 @@ counterpart only by the start of its output layer and the trainer's rounding.
 
     python cartpole/run_budget.py --repeat 1                    # every budget, the seven main setups
     python cartpole/run_budget.py --repeat 1 --budgets 50000
+    python cartpole/run_budget.py --repeat 1 --budgets 0 10000 25000   # the early budgets (0 = untrained)
     python cartpole/run_budget.py --repeat 1 --angle-limit 30 --start-range 0.2   # harder task
 
 The commands that made the stored results are in cartpole/METHODOLOGY.md, section 11.
@@ -24,6 +25,7 @@ The commands that made the stored results are in cartpole/METHODOLOGY.md, sectio
 --final-test-steps  test episode cap for the final networks (default 1000 = 100 s)
 --test-networks     final networks per setup and budget (default 450); raising it adds networks
 --only              run only the setups whose results folder contains one of the given texts
+--setups            main (default: the seven setups of the main comparison) or small (the size study)
 Training episodes are always capped at 500 steps. A setting other than the default is part of the
 task folder's name (e.g. standard_12deg_final2000), so results of different settings never mix.
 
@@ -54,7 +56,7 @@ sys.path.insert(0, str(HERE.parent))
 from cartpole import setups as su                              # noqa: E402
 from cartpole.cartpole import Task, STANDARD_START             # noqa: E402
 from common import seeds                                       # noqa: E402
-from common.selection import (RATES, BUDGETS, TUNING_NETWORKS, TEST_NETWORKS, TEST_STARTS,  # noqa: E402
+from common.selection import (RATES, BUDGETS, EARLY_BUDGETS, budget_index, TUNING_NETWORKS, TEST_NETWORKS, TEST_STARTS,  # noqa: E402
                               PICK_TEST_STEPS, FINAL_TEST_STEPS, SET_STARTS, OUTPUT_SCALE,
                               drop_score, summary, choose, neighbour, rate_index)
 
@@ -101,7 +103,7 @@ def evaluation_starts(stage, angle=12.0, start_range=STANDARD_START):
 def address(repeat, budget, stage, rate=None, k=1):
     """Where network k sits (common/seeds.py): picking (stage 0) has one set of networks per rate;
     the final networks (stage 1) do not depend on the chosen rate."""
-    b = BUDGETS.index(budget)
+    b = budget_index(budget)
     if stage == "tuning":
         return (seeds.NETWORK, repeat, b, 0, rate_index(rate), k)     # same indices as protocol 1, then 8, 9, ...
     return (seeds.NETWORK, repeat, b, 1, 0, k)
@@ -175,10 +177,10 @@ def tuning_scores(where, rates, steps):
 
 
 def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START, pick=PICK_TEST_STEPS,
-         final=FINAL_TEST_STEPS, test_networks=TEST_NETWORKS, only=None):
+         final=FINAL_TEST_STEPS, test_networks=TEST_NETWORKS, only=None, group="main"):
     Task(su.radians(angle_limit), start_range)          # refuses a start range at or beyond the angle limit
     setups = []
-    for label in su.MAIN:
+    for label in {"main": su.MAIN, "small": su.SMALL}[group]:
         setup = su.make_setup(label, angle_limit, start_range, pick_test_steps=pick, final_test_steps=final,
                               backend="fast", output_scale=OUTPUT_SCALE)
         # --only, e.g. phykan/fixed_0.197 silu/no_normalisation: keep setups whose folder contains one of them
@@ -193,57 +195,73 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
             for s in setups:
                 places.append((s, folder(repeat, s, budget)))
 
-            # 1. Picking networks at every rate of RATES.
-            jobs = []
-            for s, where in places:
-                for r in RATES:
-                    for n in tuning_networks:
-                        jobs.append((s, where, "tuning", r, n, budget, repeat))
-            pool.map(train_one, jobs, chunksize=1)
-
-            # 2. While a setup's choice is the highest rate tried, it also tries the next rate above; while it is the
-            #    lowest, the next rate below (common/selection.py, neighbour()). All setups that need it, in parallel.
-            tried = {where: list(RATES) for s, where in places}
-            first = {where: choose(tuning_scores(where, RATES, pick))[0] for s, where in places}
-            while True:
-                extra = {}
+            if budget == 0:
+                # Untrained networks: no rate to pick; the final networks are tested as they start
+                # (stored under rate 0, which the trainer never uses when it takes no step).
+                chosen = {}
+                sets = evaluation_sets(angle_limit, start_range)
                 for s, where in places:
-                    best = choose(tuning_scores(where, tried[where], pick))[0]
-                    if best == max(tried[where]):
-                        extra[where] = neighbour(best, 1)
-                    elif best == min(tried[where]):
-                        extra[where] = neighbour(best, -1)
-                if not extra:
-                    break
+                    chosen[where] = 0.0
+                    info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
+                                test_master=str(seeds.TEST_MASTER), set_labels=seeds.SET_LABELS,
+                                set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
+                                pick_test_steps=pick, final_test_steps=final,
+                                start_range=start_range, angle_limit=angle_limit,
+                                untrained=True, chosen=0.0, test_networks=[1, test_networks])
+                    where.mkdir(parents=True, exist_ok=True)
+                    (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
+            else:
+                # 1. Picking networks at every rate of RATES.
                 jobs = []
                 for s, where in places:
-                    if where in extra:
-                        tried[where].append(extra[where])
+                    for r in RATES:
                         for n in tuning_networks:
-                            jobs.append((s, where, "tuning", extra[where], n, budget, repeat))
+                            jobs.append((s, where, "tuning", r, n, budget, repeat))
                 pool.map(train_one, jobs, chunksize=1)
 
-            # 3. The choice, over every rate tried, written to choice.json.
-            chosen = {}
-            sets = evaluation_sets(angle_limit, start_range)
-            for s, where in places:
-                rate, report = choose(tuning_scores(where, tried[where], pick))
-                chosen[where] = rate
-                info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
-                            test_master=str(seeds.TEST_MASTER), set_labels=seeds.SET_LABELS,
-                            set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
-                            pick_test_steps=pick, final_test_steps=final,
-                            start_range=start_range, angle_limit=angle_limit,
-                            tuning_networks=[1, TUNING_NETWORKS], rates_tried=tried[where],
-                            extensions=tried[where][len(RATES):], tuning=report,
-                            first_choice=first[where], chosen=rate,
-                            test_networks=[1, test_networks])
-                (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                means = []
-                for r in report:
-                    means.append(f"{r:g}: {report[r]['never_drop']:.0%} never drop, score {report[r]['mean']:.3f}")
-                print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2)}  chosen {rate}  "
-                      + "  ".join(means), flush=True)
+                # 2. While a setup's choice is the highest rate tried, it also tries the next rate above; while it is the
+                #    lowest, the next rate below (common/selection.py, neighbour()). All setups that need it, in parallel.
+                tried = {where: list(RATES) for s, where in places}
+                first = {where: choose(tuning_scores(where, RATES, pick))[0] for s, where in places}
+                while True:
+                    extra = {}
+                    for s, where in places:
+                        best = choose(tuning_scores(where, tried[where], pick))[0]
+                        if best == max(tried[where]):
+                            extra[where] = neighbour(best, 1)
+                        elif best == min(tried[where]):
+                            extra[where] = neighbour(best, -1)
+                    if not extra:
+                        break
+                    jobs = []
+                    for s, where in places:
+                        if where in extra:
+                            tried[where].append(extra[where])
+                            for n in tuning_networks:
+                                jobs.append((s, where, "tuning", extra[where], n, budget, repeat))
+                    pool.map(train_one, jobs, chunksize=1)
+
+                # 3. The choice, over every rate tried, written to choice.json.
+                chosen = {}
+                sets = evaluation_sets(angle_limit, start_range)
+                for s, where in places:
+                    rate, report = choose(tuning_scores(where, tried[where], pick))
+                    chosen[where] = rate
+                    info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
+                                test_master=str(seeds.TEST_MASTER), set_labels=seeds.SET_LABELS,
+                                set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
+                                pick_test_steps=pick, final_test_steps=final,
+                                start_range=start_range, angle_limit=angle_limit,
+                                tuning_networks=[1, TUNING_NETWORKS], rates_tried=tried[where],
+                                extensions=tried[where][len(RATES):], tuning=report,
+                                first_choice=first[where], chosen=rate,
+                                test_networks=[1, test_networks])
+                    (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
+                    means = []
+                    for r in report:
+                        means.append(f"{r:g}: {report[r]['never_drop']:.0%} never drop, score {report[r]['mean']:.3f}")
+                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2)}  chosen {rate}  "
+                          + "  ".join(means), flush=True)
 
             # 4. The final networks at the chosen rate, and their summary added to choice.json.
             jobs = []
@@ -263,7 +281,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--repeat", type=int, required=True, help="1, 2, ...: each repeat has new seeds; the main result pools six")
-    p.add_argument("--budgets", type=int, nargs="+", default=BUDGETS, choices=BUDGETS)
+    p.add_argument("--budgets", type=int, nargs="+", default=BUDGETS, choices=BUDGETS + EARLY_BUDGETS)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--angle-limit", type=float, default=12.0, help="degrees (default 12)")
     p.add_argument("--start-range", type=float, default=STANDARD_START, help="start range r (default 0.05)")
@@ -271,7 +289,8 @@ if __name__ == "__main__":
     p.add_argument("--final-test-steps", type=int, default=FINAL_TEST_STEPS, help="test cap for the final networks (default 1000)")
     p.add_argument("--test-networks", type=int, default=TEST_NETWORKS, help="final networks per setup and budget (default 450)")
     p.add_argument("--only", nargs="+", help="run only setups whose folder contains one of these, e.g. phykan/fixed_0.197")
+    p.add_argument("--setups", choices=["main", "small"], default="main", help="main (default) or small (size study)")
     a = p.parse_args()
     torch.set_num_threads(1)
     main(a.repeat, a.budgets, a.workers, a.angle_limit, a.start_range, a.pick_test_steps, a.final_test_steps,
-         a.test_networks, a.only)
+         a.test_networks, a.only, a.setups)

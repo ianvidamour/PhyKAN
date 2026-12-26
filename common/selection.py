@@ -18,6 +18,7 @@ RATES = [0.0003, 0.001, 0.003, 0.01, 0.03, 0.1]
 HIGHER_RATE = 0.3              # tried only when the choice is the highest rate in RATES
 LOWER_RATE = 0.0001            # tried only when the choice is the lowest rate in RATES (added 21 December 2026)
 BUDGETS = [50_000, 100_000, 150_000, 200_000, 250_000, 300_000, 350_000]
+EARLY_BUDGETS = [0, 10_000, 25_000]   # added 26 December 2026: where the curves start; 0 = untrained, no rate picked
 TUNING_NETWORKS = 25           # new networks per rate, for picking the rate
 TEST_NETWORKS = 450            # new networks at the chosen rate, for measuring
 TEST_STARTS = 100
@@ -39,6 +40,12 @@ def neighbour(rate, direction):
     else:
         m, e = (1, e) if m == 3 else (3, e - 1)
     return float(f"{m}e{e}")
+
+
+def budget_index(budget):
+    """The budget's place in a network's address (common/seeds.py): 0-6 the budgets of BUDGETS, then 7, 8, 9
+    those of EARLY_BUDGETS, so the addresses of the networks already trained do not change."""
+    return (BUDGETS + EARLY_BUDGETS).index(budget)
 
 
 def rate_index(rate):

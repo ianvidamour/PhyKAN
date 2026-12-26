@@ -37,10 +37,17 @@ SETUPS = {
     "ReLU fixed 1": ("mlp", "fixed", 1.0, "4-2-2-1", "relu"),
     "ReLU BN": ("mlp", "batchnorm", 1.0, "4-2-2-1", "relu"),
     "ReLU none": ("mlp", "none", None, "4-2-2-1", "relu"),
+    # Smaller networks (size study): PhyKAN with one hidden unit, MLPs with one hidden layer of two units.
+    "PhyKAN fixed 4-1-1": ("phykan", "fixed", GAMMA, "4-1-1", "silu"),
+    "SiLU none 4-2-1": ("mlp", "none", None, "4-2-1", "silu"),
+    "SiLU fixed 1 4-2-1": ("mlp", "fixed", 1.0, "4-2-1", "silu"),
+    "SiLU BN 4-2-1": ("mlp", "batchnorm", 1.0, "4-2-1", "silu"),
 }
 
 # The seven setups of the main comparison (protocol 2 runs these by default).
 MAIN = ["PhyKAN fixed", "SiLU none", "SiLU fixed 1", "SiLU BN", "ReLU none", "ReLU fixed 1", "ReLU BN"]
+# The smaller networks of the size study (run with --setups small).
+SMALL = ["PhyKAN fixed 4-1-1", "SiLU none 4-2-1", "SiLU fixed 1 4-2-1", "SiLU BN 4-2-1"]
 
 
 def make_setup(label, angle_limit=12.0, start_range=STANDARD_START, **extra):
