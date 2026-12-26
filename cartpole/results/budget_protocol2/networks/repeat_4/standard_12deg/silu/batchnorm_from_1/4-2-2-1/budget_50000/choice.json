@@ -1,0 +1,104 @@
+{
+  "protocol": 2,
+  "setup": {
+    "network": "mlp",
+    "normalisation": "batchnorm",
+    "value": 1.0,
+    "shape": "4-2-2-1",
+    "angle_limit": 12.0,
+    "start_range": 0.05,
+    "activation": "silu",
+    "pick_test_steps": 500,
+    "final_test_steps": 1000,
+    "backend": "fast",
+    "output_scale": 0.01
+  },
+  "budget": 50000,
+  "repeat": 4,
+  "root": "48850747171690900142348779888597910173",
+  "test_master": "9214699303945020706432653282207653980",
+  "set_labels": {
+    "validation": 3,
+    "test": 4
+  },
+  "set_attempts": {
+    "validation": 0,
+    "test": 0
+  },
+  "set_starts": 500,
+  "output_scale": 0.01,
+  "pick_test_steps": 500,
+  "final_test_steps": 1000,
+  "start_range": 0.05,
+  "angle_limit": 12.0,
+  "tuning_networks": [
+    1,
+    25
+  ],
+  "rates_tried": [
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1
+  ],
+  "extensions": [],
+  "tuning": {
+    "0.0003": {
+      "never_drop": 0.16,
+      "mean": 0.16,
+      "sd": 0.3741657386773941,
+      "se": 0.07483314773547882,
+      "n": 25
+    },
+    "0.001": {
+      "never_drop": 0.48,
+      "mean": 0.48258049689776705,
+      "sd": 0.5074989111657923,
+      "se": 0.10149978223315845,
+      "n": 25
+    },
+    "0.003": {
+      "never_drop": 0.68,
+      "mean": 0.6925524238436,
+      "sd": 0.46132759491526315,
+      "se": 0.09226551898305263,
+      "n": 25
+    },
+    "0.01": {
+      "never_drop": 0.8,
+      "mean": 0.8236196,
+      "sd": 0.37582948829311763,
+      "se": 0.07516589765862353,
+      "n": 25
+    },
+    "0.03": {
+      "never_drop": 0.8,
+      "mean": 0.8,
+      "sd": 0.4082482904638631,
+      "se": 0.08164965809277261,
+      "n": 25
+    },
+    "0.1": {
+      "never_drop": 0.32,
+      "mean": 0.3200000000000196,
+      "sd": 0.4760952285695096,
+      "se": 0.09521904571390191,
+      "n": 25
+    }
+  },
+  "first_choice": 0.01,
+  "chosen": 0.01,
+  "test_networks": [
+    1,
+    450
+  ],
+  "test": {
+    "never_drop": 0.9111111111111111,
+    "mean": 0.9151241525980768,
+    "sd": 0.2760451126955418,
+    "se": 0.013012891406694822,
+    "n": 450
+  }
+}

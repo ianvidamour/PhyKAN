@@ -1,0 +1,104 @@
+{
+  "protocol": 2,
+  "setup": {
+    "network": "mlp",
+    "normalisation": "fixed",
+    "value": 1.0,
+    "shape": "4-2-2-1",
+    "angle_limit": 12.0,
+    "start_range": 0.05,
+    "activation": "silu",
+    "pick_test_steps": 500,
+    "final_test_steps": 1000,
+    "backend": "fast",
+    "output_scale": 0.01
+  },
+  "budget": 150000,
+  "repeat": 1,
+  "root": "48850747171690900142348779888597910173",
+  "test_master": "9214699303945020706432653282207653980",
+  "set_labels": {
+    "validation": 3,
+    "test": 4
+  },
+  "set_attempts": {
+    "validation": 0,
+    "test": 0
+  },
+  "set_starts": 500,
+  "output_scale": 0.01,
+  "pick_test_steps": 500,
+  "final_test_steps": 1000,
+  "start_range": 0.05,
+  "angle_limit": 12.0,
+  "tuning_networks": [
+    1,
+    25
+  ],
+  "rates_tried": [
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1
+  ],
+  "extensions": [],
+  "tuning": {
+    "0.0003": {
+      "never_drop": 0.2,
+      "mean": 0.2,
+      "sd": 0.4082482904638631,
+      "se": 0.08164965809277261,
+      "n": 25
+    },
+    "0.001": {
+      "never_drop": 0.76,
+      "mean": 0.78916,
+      "sd": 0.40630978329348655,
+      "se": 0.08126195665869732,
+      "n": 25
+    },
+    "0.003": {
+      "never_drop": 0.88,
+      "mean": 0.881032204362403,
+      "sd": 0.3288352898895676,
+      "se": 0.06576705797791352,
+      "n": 25
+    },
+    "0.01": {
+      "never_drop": 1.0,
+      "mean": 1.0,
+      "sd": 0.0,
+      "se": 0.0,
+      "n": 25
+    },
+    "0.03": {
+      "never_drop": 0.92,
+      "mean": 0.992,
+      "sd": 0.02768874620972691,
+      "se": 0.005537749241945382,
+      "n": 25
+    },
+    "0.1": {
+      "never_drop": 0.6,
+      "mean": 0.636,
+      "sd": 0.48723710860319336,
+      "se": 0.09744742172063867,
+      "n": 25
+    }
+  },
+  "first_choice": 0.01,
+  "chosen": 0.01,
+  "test_networks": [
+    1,
+    450
+  ],
+  "test": {
+    "never_drop": 0.9333333333333333,
+    "mean": 0.9512790048627734,
+    "sd": 0.2030329063327286,
+    "se": 0.009571062991459035,
+    "n": 450
+  }
+}

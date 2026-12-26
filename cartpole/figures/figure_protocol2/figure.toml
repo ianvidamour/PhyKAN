@@ -1,0 +1,13 @@
+# Protocol 2, six repeats pooled: no-drop networks per training budget with significance, 2700 networks per point.
+[canvas]
+width_mm = 89
+# width: "one result panel: Nature single-column width, the panel size of the paper's result panels"
+height = "auto"
+
+[layout]
+rows = 1
+cols = 1
+panel_aspect = 1.6
+panel_aspect_reason = "the proportions of the paper's result panels (e.g. Fig. 2c-f, Fig. 3b,c)"
+margin_top_in = 0.40
+margin_top_in_reason = "the significance labels (up to three lines) sit above the plot; there is no title"

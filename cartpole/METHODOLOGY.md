@@ -193,7 +193,10 @@ half of its starts scores practically nothing (0.005). Doing better than that ea
 towards 1, the score of a network that never drops. If the scores are equal too, the smaller rate wins.
 
 **Rates at the edge.** If 0.1 wins, 25 new networks are trained at 0.3 and the choice is made again over all seven
-rates. If 0.0003 wins, the same is done with 0.0001. This happens once, with no further extension. (The lower rate
+rates. If 0.0003 wins, the same is done with 0.0001. In protocol 1 this happened once, with no further extension.
+In protocol 2 (24 December 2026, `cartpole/run_budget.py`) the extension continues, one rate at a time
+(0.3, 1, 3, ... above; 0.0001, 0.00003, ... below), for as long as the winning rate is the highest or the lowest
+rate tried, with no limit. (The lower rate
 was added on 21 December 2026, after ReLU without normalisation picked 0.0003 in three cases; it applies to every
 setup, and no other setup had picked 0.0003.)
 

@@ -1,0 +1,104 @@
+{
+  "protocol": 2,
+  "setup": {
+    "network": "mlp",
+    "normalisation": "batchnorm",
+    "value": 1.0,
+    "shape": "4-2-2-1",
+    "angle_limit": 12.0,
+    "start_range": 0.05,
+    "activation": "silu",
+    "pick_test_steps": 500,
+    "final_test_steps": 1000,
+    "backend": "fast",
+    "output_scale": 0.01
+  },
+  "budget": 300000,
+  "repeat": 5,
+  "root": "48850747171690900142348779888597910173",
+  "test_master": "9214699303945020706432653282207653980",
+  "set_labels": {
+    "validation": 3,
+    "test": 4
+  },
+  "set_attempts": {
+    "validation": 0,
+    "test": 0
+  },
+  "set_starts": 500,
+  "output_scale": 0.01,
+  "pick_test_steps": 500,
+  "final_test_steps": 1000,
+  "start_range": 0.05,
+  "angle_limit": 12.0,
+  "tuning_networks": [
+    1,
+    25
+  ],
+  "rates_tried": [
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1
+  ],
+  "extensions": [],
+  "tuning": {
+    "0.0003": {
+      "never_drop": 0.6,
+      "mean": 0.6,
+      "sd": 0.5,
+      "se": 0.1,
+      "n": 25
+    },
+    "0.001": {
+      "never_drop": 0.8,
+      "mean": 0.8262440000000001,
+      "sd": 0.37435992716457606,
+      "se": 0.0748719854329152,
+      "n": 25
+    },
+    "0.003": {
+      "never_drop": 0.92,
+      "mean": 0.97041764,
+      "sd": 0.10628394279432177,
+      "se": 0.021256788558864353,
+      "n": 25
+    },
+    "0.01": {
+      "never_drop": 1.0,
+      "mean": 1.0,
+      "sd": 0.0,
+      "se": 0.0,
+      "n": 25
+    },
+    "0.03": {
+      "never_drop": 0.88,
+      "mean": 0.9159999999999999,
+      "sd": 0.2764054992217051,
+      "se": 0.05528109984434102,
+      "n": 25
+    },
+    "0.1": {
+      "never_drop": 0.44,
+      "mean": 0.47600000004301224,
+      "sd": 0.5060303020808268,
+      "se": 0.10120606041616535,
+      "n": 25
+    }
+  },
+  "first_choice": 0.01,
+  "chosen": 0.01,
+  "test_networks": [
+    1,
+    450
+  ],
+  "test": {
+    "never_drop": 0.98,
+    "mean": 0.9880901041647695,
+    "sd": 0.09104084262211623,
+    "se": 0.0042917064788690435,
+    "n": 450
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "protocol": 2,
+  "setup": {
+    "network": "mlp",
+    "normalisation": "batchnorm",
+    "value": 1.0,
+    "shape": "4-2-2-1",
+    "angle_limit": 12.0,
+    "start_range": 0.05,
+    "activation": "silu",
+    "pick_test_steps": 500,
+    "final_test_steps": 1000,
+    "backend": "fast",
+    "output_scale": 0.01
+  },
+  "budget": 100000,
+  "repeat": 3,
+  "root": "48850747171690900142348779888597910173",
+  "test_master": "9214699303945020706432653282207653980",
+  "set_labels": {
+    "validation": 3,
+    "test": 4
+  },
+  "set_attempts": {
+    "validation": 0,
+    "test": 0
+  },
+  "set_starts": 500,
+  "output_scale": 0.01,
+  "pick_test_steps": 500,
+  "final_test_steps": 1000,
+  "start_range": 0.05,
+  "angle_limit": 12.0,
+  "tuning_networks": [
+    1,
+    25
+  ],
+  "rates_tried": [
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1
+  ],
+  "extensions": [],
+  "tuning": {
+    "0.0003": {
+      "never_drop": 0.32,
+      "mean": 0.35240000000000005,
+      "sd": 0.48094767560168816,
+      "se": 0.09618953512033764,
+      "n": 25
+    },
+    "0.001": {
+      "never_drop": 0.76,
+      "mean": 0.76,
+      "sd": 0.43588989435406733,
+      "se": 0.08717797887081347,
+      "n": 25
+    },
+    "0.003": {
+      "never_drop": 0.88,
+      "mean": 0.88,
+      "sd": 0.33166247903553997,
+      "se": 0.066332495807108,
+      "n": 25
+    },
+    "0.01": {
+      "never_drop": 0.84,
+      "mean": 0.8636195999999999,
+      "sd": 0.3355783628364618,
+      "se": 0.06711567256729237,
+      "n": 25
+    },
+    "0.03": {
+      "never_drop": 0.96,
+      "mean": 0.96,
+      "sd": 0.2,
+      "se": 0.04,
+      "n": 25
+    },
+    "0.1": {
+      "never_drop": 0.72,
+      "mean": 0.7462440000000001,
+      "sd": 0.433419760047924,
+      "se": 0.0866839520095848,
+      "n": 25
+    }
+  },
+  "first_choice": 0.03,
+  "chosen": 0.03,
+  "test_networks": [
+    1,
+    450
+  ],
+  "test": {
+    "never_drop": 0.8755555555555555,
+    "mean": 0.89825284726691,
+    "sd": 0.2872291693753201,
+    "se": 0.013540112894657884,
+    "n": 450
+  }
+}

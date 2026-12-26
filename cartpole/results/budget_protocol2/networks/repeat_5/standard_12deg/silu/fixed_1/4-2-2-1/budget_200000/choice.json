@@ -1,0 +1,104 @@
+{
+  "protocol": 2,
+  "setup": {
+    "network": "mlp",
+    "normalisation": "fixed",
+    "value": 1.0,
+    "shape": "4-2-2-1",
+    "angle_limit": 12.0,
+    "start_range": 0.05,
+    "activation": "silu",
+    "pick_test_steps": 500,
+    "final_test_steps": 1000,
+    "backend": "fast",
+    "output_scale": 0.01
+  },
+  "budget": 200000,
+  "repeat": 5,
+  "root": "48850747171690900142348779888597910173",
+  "test_master": "9214699303945020706432653282207653980",
+  "set_labels": {
+    "validation": 3,
+    "test": 4
+  },
+  "set_attempts": {
+    "validation": 0,
+    "test": 0
+  },
+  "set_starts": 500,
+  "output_scale": 0.01,
+  "pick_test_steps": 500,
+  "final_test_steps": 1000,
+  "start_range": 0.05,
+  "angle_limit": 12.0,
+  "tuning_networks": [
+    1,
+    25
+  ],
+  "rates_tried": [
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1
+  ],
+  "extensions": [],
+  "tuning": {
+    "0.0003": {
+      "never_drop": 0.4,
+      "mean": 0.4597807595652605,
+      "sd": 0.4868659147001001,
+      "se": 0.09737318294002002,
+      "n": 25
+    },
+    "0.001": {
+      "never_drop": 0.76,
+      "mean": 0.7891878479443651,
+      "sd": 0.4062534615809466,
+      "se": 0.08125069231618932,
+      "n": 25
+    },
+    "0.003": {
+      "never_drop": 0.96,
+      "mean": 0.96,
+      "sd": 0.2,
+      "se": 0.04,
+      "n": 25
+    },
+    "0.01": {
+      "never_drop": 1.0,
+      "mean": 1.0,
+      "sd": 0.0,
+      "se": 0.0,
+      "n": 25
+    },
+    "0.03": {
+      "never_drop": 0.84,
+      "mean": 0.9287796,
+      "sd": 0.21644194811542425,
+      "se": 0.04328838962308485,
+      "n": 25
+    },
+    "0.1": {
+      "never_drop": 0.64,
+      "mean": 0.64,
+      "sd": 0.4898979485566356,
+      "se": 0.09797958971132711,
+      "n": 25
+    }
+  },
+  "first_choice": 0.01,
+  "chosen": 0.01,
+  "test_networks": [
+    1,
+    450
+  ],
+  "test": {
+    "never_drop": 0.9488888888888889,
+    "mean": 0.9639677014197714,
+    "sd": 0.1734331500639726,
+    "se": 0.00817571709951861,
+    "n": 450
+  }
+}

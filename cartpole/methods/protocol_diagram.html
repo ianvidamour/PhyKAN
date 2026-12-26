@@ -1,0 +1,45 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#222}
+.w{width:780px;padding:28px 40px}
+.box{border:1.5px solid #555;border-radius:12px;background:#efefef;padding:14px 18px;text-align:center}
+.t{font-size:17px;font-weight:600;margin-bottom:6px}.s{font-size:13.5px;color:#444;line-height:1.55}
+.arrow{text-align:center;font-size:22px;color:#555;line-height:30px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.n{border:1.5px solid #555;border-radius:10px;background:#efefef;padding:9px 4px;text-align:center;font-size:14.5px;font-weight:600}
+.p{background:#eceafd;border-color:#6a5acd;color:#3b2f8f}
+.loop{border:1.5px dashed #888;border-radius:16px;padding:16px 22px}
+.row{display:grid;grid-template-columns:1.75fr 1fr;gap:18px;align-items:stretch}
+.g{border:1.5px solid #2e8b6a;border-radius:12px;background:#e4f4ec;color:#1d6b4f;padding:12px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.g .t{font-size:15.5px}.g .s{color:#1d6b4f}
+.cap{text-align:center;font-size:13.5px;color:#444;margin:8px 0 2px}
+</style></head><body><div class="w">
+<div class="box"><div class="t">Task: CartPole with a continuous force</div>
+<div class="s">Starts uniform in ±0.05; an episode fails if the pole leans past 12° or the cart leaves ±2.4 m<br>A network is reliable if it never drops the pole from any test start</div></div>
+<div class="arrow">↓</div>
+<div class="grid">
+<div class="n p">PhyKAN fixed</div><div class="n">SiLU none</div><div class="n">SiLU fixed</div><div class="n">SiLU BN</div>
+<div class="n" style="visibility:hidden"></div><div class="n">ReLU none</div><div class="n">ReLU fixed</div><div class="n">ReLU BN</div></div>
+<div class="cap">PhyKAN 4-1-1-1, MLPs 4-2-2-1: 19 parameters (23 with BN). Every network starts neutral: output layer at 1% of its usual size</div>
+<div class="arrow">↓</div>
+<div class="loop">
+<div style="text-align:center"><div class="t">Repeat for each training budget</div><div class="s">50k, 100k, 150k, 200k, 250k, 300k and 350k steps of PPO</div></div>
+<div style="height:12px"></div>
+<div class="row"><div class="box"><div class="t">1. Choose the learning rate</div>
+<div class="s">Try 6 rates (0.0003 to 0.1), and more while the best is at the edge<br>Keep the rate with the most networks that never drop<br>Ties: the higher mean of 0.9<sup>drops</sup>, then the smaller rate</div></div>
+<div class="g"><div class="t">25 networks per rate</div><div class="s">validation set: 500 starts,<br>500 steps each</div></div></div>
+<div class="arrow">↓</div>
+<div class="row"><div class="box"><div class="t">2. Train new networks</div>
+<div class="s">At the chosen rate only<br>Network k has the same seeds in every setup, so networks are paired</div></div>
+<div class="g"><div class="t">450 new networks</div><div class="s">new seeds, not used in step 1</div></div></div>
+<div class="arrow">↓</div>
+<div class="row"><div class="box"><div class="t">3. Test and count the reliable networks</div>
+<div class="s">Reliable = never drops the pole from any test start</div></div>
+<div class="g"><div class="t">test set: 500 new starts</div><div class="s">1000 steps each, disjoint<br>from the validation set</div></div></div>
+</div>
+<div class="arrow">↓</div>
+<div class="box"><div class="t">Repeat the whole procedure 6 times with new seeds</div>
+<div class="s">The same validation and test starts in every repeat; each repeat picks its own rates</div></div>
+<div class="arrow">↓</div>
+<div class="box"><div class="t">Figure: % reliable networks for each training budget</div>
+<div class="s">PhyKAN against every other setup: exact paired test (McNemar) pooled over the 6 repeats,<br>Holm's correction within each budget, Wilson intervals, every repeat shown</div></div>
+</div></body></html>

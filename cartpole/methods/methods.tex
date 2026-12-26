@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{graphicx}
+
+\newcommand{\Npick}{N_{\mathrm{pick}}}
+\newcommand{\Nfinal}{N_{\mathrm{final}}}
+\newcommand{\Tpick}{T_{\mathrm{pick}}}
+\newcommand{\Tfinal}{T_{\mathrm{final}}}
+\newcommand{\Ttrain}{T_{\mathrm{train}}}
+\newcommand{\Vset}{\mathcal{V}}
+\newcommand{\Tset}{\mathcal{T}}
+\newcommand{\Budgets}{\mathcal{B}}
+\newcommand{\Grid}{\mathcal{G}}
+
+\title{Methods: a protocol for comparing networks trained by reinforcement learning,\\and its application to continuous CartPole}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This text has two parts. Part~1 describes the protocol in general terms, so that it can be applied to any comparison of network types trained by reinforcement learning. Every quantity the experimenter must choose is given a symbol there, and the text uses only the symbol. Part~2 declares the value of every symbol for the CartPole study, describes the task, the training algorithm and the networks, and explains each point where we depart from the practice recommended in the literature.
+
+\section*{Part 1. The protocol}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.82\textwidth]{protocol_diagram.pdf}
+\caption{The protocol at a glance, with the values of the CartPole study. For every network type and every training budget, the learning rate is chosen on a validation set with networks used for nothing else; new networks are then trained at the chosen rate and tested on a separate test set. The whole procedure is repeated with new seeds, and the types are compared at each budget with an exact paired test.}
+\label{fig:protocol}
+\end{figure}
+
+Figure~\ref{fig:protocol} summarises the protocol; the paragraphs below describe each of its steps.
+
+\paragraph{Network types compared at their best learning rate.}
+We compare several network types, collected in a set $\mathcal{A}$, as controllers trained by reinforcement learning, each trained at the learning rate that is best for it. A network type fixes everything about the network except the values of its parameters: the architecture, the nonlinearity, the normalisation and the way the parameters are first set. The training algorithm and all its settings are the same for every type, except the learning rate of the network being trained, which is chosen for each type separately (see below). What a practitioner obtains from a training run is the network as it stands at the end of training, so this is what we evaluate. The question we ask is how reliably training produces a good controller. We therefore define a reliable network as one that completes every start of a fixed set of starting states without failure, and we measure, for each type, the fraction of independently trained networks that are reliable. This is a measure of the outcome of the whole training procedure, not of the best network it produced, in line with the recommendation to report the distribution of outcomes over independent runs rather than a single run or an average return alone~\citep{henderson2018matters,agarwal2021precipice}.
+
+\paragraph{A separate comparison at every training budget.}
+The ranking of network types can depend on how long they are trained. We therefore repeat the whole comparison at each training budget $B$ in a set $\Budgets$, where a budget is the number of interactions with the environment used for training. Every network is trained from scratch for exactly $B$ interactions. Each budget is treated as a separate experiment, with its own choice of learning rate.
+
+\paragraph{The same tuning procedure and tuning budget for every type.}
+Training algorithms are sensitive to their hyperparameters, and a comparison in which one type has a better-tuned learning rate than another compares the tuning rather than the types~\citep{henderson2018matters,patterson2024empirical}. Following \citet{jordan2020evaluating}, we treat the way the learning rate is chosen as part of the procedure being evaluated, and we give every type exactly the same procedure and the same tuning budget. The learning rate is chosen with one set of networks and measured on another, new set, so that a rate that happened to be lucky when it was chosen gains nothing in the measurement.
+
+\paragraph{The best rate is the one with the most reliable networks.}
+For each type and budget we start from a grid $\Grid_0$ of learning rates spaced by factors of about three, of the form $\{1, 3\} \times 10^{e}$. At every rate of the grid we train $\Npick$ new networks for the budget $B$ and test each of them on the validation set $\Vset$ (defined below), with episodes capped at $\Tpick$ steps. For a network $k$ let $d_k$ be the number of starts in $\Vset$ from which its episode fails before the cap; the network is reliable if $d_k = 0$. The rate with the largest number of reliable networks among its $\Npick$ wins. This is the same criterion by which the final networks are judged, so that the choice and the measurement ask the same question.
+
+Two rates can have equally many reliable networks. We then compare how badly their other networks fail. We give each network the score $P^{d_k}$ with $0 < P < 1$, so that every failure multiplies the score by $P$ and the first failures cost the most, and the rate with the higher mean score over its $\Npick$ networks wins. If the mean scores are also equal, the smaller rate wins.
+
+\paragraph{The grid is extended until the best rate lies inside it.}
+A chosen rate at the edge of the grid may only mean that the best rate lies beyond it. Whenever the winning rate is the largest rate tried, we add the next rate above it on the grid $\{1, 3\} \times 10^{e}$ (for example $0.1 \to 0.3 \to 1$), train $\Npick$ new networks at it and choose again over all rates tried; likewise below (for example $0.0003 \to 0.0001 \to 0.00003$). We continue until the winning rate is an interior point of the rates tried, with no limit on the number of extensions. We record, for every type, budget and repeat, the rates tried, the extensions made and therefore the number of networks spent on tuning, $\Npick$ times the number of rates tried.
+
+\paragraph{The rate is chosen on a validation set and measured on a test set.}
+The networks used to choose the rate are tested on a validation set $\Vset$, and the final networks on a separate test set $\Tset$, so that the measurement is never made on the starts that guided the choice. Both sets contain $S$ starting states drawn from the distribution of training starts. They are drawn once, from their own master seed, independent of the seeds of training, and they are disjoint: a set is drawn again until none of its starts appears in the other set or in any start set used earlier in the study. The same two sets are used for every network of every type, budget and repeat, so all networks are judged on identical starts. During testing the controller acts without exploration noise.
+
+\paragraph{New networks at the chosen rate give the measurement.}
+At the chosen rate we train $\Nfinal$ new networks for the budget $B$ and test each on $\Tset$, with episodes capped at $\Tfinal$ steps. We take $\Tfinal$ larger than the cap $\Ttrain$ of training episodes, so that a reliable network must keep the system within its limits for longer than it was ever trained to.
+
+\paragraph{Every network starts with a neutral policy.}
+\citet{andrychowicz2021matters} found that the initial action distribution has a large effect on the performance of on-policy agents, and recommend that the policy start centred on zero, with a small standard deviation and almost independent of the observation. They achieve this by initialising the last layer of the policy with 100 times smaller weights. We apply the same rule to every type: the output layer of each network starts at a fraction $\alpha$ of its usual starting values. Network types differ in what a layer's parameters are; Part~2 states what is scaled for each type. We verify the result on the untrained networks themselves. For each network we compute the mean action $\mu(s)$ over a set of states and report two numbers over the networks of a type: the average of $\mu(s)$ over the states, which is the network's preferred direction, and its standard deviation over the states, which measures how much the action depends on the state.
+
+\paragraph{Seeds, repeats and paired networks.}
+Training one network draws randomness in several places, such as the starting parameters, the starts of the training episodes, the exploration noise and the order of the minibatches. Each of these streams needs its own seed, and no two networks may share one. We derive every seed from a single root number, drawn once at random and never changed, with NumPy's \texttt{SeedSequence}~\citep{harris2020numpy,numpy_seedsequence}. Each network has an address, a short tuple of integers that says where it sits in the experiment: (repeat, budget, stage, rate, network number $k$). \texttt{SeedSequence} combines the root and the address and returns one 64-bit seed per stream; the same address always gives the same seeds, and different addresses give unrelated ones. With 64-bit seeds an accidental coincidence among the tens of thousands of seeds of the study is practically impossible, whereas with 32-bit seeds it would be about as likely as not.
+
+A repeat is one complete run of the protocol, from the choice of learning rate to the final measurement. Changing the repeat number changes every training seed, so the conclusions are tested against a new draw of all the randomness of training, including the noise of the rate choice. We run $R$ repeats. The number of independent runs determines what differences can be detected~\citep{colas2018seeds,agarwal2021precipice}; Part~2 gives the reasoning behind our numbers.
+
+The address of a final network does not contain the chosen rate. Final network $k$, for $k = 1, \dots, \Nfinal$, of a given repeat and budget therefore receives the same seeds in every network type: the same training starts, the same exploration noise and the same minibatch order. The networks themselves still differ, because the types differ. This makes the comparison of two types paired, network by network.
+
+\paragraph{An exact paired test, pooled over repeats.}
+For two types $A$ and $B$, at one budget, let $y^{A}_{rk} = 1$ if final network $k$ of repeat $r$ of type $A$ is reliable and $0$ otherwise, and similarly $y^{B}_{rk}$. Pairs in which both networks are reliable, or neither is, carry no information about which type is better. The information is in the discordant pairs. Let $b_r$ be the number of pairs of repeat $r$ in which only the network of type $A$ is reliable, and $c_r$ the number in which only the network of type $B$ is reliable.
+
+If the two types are equally reliable, then for every pair the two discordant outcomes are equally likely, whatever the pairing does to the correlation between the two networks of a pair. Given the number $n_r = b_r + c_r$ of discordant pairs in repeat $r$, each of them is then of the first kind with probability one half, independently of the others, so that $b_r$ follows the binomial distribution with $n_r$ trials and probability $1/2$. This is McNemar's test~\citep{mcnemar1947} in its exact form. The repeats use independent seeds, so the discordant pairs of all repeats are independent, and the total $b = \sum_r b_r$ follows the binomial distribution with $n = \sum_r n_r$ trials and probability $1/2$. We compute the two-sided p-value exactly from this distribution,
+\[
+p = \min\Bigl\{1,\; 2 \sum_{j=0}^{\min(b,\, n-b)} \binom{n}{j} 2^{-n}\Bigr\}.
+\]
+The test is valid whether or not the shared seeds make the two networks of a pair similar; when they do, the pairing removes the shared variation from the comparison and the test gains power.
+
+\paragraph{Holm's correction within each budget.}
+At each budget we compare a reference type with each type of a family of competitors. The comparisons at one budget form one family of tests, and we control the family-wise error rate within it at the level 0.05 with Holm's procedure~\citep{holm1979}: the $m$ p-values of the family are ordered from the smallest, the $i$-th is multiplied by $m - i + 1$, the adjusted values are made non-decreasing, and a comparison is significant if its adjusted value is below 0.05. Each budget is a separate experiment, with its own training length and its own chosen rates, so the correction is made within budgets.
+
+\paragraph{Wilson intervals, and every repeat shown.}
+For each type and budget we report the fraction of reliable networks pooled over the $R$ repeats, with its 95\% Wilson interval~\citep{wilson1927,brown2001interval}. For $x$ reliable networks out of $n$, with $\hat p = x/n$ and $z = 1.96$, the interval is
+\[
+\frac{\hat p + z^2/(2n)}{1 + z^2/n} \;\pm\; \frac{z}{1 + z^2/n} \sqrt{\frac{\hat p (1 - \hat p)}{n} + \frac{z^2}{4n^2}}.
+\]
+The pooled interval treats the $R\Nfinal$ networks as independent, while the networks of one repeat share a chosen rate. To show the variation that this hides, we also report the fraction of reliable networks of every repeat individually.
+
+\paragraph{A sensitivity analysis for deviating choices of rate.}
+With $\Npick$ networks per rate, two rates whose true reliability differs by a few percentage points cannot always be told apart, so a repeat can choose a rate that looked best only by chance. We suspect such an unlucky choice when two things coincide at one budget. First, the repeat chose a rate that is a clear minority: one rate was chosen by at least $K$ of the $R$ repeats, and this repeat chose another. Second, the repeat's final networks are less reliable than those of every repeat that chose the majority rate. Where the choices are mixed, with no rate chosen by at least $K$ repeats, no repeat is flagged.
+
+For a flagged repeat we ask how much the conclusions depend on it, without further training. The hypothesis is that its rate looked best only by chance and that the majority rate would have performed at least as well as it did in the least reliable of the repeats that chose it. We test the smallest change consistent with this hypothesis: the outcomes of the flagged repeat's final networks are replaced by those of the least reliable repeat among those that chose the majority rate. The number of repeats and of networks is unchanged. In the paired test, the replaced networks are then paired with networks trained from other seeds; the test remains valid, as shown above, because its validity does not depend on the pairs being correlated, but that repeat contributes no gain in power from the pairing.
+
+The main result and all its statistics are computed on the original runs. The sensitivity analysis repeats the statistics with the flagged repeats replaced, and we report the flagged repeats and, for every comparison, whether its conclusion changes. This is a sensitivity analysis in the sense of clinical trials: an analysis that explores the robustness of the main conclusions to a departure from an assumption of the main analysis~\citep{ich2019e9r1,thabane2013sensitivity}. The assumption examined here is that each repeat's choice reflects the best rate. \citet{thabane2013sensitivity} recommend analysing with and without suspected outliers; instead of removing a suspect repeat, which would leave the types with unequal numbers of repeats, we replace it by the least favourable outcome that the hypothesis allows. The rule was fixed after the main results had been seen, and it is applied in the same way to every type and budget.
+
+\paragraph{Everything needed to recompute and retrain is stored.}
+For every network we store its address, its seeds, its parameters at the end of training and the length of every test episode. For every choice of learning rate we store the rates tried, the extensions, the number of reliable networks and the mean score at every rate, and the rate chosen. The statistics can therefore be recomputed from the stored outcomes without training, and every network can be retrained from its address.
+
+\section*{Part 2. The CartPole study}
+
+\subsection*{Values of the protocol}
+
+Table~\ref{tab:values} gives the value of every symbol of Part~1.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+Symbol & Meaning & Value \\
+\midrule
+$\mathcal{A}$ & network types compared & Table~\ref{tab:networks} \\
+$\Budgets$ & training budgets (environment steps) & 50k, 100k, 150k, 200k, 250k, 300k, 350k \\
+$\Grid_0$ & starting grid of learning rates & 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1 \\
+$\Npick$ & networks trained per rate to choose the rate & 25 \\
+$\Nfinal$ & final networks per type, budget and repeat & 450 \\
+$R$ & repeats & 6 \\
+$S$ & starts in the validation set and in the test set & 500 each \\
+$\Tpick$ & episode cap when testing networks for the rate choice & 500 steps (50 s) \\
+$\Tfinal$ & episode cap when testing the final networks & 1000 steps (100 s) \\
+$\Ttrain$ & episode cap during training & 500 steps (50 s) \\
+$P$ & factor applied to the tie-break score per failure & 0.9 \\
+$\alpha$ & starting scale of the output layer & 0.01 \\
+$K$ & repeats that must share a rate for a deviating repeat to be flagged & 4 of 6 \\
+-- & level of the tests, after Holm's correction & 0.05 \\
+\bottomrule
+\end{tabularx}
+\caption{The values of the protocol's quantities in the CartPole study.}
+\label{tab:values}
+\end{table}
+
+\paragraph{Reasons for these values.}
+The 25 networks per rate are a compromise between the noise of the choice and the cost of computing: neighbouring rates often give similar controllers, and 25 networks cannot always tell them apart, so the chosen rate can differ between repeats. That noise belongs to the training procedure, and the six repeats include it in the result. The 450 final networks were chosen so that a difference of 5 percentage points between two types can be detected within a single repeat; the six repeats serve to detect smaller differences and to show the variation between repeats. With a validation and a test set of 500 starts each, a network that fails from even one start in 500 is not counted as reliable. The penalty $P = 0.9$ was fixed before any result was seen; with it, a network that fails from half of its starts scores practically nothing ($0.9^{250} \approx 4 \times 10^{-12}$), while a network with one failure scores 0.9.
+
+\subsection*{The task}
+
+We use the continuous version of the cart--pole balancing task~\citep{barto1983cartpole} of the repository of \citet{phykan2026}. The cart has mass 1~kg, the pole mass 0.1~kg and half-length 0.5~m, and gravity is 9.8~m\,s$^{-2}$. The action $a \in [-1, 1]$ applies a horizontal force of $5a$~N. Each action is held for five semi-implicit Euler steps of 0.02~s, so one step of the task lasts 0.1~s of simulated time. An episode fails when the pole leans more than 12$^\circ$ (0.2095~rad) from the vertical or the cart leaves the interval $[-2.4, 2.4]$~m. During training the reward of a step that does not fail is $1 - |x| - 0.1|\dot x| - |\theta| - 0.5|\dot\theta|$, evaluated on the new state, and a failure gives $-1$ and ends the episode. All four state variables of a start are drawn uniformly from $[-0.05, 0.05]$, for training episodes and for the validation and test sets alike. The network receives the four state variables divided by $(2.4, 3.0, 0.418, 5.0)$.
+
+\subsection*{Training}
+
+All networks are trained with proximal policy optimisation (PPO) with the clipped objective~\citep{schulman2017ppo}, in double precision. The policy is Gaussian on a pre-squashing action whose mean is the network's output; the action sent to the environment is the hyperbolic tangent of the sample, so that it lies in $[-1, 1]$. The standard deviation $\sigma$ is a single learned parameter, independent of the state, stored as $\log\sigma$, started at $\sigma = 0.6$ and kept in $[0.1, e]$. The value function is a separate network, a multilayer perceptron with two hidden layers of 64 SiLU units, identical for every type. Advantages are computed with generalised advantage estimation~\citep{schulman2016gae} and normalised over each rollout. The remaining settings are in Table~\ref{tab:ppo}; those shared with the continuous-control experiments of \citet{schulman2017ppo} take the same values. A failure ends an episode without bootstrapping; reaching the cap of $\Ttrain$ steps bootstraps from the value of the last state, and advantages never cross the end of an episode. Before the first rollout, normalised networks set their stored normalisation statistics on 1024 states visited with uniformly random actions.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value \\
+\midrule
+Steps per rollout & 1024 \\
+Passes over each rollout & 10, in minibatches of 64 transitions, reshuffled each pass \\
+Discount $\gamma$, GAE parameter $\lambda$ & 0.99, 0.95 \\
+Clipping threshold of the PPO objective & 0.2 \\
+Gradient clipping & global norm 0.5 \\
+Optimiser of the policy network & Adam~\citep{kingma2015adam}, at the rate chosen by the protocol \\
+Optimiser of the value network & Adam, rate 0.001 \\
+\bottomrule
+\end{tabular}
+\caption{Settings of PPO, the same for every network type.}
+\label{tab:ppo}
+\end{table}
+
+\subsection*{The networks}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X l X r@{}}
+\toprule
+Type & Units & Shape & Normalisation of the hidden layers & Parameters \\
+\midrule
+PhyKAN fixed & band-pass edges, sigmoid nodes & 4-1-1-1 & fixed, scale 0.197 & 19 \\
+SiLU none & SiLU & 4-2-2-1 & none (hidden biases instead) & 19 \\
+SiLU fixed & SiLU & 4-2-2-1 & fixed, scale 1 & 19 \\
+SiLU BN & SiLU & 4-2-2-1 & batch normalisation, scale learned from 1 & 23 \\
+ReLU none & ReLU & 4-2-2-1 & none (hidden biases instead) & 19 \\
+ReLU fixed & ReLU & 4-2-2-1 & fixed, scale 1 & 19 \\
+ReLU BN & ReLU & 4-2-2-1 & batch normalisation, scale learned from 1 & 23 \\
+\bottomrule
+\end{tabularx}
+\caption{The network types compared. The shape lists the layer sizes from the input to the output; the last column counts trainable parameters.}
+\label{tab:networks}
+\end{table}
+
+\paragraph{PhyKAN.}
+Each edge of a PhyKAN is a band-pass filter made of a first-order high-pass stage, a first-order low-pass stage and a gain, as in Methods~4.2--4.4 of \citet{phykan2026}: three parameters per edge, with the gain in $[-1.5, 1.5]$ and corner frequencies $10^{3.65 + 1.9\,g(c)}$~Hz, where $c$ is the trained parameter of the corner and $g(c) = 1/(1+e^{-c/s})$ with $s = 0.5$. Activities are encoded as frequencies, including the clock warp of the analogue hardware. Each node applies the sigmoid $h = 1/(1 + e^{-u/s})$ with $s = 0.5$; hidden nodes have no bias, and the inputs pass through the same sigmoid first. The smaller start of the output layer scales the physical gains of the output edges by $\alpha$, leaving the corner frequencies unchanged.
+
+\paragraph{SiLU and ReLU networks.}
+The standard networks are multilayer perceptrons with orthogonal starting weights and zero biases. The smaller start scales the weights of the output layer by $\alpha$.
+
+\paragraph{Normalisation.}
+A normalised hidden unit computes $u = \gamma (z - \mu)/\sqrt{v + 10^{-5}} + \beta$ from its summed input $z$. During the updates of PPO, $\mu$ and $v$ are the mean and variance of $z$ over the minibatch, with gradients through them, as in standard batch normalisation~\citep{ioffe2015bn}; when the network acts, one state at a time, it uses stored values, which are set on the states of each rollout after the update. With fixed normalisation $\gamma$ is held at its value; with batch normalisation $\gamma$ starts at its value and is learned. The shift $\beta$ starts at zero and is learned in batch normalisation and in the multilayer perceptrons, where it replaces the bias that subtracting $\mu$ cancels. The scale of PhyKAN's fixed normalisation, $\gamma_0 = T\sqrt{\delta} = 0.197$, is derived from the shape of its sigmoid: it keeps at least 95\% of the units' inputs ($\delta = 0.05$) in the interval $[-T, T]$, $T = 0.881$, where the sigmoid retains at least half of its maximum slope.
+
+\paragraph{The starting policies.}
+We measured the untrained policies of all types on the seeds of their final networks (six repeats of 450 networks), each on its own 1024 random-action states. With the usual start, the networks with a scale-1 normalisation already preferred one direction: the median absolute mean action was 0.18 for SiLU and 0.37 for ReLU, so that the first action had the sign of the network's preferred direction with probability 0.62 and 0.73 respectively, and the state explained about half of the variance of the first action (47\% and 49\%). PhyKAN's median absolute mean action was 0.10, and its first action had the preferred sign with probability 0.57. With $\alpha = 0.01$ these preferences disappear for every type: the median absolute mean action is at most 0.004, the preferred sign has probability between 0.500 and 0.502, and the state explains at most 0.01\% of the variance of the first action. Untrained, therefore, the types also perform alike: tested on the test set, none of the untrained networks of PhyKAN fixed, SiLU none, SiLU fixed and SiLU BN (six repeats of 450 networks each) balances the pole from any start, and the pole falls after 8.3 steps on average in every one of these types.
+
+\subsection*{Where we depart from the literature, and why}
+
+Every departure below applies identically to all network types, so none of them can favour one type over another.
+
+\paragraph{Fixed scaling of the inputs.}
+\citet{andrychowicz2021matters} recommend normalising observations with running estimates of their mean and variance. These estimates are needed when the range of the observations is unknown. In CartPole the ranges of the cart position and the pole angle are fixed by the failure limits, and we divide the position by 2.4~m and the angle by 0.418~rad, twice the angle limit; the velocity scales, 3.0 and 5.0, are those of the repository of \citet{phykan2026}. A running estimate would add a statistic that changes the network's input during training; fixed scaling avoids this and gives every network the same input.
+
+\paragraph{Clipping threshold and GAE parameter.}
+\citet{andrychowicz2021matters} suggest starting from a clipping threshold of 0.25 and $\lambda = 0.9$. We keep the values of the original continuous-control experiments of PPO, 0.2 and 0.95~\citep{schulman2017ppo}, which are also those of the repository of \citet{phykan2026}.
+
+\paragraph{Advantages computed once per rollout.}
+\citet{andrychowicz2021matters} recommend recomputing the advantages at every pass over the data. We compute them once per rollout, as in the original PPO~\citep{schulman2017ppo} and the repository of \citet{phykan2026}.
+
+\paragraph{The standard deviation of the policy.}
+\citet{andrychowicz2021matters} recommend a softplus transform for the standard deviation and a small initial value. They found no clear difference between a standard deviation learned per state and one learned globally, and little difference between softplus and exponentiation. We learn one global $\log\sigma$, exponentiate it with a bound, and start from $\sigma = 0.6$, the value of the repository of \citet{phykan2026}.
+
+\paragraph{Untuned settings.}
+\citet{andrychowicz2021matters} recommend tuning the discount factor per environment, and linear decay of the learning rate may help slightly. We keep $\gamma = 0.99$ and a constant learning rate, and we do not tune the rate of the value network. The value network is identical for every type, so the only difference between the types is the policy network, and its learning rate is the one quantity we tune.
+
+\paragraph{Normalisation statistics during training and acting.}
+Batch normalisation uses minibatch statistics during the updates and stored statistics when acting~\citep{ioffe2015bn}. In PPO this means that the policy evaluated in an update differs slightly from the policy that collected the data, even before any parameter changes. \citet{liu2021regularization} found that batch normalisation helps off-policy algorithms but brings no comparable benefit to on-policy ones such as PPO, and attribute this to the fast-changing distribution of on-policy data; \citet{mohamad2026mdr} report that in PPO the mismatch can lead to drift and collapse of the reward. Remedies include batch renormalisation, which makes training and acting use consistent statistics~\citep{ioffe2017renorm}, and a correction phase after each update~\citep{mohamad2026mdr}. In our networks the mismatch affects every normalised type alike, PhyKAN included, because fixed and learned normalisation compute $\mu$ and $v$ in the same way. We report the standard form here and test batch renormalisation for the multilayer perceptrons separately.
+
+\paragraph{Learning rate of the normalisation parameters.}
+The learned scale and shift of batch normalisation are trained at the same learning rate as the weights. This is the standard practice; we found no established recommendation for a separate rate.
+
+\subsection*{Changes from the protocol of the original submission}
+
+Three changes were made in revision. First, the output layer of every network now starts at $\alpha = 0.01$ times its usual starting values, following \citet{andrychowicz2021matters}. Second, the networks that choose the rate and the final networks are now tested on separate validation and test sets of 500 starts each; before, both were tested on the same 100 starts of each repeat. Third, the grid of learning rates is now extended for as long as an edge rate wins; before, it was extended by at most one rate. The training seeds are those of the original submission, so each network differs from its original counterpart only in the start of its output layer and in rounding, because the compiled trainer was also made faster; the faster trainer agrees with the earlier one to within $10^{-13}$ on every parameter in all test cases of the networks studied here.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
