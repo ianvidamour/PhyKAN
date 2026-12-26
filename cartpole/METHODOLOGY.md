@@ -1,6 +1,6 @@
 # CartPole: methods
 
-This is the full method behind `results/budget/report/REPORT.md` and its figures.
+This is the full method behind `results/budget/report/REPORT.md` and its figures (protocol 1). The revised protocol (protocol 2, `results/budget_protocol2_repeat_sets`) is described in `methods/methods.pdf`.
 
 ## What is compared, and the result
 

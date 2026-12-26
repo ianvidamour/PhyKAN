@@ -12,7 +12,8 @@
 //   spec[5] hidden_bias  MLP hidden layers have biases (only without normalisation)
 //   spec[6] output_bias  PhyKAN scalar added to the output
 //   spec[7] activation   MLP: 0 = SiLU, 1 = ReLU
-//   spec[8 ...]          layer sizes: inputs, L hidden widths, outputs (1)
+//   spec[8]              PhyKAN output edges' gain limit, in thousandths (1500: +-1.5, as every other edge)
+//   spec[9 ...]          layer sizes: inputs, L hidden widths, outputs (1)
 //   scale                the fixed scale (normalisation 1)
 // Parameter order, as PyTorch lists network.py's parameters: PhyKAN output bias (if any), hidden
 // layers, normalisations (gamma, beta), output layer; then log sigma; then the critic (SiLU 4-64-64-1).
@@ -69,11 +70,11 @@ Stats moments(const double *v, int n, int stride) {
 // dg, dlogl, dlogh: derivatives of gain, log low corner and log high corner by the raw parameters.
 struct Filter {
     double gain, low, h2, l2, dg, dlogl, dlogh;
-    void load(const double *p) {
+    void load(const double *p, double limit) {    // limit: the physical gain ranges over +-limit
         double g = logistic(2 * p[0]), l = logistic(2 * p[1]), h = logistic(2 * p[2]);
-        gain = 3 * (g - .5); low = exp(ln10 * (3.65 + 1.9 * l)); l2 = low * low;
+        gain = 2 * limit * (g - .5); low = exp(ln10 * (3.65 + 1.9 * l)); l2 = low * low;
         h2 = sq(exp(ln10 * (3.65 + 1.9 * h)));
-        dg = 6 * g * (1 - g); dlogl = 3.8 * ln10 * l * (1 - l); dlogh = 3.8 * ln10 * h * (1 - h);
+        dg = 4 * limit * g * (1 - g); dlogl = 3.8 * ln10 * l * (1 - l); dlogh = 3.8 * ln10 * h * (1 - h);
     }
     double value(double nu) const { return gain * low * nu / sqrt((nu * nu + h2) * (nu * nu + l2)); }
     // Adds the raw-parameter gradient to d[0..2]; returns d value / d nu times dz.
@@ -88,10 +89,10 @@ struct Filter {
 struct Spec {
     int network, depth, filters, norm, learn_shift, hidden_bias, output_bias, activation;
     vector<int> sizes;
-    double scale;
+    double scale, out_limit;
     Spec(const int *s, double fixed_scale) : network(s[0]), depth(s[1]), filters(s[2]), norm(s[3]),
         learn_shift(s[4]), hidden_bias(s[5]), output_bias(s[6]), activation(s[7]),
-        sizes(s + 8, s + 8 + s[1] + 2), scale(fixed_scale) {}
+        sizes(s + 9, s + 9 + s[1] + 2), scale(fixed_scale), out_limit(s[8] / 1000.) {}
     bool phykan() const { return network == 0; }
     // Does the layer from sizes[l] to sizes[l+1] have biases? Hidden layers: spec[5]; the output layer: MLP only.
     bool has_bias(int l) const { return l < depth ? hidden_bias != 0 : !phykan(); }
@@ -135,7 +136,7 @@ struct Actor {
         if (sp.phykan())
             for (int l = 0; l <= L; l++) {
                 f[l].resize(sp.sizes[l] * sp.sizes[l + 1] * sp.filters);
-                for (size_t i = 0; i < f[l].size(); i++) f[l][i].load(p + layer_start[l] + 3 * i);
+                for (size_t i = 0; i < f[l].size(); i++) f[l][i].load(p + layer_start[l] + 3 * i, l == L ? sp.out_limit : 1.5);
             }
         for (int l = 0; l <= L; l++) { a[l].resize(nmax * sp.sizes[l]); d[l].resize(nmax * sp.sizes[l]); }
         for (int l = 0; l < L; l++) {

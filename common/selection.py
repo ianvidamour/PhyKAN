@@ -7,8 +7,8 @@ PENALTY ** drops (exponential decay with the number of drops), and a further tie
 the chosen rate and tested for longer.
 
 Protocol 2 (24 December 2026; cartpole/run_budget.py): the picking networks are tested on a validation set
-and the final networks on a separate test set, SET_STARTS starts each, the same for every network
-(common/seeds.py, TEST_MASTER); every output layer starts at OUTPUT_SCALE times its usual start; and while
+and the final networks on a separate test set, SET_STARTS starts each; each repeat has its own two sets,
+the same for every network of that repeat (common/seeds.py, TEST_MASTER; per repeat since 26 December 2026); every output layer starts at OUTPUT_SCALE times its usual start; and while
 the chosen rate is at an edge of the rates tried, the next rate beyond it is tried (neighbour()), with no
 limit. Protocol 1 (the stored results in results/budget) is reproduced by git tag seven-budgets.
 """

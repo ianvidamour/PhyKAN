@@ -1,0 +1,116 @@
+{
+  "protocol": 2,
+  "setup": {
+    "network": "mlp",
+    "normalisation": "batchnorm",
+    "value": 1.0,
+    "shape": "4-2-2-1",
+    "angle_limit": 12.0,
+    "start_range": 0.05,
+    "activation": "silu",
+    "backend": "fast",
+    "output_scale": 0.01,
+    "pick_test_steps": 500,
+    "final_test_steps": 1000
+  },
+  "budget": 50000,
+  "repeat": 6,
+  "root": "48850747171690900142348779888597910173",
+  "test_master": "9214699303945020706432653282207653980",
+  "sets": "per repeat",
+  "set_labels": {
+    "validation": 3,
+    "test": 4
+  },
+  "set_attempts": {
+    "validation": 0,
+    "test": 0
+  },
+  "set_starts": 500,
+  "output_scale": 0.01,
+  "pick_test_steps": 500,
+  "final_test_steps": 1000,
+  "start_range": 0.05,
+  "angle_limit": 12.0,
+  "tuning_networks": [
+    1,
+    25
+  ],
+  "rates_tried": [
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1
+  ],
+  "extensions": [],
+  "tuning": {
+    "0.0003": {
+      "never_drop": 0.28,
+      "mean": 0.28,
+      "sd": 0.458257569495584,
+      "se": 0.0916515138991168,
+      "n": 25
+    },
+    "0.001": {
+      "never_drop": 0.64,
+      "mean": 0.64,
+      "sd": 0.48989794855663565,
+      "se": 0.09797958971132713,
+      "n": 25
+    },
+    "0.003": {
+      "never_drop": 0.68,
+      "mean": 0.6800006273696172,
+      "sd": 0.4760942951799383,
+      "se": 0.09521885903598766,
+      "n": 25
+    },
+    "0.01": {
+      "never_drop": 0.92,
+      "mean": 0.92,
+      "sd": 0.27688746209726917,
+      "se": 0.05537749241945383,
+      "n": 25
+    },
+    "0.03": {
+      "never_drop": 0.8,
+      "mean": 0.8,
+      "sd": 0.408248290463863,
+      "se": 0.08164965809277261,
+      "n": 25
+    },
+    "0.1": {
+      "never_drop": 0.68,
+      "mean": 0.71600001744893,
+      "sd": 0.45614322382195577,
+      "se": 0.09122864476439116,
+      "n": 25
+    }
+  },
+  "first_choice": 0.01,
+  "chosen": 0.01,
+  "test_networks": [
+    1,
+    450
+  ],
+  "before": {
+    "chosen": 0.01,
+    "rates_tried": [
+      0.0003,
+      0.001,
+      0.003,
+      0.01,
+      0.03,
+      0.1
+    ]
+  },
+  "test": {
+    "never_drop": 0.86,
+    "mean": 0.8804528837258936,
+    "sd": 0.3175408924651847,
+    "se": 0.01496902122441069,
+    "n": 450
+  }
+}

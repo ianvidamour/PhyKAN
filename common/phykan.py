@@ -35,11 +35,12 @@ class FilterBank(nn.Module):
         cutoffs = centres + 0.01 * (torch.rand(*shape, 2, generator=rng, dtype=DTYPE) - 0.5)
         gains = (torch.rand(*shape, 1, generator=rng, dtype=DTYPE) - 0.5) / filters
         self.raw = nn.Parameter(torch.cat((gains, cutoffs), dim=-1))
+        self.limit = 1.5            # physical gains range over +-limit (network.py raises it for the output edges)
 
     def physical(self):
         """Gain, low-pass corner (Hz) and high-pass corner (Hz) of every filter."""
         g, low, high = torch.sigmoid(self.raw / S).unbind(dim=-1)
-        return 3 * (g - 0.5), 10 ** (3.65 + 1.9 * low), 10 ** (3.65 + 1.9 * high)
+        return 2 * self.limit * (g - 0.5), 10 ** (3.65 + 1.9 * low), 10 ** (3.65 + 1.9 * high)
 
     def forward(self, activity):
         gain, low, high = self.physical()

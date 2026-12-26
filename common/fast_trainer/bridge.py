@@ -66,8 +66,9 @@ def spec(actor):
             int(learn_shift),                   # spec[4]
             int(hidden_bias),                   # spec[5]
             int(output_bias),                   # spec[6]
-            ACTIVATION[s["activation"]]]        # spec[7]
-    ints += sizes                               # spec[8 ...] layer sizes
+            ACTIVATION[s["activation"]],        # spec[7]
+            round(1000 * s.get("output_gain_limit", 1.5))]   # spec[8] output edges' gain limit, thousandths
+    ints += sizes                               # spec[9 ...] layer sizes
     if norm == 1:
         scale = float(s["value"])
     else:

@@ -23,6 +23,10 @@ REPORT = BUDGET / "report"           # REPORT.md, SUMMARY.md and their PDFs
 # Protocol 2 (cartpole/run_budget.py, common/selection.py): its own folder, so protocol-1 results stay as they are.
 BUDGET2 = RESULTS / "budget_protocol2"
 NETWORKS2 = BUDGET2 / "networks"
+# Protocol 2 with a validation and a test set of its own for every repeat (26 December 2026): the main results.
+# NETWORKS2 keeps the results with the sets shared by every repeat.
+BUDGET2R = RESULTS / "budget_protocol2_repeat_sets"
+NETWORKS2R = BUDGET2R / "networks"
 ANALYSIS2 = BUDGET2 / "analysis"
 
 # label -> (network, normalisation, value, shape, activation)
@@ -42,16 +46,24 @@ SETUPS = {
     "SiLU none 4-2-1": ("mlp", "none", None, "4-2-1", "silu"),
     "SiLU fixed 1 4-2-1": ("mlp", "fixed", 1.0, "4-2-1", "silu"),
     "SiLU BN 4-2-1": ("mlp", "batchnorm", 1.0, "4-2-1", "silu"),
+    "PhyKAN fixed 4-1-1 gain 4": ("phykan", "fixed", GAMMA, "4-1-1", "silu"),
+    "PhyKAN fixed 4-1-1 gain 8": ("phykan", "fixed", GAMMA, "4-1-1", "silu"),
 }
+# Setups whose PhyKAN output edges have a wider gain range than the usual +-1.5 (26 December 2026: with +-1.5 the
+# 4-1-1 network's output gain stops at the limit and the network does not learn; +-4 lets it). The small-network
+# study uses +-8, the limit of the companion study, so that both use one value.
+OUTPUT_GAIN_LIMIT = {"PhyKAN fixed 4-1-1 gain 4": 4.0, "PhyKAN fixed 4-1-1 gain 8": 8.0}
 
 # The seven setups of the main comparison (protocol 2 runs these by default).
 MAIN = ["PhyKAN fixed", "SiLU none", "SiLU fixed 1", "SiLU BN", "ReLU none", "ReLU fixed 1", "ReLU BN"]
 # The smaller networks of the size study (run with --setups small).
-SMALL = ["PhyKAN fixed 4-1-1", "SiLU none 4-2-1", "SiLU fixed 1 4-2-1", "SiLU BN 4-2-1"]
+SMALL = ["PhyKAN fixed 4-1-1 gain 8", "SiLU none 4-2-1", "SiLU fixed 1 4-2-1", "SiLU BN 4-2-1"]
 
 
 def make_setup(label, angle_limit=12.0, start_range=STANDARD_START, **extra):
     network, normalisation, value, shape, activation = SETUPS[label]
+    if label in OUTPUT_GAIN_LIMIT:
+        extra = dict(extra, output_gain_limit=OUTPUT_GAIN_LIMIT[label])
     return dict(network=network, normalisation=normalisation, value=value, shape=shape, angle_limit=angle_limit,
                 start_range=start_range, activation=activation, **extra)
 
@@ -79,6 +91,8 @@ def setup_path(setup):
         norm = f"fixed_{value:.3g}"
     else:
         norm = f"batchnorm_from_{value:.3g}"
+    if setup.get("output_gain_limit", 1.5) != 1.5:
+        norm += f"_output_gain{setup['output_gain_limit']:g}"
     return Path(net) / norm / setup["shape"]
 
 
@@ -90,7 +104,8 @@ def run_file(folder, stage, rate, k):
 def build(setup, seed):
     """The actor, started from its own seed (the network's "actor" seed, common/seeds.py)."""
     return Network(setup["network"], setup["shape"], setup["normalisation"], setup["value"],
-                   seed=seed, activation=setup["activation"], output_scale=setup.get("output_scale", 1.0))
+                   seed=seed, activation=setup["activation"], output_scale=setup.get("output_scale", 1.0),
+                   output_gain_limit=setup.get("output_gain_limit", 1.5))
 
 
 def save_record(path, **arrays):

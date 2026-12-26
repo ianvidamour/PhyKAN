@@ -7,6 +7,8 @@ The parts that differ between PhyKAN and an MLP come from phykan.py and mlp.py.
 output_scale: the output layer starts at this multiple of its usual start (protocol 2: 0.01, so that the
 untrained controller acts with mean near zero and almost no dependence on the state). For an MLP its weights
 are scaled; for PhyKAN the physical gains of its edges. The output bias (MLP layer, PhyKAN scalar) starts at 0.
+output_gain_limit: PhyKAN only; the output edges' physical gains range over +-output_gain_limit (default 1.5, the
+range of every other edge).
 Parameter order (PyTorch's, used by the C++ trainer): PhyKAN output bias (a parameter of the
 network itself, so listed first), hidden layers, normalisations, output layer. An MLP's output
 layer has its own bias.
@@ -18,7 +20,7 @@ from torch import nn
 from .constants import T
 from .mlp import MLP
 from .normalisation import Normaliser, DTYPE
-from .phykan import PhyKAN
+from .phykan import PhyKAN, S
 
 
 def parse_shape(shape):
@@ -30,12 +32,13 @@ def parse_shape(shape):
 
 class Network(nn.Module):
     def __init__(self, network, shape, normalisation="none", value=None, seed=0,
-                 filters=1, activation="silu", output_bias=True, output_scale=1.0):
+                 filters=1, activation="silu", output_bias=True, output_scale=1.0, output_gain_limit=1.5):
         super().__init__()
         sizes = parse_shape(shape)
         self.spec = dict(network=network, shape="-".join(str(v) for v in sizes),
                          normalisation=normalisation, value=value, filters=filters,
-                         activation=activation, output_bias=output_bias, output_scale=output_scale)
+                         activation=activation, output_bias=output_bias, output_scale=output_scale,
+                         output_gain_limit=output_gain_limit)
         if network == "phykan":
             unit = PhyKAN(filters)
         elif network == "mlp":
@@ -55,6 +58,14 @@ class Network(nn.Module):
         self.output = unit.layer(sizes[-2], sizes[-1], rng, True)
         if output_scale != 1.0:          # a smaller start: the output is output_scale times the usual one
             unit.scale_output(self.output, output_scale)
+        if network == "phykan" and output_gain_limit != 1.5:
+            # A wider range for the output edges' physical gains (+-output_gain_limit instead of +-1.5; added
+            # 26 December 2026 for the 4-1-1 network, whose output gain otherwise stops at the limit). The starting
+            # physical gains are kept: the raw gains are solved again for the new range.
+            with torch.no_grad():
+                start = self.output.physical()[0]
+                self.output.limit = output_gain_limit
+                self.output.raw[..., 0] = S * torch.logit(0.5 + start / (2 * output_gain_limit))
         if network == "phykan" and output_bias:
             self.bias = nn.Parameter(torch.zeros((), dtype=DTYPE))
         else:
