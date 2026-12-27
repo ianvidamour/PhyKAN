@@ -27,6 +27,7 @@ ANALYSIS2 = BUDGET2 / "analysis"
 # label -> (network, normalisation, value, shape, activation)
 SETUPS = {
     "PhyKAN fixed": ("phykan", "fixed", GAMMA, "4-1-1-1", "silu"),
+    "PhyKAN Q fixed": ("phykan", "fixed", GAMMA, "4-1-1-1", "silu"),
     "PhyKAN BN 0.197": ("phykan", "batchnorm", GAMMA, "4-1-1-1", "silu"),
     "PhyKAN BN 1": ("phykan", "batchnorm", 1.0, "4-1-1-1", "silu"),
     "SiLU fixed 0.394": ("mlp", "fixed", 2 * GAMMA, "4-2-2-1", "silu"),
@@ -48,17 +49,23 @@ SETUPS = {
 # 4-1-1 network's output gain stops at the limit and the network does not learn; +-4 lets it). The small-network
 # study uses +-8, the limit of the companion study, so that both use one value.
 OUTPUT_GAIN_LIMIT = {"PhyKAN fixed 4-1-1 gain 4": 4.0, "PhyKAN fixed 4-1-1 gain 8": 8.0}
+# Setups with the Q filter (centre and sharpness Q, common/phykan.py) instead of the corner filter of the paper.
+Q_FILTER = {"PhyKAN Q fixed"}
 
 # The seven setups of the main comparison (protocol 2 runs these by default).
 MAIN = ["PhyKAN fixed", "SiLU none", "SiLU fixed 1", "SiLU BN", "ReLU none", "ReLU fixed 1", "ReLU BN"]
 # The smaller networks of the size study (run with --setups small).
 SMALL = ["PhyKAN fixed 4-1-1 gain 8", "SiLU none 4-2-1", "SiLU fixed 1 4-2-1", "SiLU BN 4-2-1"]
+# The PhyKAN with the Q filter (run with --setups q); it shares its seeds with "PhyKAN fixed", so the two are paired.
+Q = ["PhyKAN Q fixed"]
 
 
 def make_setup(label, angle_limit=12.0, start_range=STANDARD_START, **extra):
     network, normalisation, value, shape, activation = SETUPS[label]
     if label in OUTPUT_GAIN_LIMIT:
         extra = dict(extra, output_gain_limit=OUTPUT_GAIN_LIMIT[label])
+    if label in Q_FILTER:
+        extra = dict(extra, filter="q")
     return dict(network=network, normalisation=normalisation, value=value, shape=shape, angle_limit=angle_limit,
                 start_range=start_range, activation=activation, **extra)
 
@@ -76,7 +83,7 @@ def task_folder(degrees, start_range=STANDARD_START):
 def setup_path(setup):
     """<network>/<normalisation>_<value>/<shape>, e.g. phykan/fixed_0.197/4-1-1-1 or silu/no_normalisation/4-2-2-1."""
     if setup["network"] == "phykan":
-        net = "phykan"
+        net = "phykan_q" if setup.get("filter") == "q" else "phykan"
     else:
         net = setup["activation"]
     value, kind = setup["value"], setup["normalisation"]
@@ -100,7 +107,7 @@ def build(setup, seed):
     """The actor, started from its own seed (the network's "actor" seed, common/seeds.py)."""
     return Network(setup["network"], setup["shape"], setup["normalisation"], setup["value"],
                    seed=seed, activation=setup["activation"], output_scale=setup.get("output_scale", 1.0),
-                   output_gain_limit=setup.get("output_gain_limit", 1.5))
+                   output_gain_limit=setup.get("output_gain_limit", 1.5), filter=setup.get("filter", ""))
 
 
 def save_record(path, **arrays):

@@ -67,8 +67,9 @@ def spec(actor):
             int(hidden_bias),                   # spec[5]
             int(output_bias),                   # spec[6]
             ACTIVATION[s["activation"]],        # spec[7]
-            round(1000 * s.get("output_gain_limit", 1.5))]   # spec[8] output edges' gain limit, thousandths
-    ints += sizes                               # spec[9 ...] layer sizes
+            round(1000 * s.get("output_gain_limit", 1.5)),   # spec[8] output edges' gain limit, thousandths
+            int(s.get("filter", "") == "q")]    # spec[9] PhyKAN filter: 0 corner, 1 Q
+    ints += sizes                               # spec[10 ...] layer sizes
     if norm == 1:
         scale = float(s["value"])
     else:

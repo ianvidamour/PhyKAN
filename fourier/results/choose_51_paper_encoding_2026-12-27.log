@@ -1,0 +1,21 @@
+4	PhyKAN Q	phykan_q_5d_0_f4_gain30_bias	6.032e-05	winner	2000,5000,10000
+4	PhyKAN Q, 1 hidden layer	phykan_normalised_q_5d_1_f3-5_gain30_bias	0.0001129	local	1000,2000
+4	PhyKAN Q, 2 hidden layers	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	0.000122	local	500,1000,2000
+4	Additive, sigmoid	additive_sigmoid_5d_4_bias	0.000357	winner	10000
+4	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	0.0004071	local	2000,5000
+4	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	0.0004269	local	2000,5000
+4	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	0.0007482	local	500,1000,2000
+4	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	0.004598	winner	2000,5000,10000
+4	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	0.004731	tied	500,1000,2000,5000,10000
+2	PhyKAN Q	phykan_q_5d_0_f4_gain30_bias	0.003853	winner	500,1000,2000,5000,10000
+2	PhyKAN Q, 1 hidden layer	phykan_normalised_q_5d_1_f3-5_gain30_bias	0.007744	local	500
+2	PhyKAN Q, 2 hidden layers	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	0.007759	local	500
+2	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	0.008403	winner	500,1000,2000,5000,10000
+2	Additive, sigmoid	additive_sigmoid_5d_4_bias	0.00853	tied	10000
+2	Network, sigmoid	dense_sigmoid_5d_9_bias	0.03077	winner	5000,10000
+2	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	0.03163	tied	500,1000,2000,5000,10000
+1	PhyKAN Q	phykan_q_5d_0_f4_gain30_bias	0.1178	winner	500,1000,2000,5000,10000
+1	Additive, sigmoid	additive_sigmoid_5d_4_bias	0.1466	winner	10000
+1	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	0.1525	local	500,1000,2000,5000
+1	Network, sigmoid	dense_sigmoid_5d_9_bias	0.2379	winner	10000
+1	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	0.241	tied	500,1000,2000,5000,10000

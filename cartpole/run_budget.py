@@ -28,7 +28,8 @@ The commands that made the stored results are in README.md, "Running".
 --final-test-steps  test episode cap for the final networks (default 1000 = 100 s)
 --test-networks     final networks per setup and budget (default 450); raising it adds networks
 --only              run only the setups whose results folder contains one of the given texts
---setups            main (default: the seven setups of the main comparison) or small (the size study)
+--setups            main (default: the seven setups of the main comparison), small (the size study) or q (the PhyKAN
+                    with the Q filter)
 Training episodes are always capped at 500 steps. A setting other than the default is part of the
 task folder's name (e.g. standard_12deg_final2000), so results of different settings never mix.
 
@@ -251,7 +252,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
          final=FINAL_TEST_STEPS, test_networks=TEST_NETWORKS, only=None, group="main"):
     Task(su.radians(angle_limit), start_range)          # refuses a start range at or beyond the angle limit
     setups = []
-    for label in {"main": su.MAIN, "small": su.SMALL}[group]:
+    for label in {"main": su.MAIN, "small": su.SMALL, "q": su.Q}[group]:
         setup = su.make_setup(label, angle_limit, start_range, pick_test_steps=pick, final_test_steps=final,
                               backend="fast", output_scale=OUTPUT_SCALE)
         # --only, e.g. phykan/fixed_0.197 silu/no_normalisation: keep setups whose folder contains one of them
@@ -379,14 +380,14 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--repeat", type=int, required=True, help="1, 2, ...: each repeat has new seeds; the main result pools six")
     p.add_argument("--budgets", type=int, nargs="+", default=BUDGETS, choices=BUDGETS + EARLY_BUDGETS)
-    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--workers", type=int, default=4, help="networks trained at the same time, one per processor core (default 4)")
     p.add_argument("--angle-limit", type=float, default=12.0, help="degrees (default 12)")
     p.add_argument("--start-range", type=float, default=STANDARD_START, help="start range r (default 0.05)")
     p.add_argument("--pick-test-steps", type=int, default=PICK_TEST_STEPS, help="test cap when picking (default 500)")
     p.add_argument("--final-test-steps", type=int, default=FINAL_TEST_STEPS, help="test cap for the final networks (default 1000)")
     p.add_argument("--test-networks", type=int, default=TEST_NETWORKS, help="final networks per setup and budget (default 450)")
     p.add_argument("--only", nargs="+", help="run only setups whose folder contains one of these, e.g. phykan/fixed_0.197")
-    p.add_argument("--setups", choices=["main", "small"], default="main", help="main (default) or small (size study)")
+    p.add_argument("--setups", choices=["main", "small", "q"], default="main", help="main (default), small (size study) or q (Q filter)")
     a = p.parse_args()
     torch.set_num_threads(1)
     main(a.repeat, a.budgets, a.workers, a.angle_limit, a.start_range, a.pick_test_steps, a.final_test_steps,

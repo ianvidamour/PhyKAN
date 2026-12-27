@@ -9,6 +9,7 @@ untrained controller acts with mean near zero and almost no dependence on the st
 are scaled; for PhyKAN the physical gains of its edges. The output bias (MLP layer, PhyKAN scalar) starts at 0.
 output_gain_limit: PhyKAN only; the output edges' physical gains range over +-output_gain_limit (default 1.5, the
 range of every other edge).
+filter: PhyKAN only; '' the corner filter of the paper, 'q' the Q filter (common/phykan.py).
 Parameter order (PyTorch's, used by the C++ trainer): PhyKAN output bias (a parameter of the
 network itself, so listed first), hidden layers, normalisations, output layer. An MLP's output
 layer has its own bias.
@@ -32,15 +33,15 @@ def parse_shape(shape):
 
 class Network(nn.Module):
     def __init__(self, network, shape, normalisation="none", value=None, seed=0,
-                 filters=1, activation="silu", output_bias=True, output_scale=1.0, output_gain_limit=1.5):
+                 filters=1, activation="silu", output_bias=True, output_scale=1.0, output_gain_limit=1.5, filter=""):
         super().__init__()
         sizes = parse_shape(shape)
         self.spec = dict(network=network, shape="-".join(str(v) for v in sizes),
                          normalisation=normalisation, value=value, filters=filters,
                          activation=activation, output_bias=output_bias, output_scale=output_scale,
-                         output_gain_limit=output_gain_limit)
+                         output_gain_limit=output_gain_limit, filter=filter)
         if network == "phykan":
-            unit = PhyKAN(filters)
+            unit = PhyKAN(filters, filter)
         elif network == "mlp":
             unit = MLP(activation)
         else:

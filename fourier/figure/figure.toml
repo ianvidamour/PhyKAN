@@ -1,0 +1,17 @@
+# How well each kind of network learns functions of three kinds of smoothness, with about the same number of parameters.
+# On figkit's two-column grid, in figkit's bricks (phykan_design.py):
+#   Row 1  a        the networks that compete (one column)       b  the gain of the PhyKAN against smoothness (landscape)
+#   Row 2  c, d, e  one function of each family                  (a whole row of three, one y axis)
+#   Row 3  f, g, h  test error against training budget           (a whole row of three, one y axis)
+
+[canvas]
+height = "auto"
+
+[layout]
+rows = 3
+cols = 2
+
+[data]
+parameters = 61
+tolerance = 0.07
+function = 1

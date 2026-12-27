@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=19mm,right=19mm,top=20mm,bottom=20mm,headheight=15pt,headsep=7mm,footskip=10mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fontspec,xcolor,graphicx,array,fancyhdr,hyperref}
+\setsansfont{Open Sans}
+\setmainfont{Liberation Serif}
+\definecolor{ink}{HTML}{142D40}
+\definecolor{sea}{HTML}{00674F}
+\definecolor{wash}{HTML}{E6F6EF}
+\definecolor{mut}{HTML}{41596B}
+\color{ink}
+\hypersetup{pdftitle={PhyKAN | Normalisation in deep PhyKAN networks}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\linespread{1.03}\setlength{\emergencystretch}{1.5em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}\bfseries PhyKAN\quad\textcolor{mut}{/}\quad Normalisation before the hidden sigmoid}
+\fancyhead[R]{\sffamily\footnotesize\color{mut}14 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{mut}Normalisation in deep PhyKAN networks}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{19}{23}\selectfont #1\par}\vspace{1mm}}
+\newcommand{\sub}[1]{\par\vspace{1.9mm}{\color{sea}\sffamily\bfseries\fontsize{12}{14}\selectfont #1\par}\vspace{-.8mm}}
+\newcommand{\captiontext}[1]{\par{\sffamily\fontsize{9}{11.5}\selectfont\color{mut}#1\par}}
+\newcommand{\boxnote}[1]{\par\vspace{.6mm}\begingroup\setlength{\fboxsep}{8pt}\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\fontsize{10}{13}\selectfont #1}}\par\endgroup}
+\begin{document}
+\setlength{\abovedisplayskip}{4.5pt}\setlength{\belowdisplayskip}{4.5pt}
+\newcommand{\pic}[2]{\par\centerline{\includegraphics[width=#1\linewidth]{#2.pdf}}}
+\titleline{Training deep PhyKAN networks}
+\sub{The loss of variation with depth}
+A PhyKAN with two hidden layers learns \(y=\cos x_1+x_2\cos^2 x_1\), with \(x_1,x_2\) drawn independently and uniformly from \([0,1]\). Increasing the depth to twelve layers makes learning stall. Both networks have five units per hidden layer, two filters per connection and no normalisation. We use the same training examples, minibatches and Adam learning rate of 0.003.
+\pic{.84}{learning}
+\captiontext{\textbf{Figure 1. Learning without normalisation.} Every 50 updates we measure the mean squared prediction error (MSE) on 2,048 unseen inputs. Lines join medians over 32 runs. Shading covers the middle 50\%. The scale is logarithmic.}
+
+The deeper network reaches a median test error of 0.1115. Always predicting the mean of the training targets gives almost the same error, 0.1110. To understand where the differences between inputs are lost, we follow the signal into a single hidden node.
+
+\sub{The filter sum received by node \(j\)}
+The activity \(x_i^\ell\) is encoded as a frequency \(\nu_i^\ell\). Each of the \(K\) filters on the connection from \(i\) to \(j\) receives that frequency. For high-pass and low-pass cutoffs \(C^{\rm HP},C^{\rm LP}\), the unit-gain response is
+\[
+ B(\nu,C^{\rm HP},C^{\rm LP})=
+ \frac{\nu}{\sqrt{\nu^2+(C^{\rm HP})^2}}\,
+ \frac{C^{\rm LP}}{\sqrt{\nu^2+(C^{\rm LP})^2}}.
+\]
+Each filter multiplies its response by its gain \(G_{ijk}\). Node \(j\) adds these contributions and applies the sigmoid,
+\[
+ z_j=\sum_k\sum_i G_{ijk}\, B\!\left(\nu_i^\ell,C^{\rm HP}_{ijk},C^{\rm LP}_{ijk}\right),
+ \qquad x_j^{\ell+1}=\sigma(z_j)=\frac{1}{1+e^{-z_j/s}}.
+\]
+In the twelve-layer networks we measured how much \(z_j\) varied across the 2,048 examples. In the last hidden layer, the median standard deviation across 160 nodes (five in each of 32 networks) was \(2.46\times10^{-10}\) before training and \(1.96\times10^{-11}\) afterwards. The sums also moved away from the steep part of the sigmoid.
+
+\sub{Hypothesis}
+We hypothesise that a deep PhyKAN will learn better if the sums entering each sigmoid vary appreciably across inputs while remaining in the sensitive region of the sigmoid for most examples.
+
+Consider a batch of \(m\) examples. At node \(j\) the gains and cutoffs are the same for all examples, but the input frequencies vary. This gives us \(m\) sums, one sum \(z_{jb}\) for each example \(b\). We calculate their mean and variance,
+\[
+ \mu_j=\frac1m\sum_{b=1}^m z_{jb},\qquad
+ v_j=\frac1m\sum_{b=1}^m(z_{jb}-\mu_j)^2.
+\]
+The sigmoid is steepest at zero. We therefore subtract \(\mu_j\) to centre the sums there. A positive coefficient \(a_j\) scales the centred sum before it enters the sigmoid,
+\[
+ \widetilde z_{jb}=a_j(z_{jb}-\mu_j),\qquad x_{jb}^{\ell+1}=\sigma(\widetilde z_{jb}).
+\]
+\textbf{Our aim is to choose \(a_j\).} If it is too small, the activities hardly vary. If it is too large, many sums may drive the sigmoid into saturation. We first use the slope to find the sensitive interval. We then calculate how much variance we can allow within the batch and use this to set \(a_j\).
+
+\newpage
+\titleline{The sensitive interval of the sigmoid}
+We define the sensitive interval by the fraction of the maximum slope we wish to retain. To find the endpoints, we solve this requirement first for the activity \(\sigma(z_j)\) and then for the sigmoid input \(z_j\).
+
+Differentiating \(\sigma(z_j)=1/(1+e^{-z_j/s})\) gives a factor \(1/s\) from the exponent. Since \(1-\sigma(z_j)=e^{-z_j/s}/(1+e^{-z_j/s})\), we can write the derivative in terms of the activity itself,
+\[
+ \sigma'(z_j)=\frac{e^{-z_j/s}}{s(1+e^{-z_j/s})^2}
+ =\frac{1}{s}\,\sigma(z_j)\bigl(1-\sigma(z_j)\bigr).
+\]
+The product \(\sigma(z_j)(1-\sigma(z_j))\) is largest at \(\sigma(z_j)=1/2\), when \(z_j=0\). The maximum slope is therefore \(\sigma'(0)=1/(4s)\). We choose to retain at least a fraction \(\rho\) of it, with \(0<\rho<1\),
+\[
+ \sigma'(z_j)\geq \rho\,\sigma'(0)
+ \qquad\Longleftrightarrow\qquad
+ \frac{1}{s}\,\sigma(z_j)\bigl(1-\sigma(z_j)\bigr)\geq \frac{\rho}{4s}.
+\]
+\sub{The range of node activities}
+Both sides contain \(1/s\). Multiplying both sides by \(s>0\) and expanding the product gives
+\[
+ \sigma(z_j)-\sigma(z_j)^2\geq\frac{\rho}{4}.
+\]
+To solve this quadratic inequality for \(\sigma(z_j)\), we complete the square. Subtracting \(1/4\) from both sides gives
+\[
+ -\sigma(z_j)^2+\sigma(z_j)-\frac14
+ \ \geq\ \frac{\rho}{4}-\frac14.
+\]
+The left side is the negative of a square. Combining the fractions on the right gives
+\[
+ -\left(\sigma(z_j)-\frac12\right)^2\geq\frac{\rho-1}{4}.
+\]
+Multiplying by \(-1\) reverses the inequality. Taking the square root then bounds the distance from \(1/2\),
+\[
+ \left(\sigma(z_j)-\frac12\right)^2\leq\frac{1-\rho}{4}
+ \quad\Longrightarrow\quad
+ \left|\sigma(z_j)-\frac12\right|\leq\frac{\sqrt{1-\rho}}{2}.
+\]
+The activity can lie on either side of \(1/2\). Subtracting and adding this distance gives its two limits,
+\[
+ \boxed{\displaystyle \frac{1-\sqrt{1-\rho}}{2}\leq \sigma(z_j)\leq
+ \frac{1+\sqrt{1-\rho}}{2}.}
+\]
+\sub{The range of sums that gives these activities}
+To recover \(z_j\) from the activity, first isolate the exponential in the definition of the sigmoid,
+\[
+ e^{-z_j/s}=\frac{1}{\sigma(z_j)}-1=\frac{1-\sigma(z_j)}{\sigma(z_j)}.
+\]
+Taking the logarithm gives \(-z_j/s\) on the left. We multiply by \(-s\) and invert the ratio inside the logarithm to absorb the minus sign,
+\[
+ z_j=-s\log\!\frac{1-\sigma(z_j)}{\sigma(z_j)}
+     =s\log\!\frac{\sigma(z_j)}{1-\sigma(z_j)}.
+\]
+Since the sigmoid increases with \(z_j\), the largest allowed activity gives the largest allowed sum. Call this sum \(T\). Substituting the upper activity limit gives
+\[
+ T=s\log\!\left(\frac{(1+\sqrt{1-\rho})/2}{1-(1+\sqrt{1-\rho})/2}\right)
+  =s\log\!\left(\frac{1+\sqrt{1-\rho}}{1-\sqrt{1-\rho}}\right).
+\]
+At the lower limit the numerator and denominator exchange places, so the logarithm changes sign. The interval is therefore \([-T,T]\). In our network the sigmoid receives the scaled sum \(\widetilde z_{jb}\). Substituting it gives
+\[
+ \boxed{\displaystyle
+ \sigma'(\widetilde z_{jb})\geq\frac{\rho}{4s}
+ \quad\Longleftrightarrow\quad
+ -T\leq a_j(z_{jb}-\mu_j)\leq T.}
+\]
+This condition applies to one example. We now need one value of \(a_j\) that will keep the sigmoid sensitive for most of the batch while allowing the sums to vary as much as possible.
+
+\newpage
+\titleline{Choosing the scale from the variance}
+With \(s=0.5\) we choose to retain half the maximum slope, so \(\rho=0.5\) and \(T=0.881374\). We now use this interval to set a target for the standard deviation of the sums entering the sigmoid.
+\pic{.77}{node}
+\captiontext{\textbf{Figure 2. The sensitive interval.} The right curve is the derivative of the left. A slope of at least 0.25 corresponds to activities between 0.1464 and 0.8536. Both plots shade the same interval of sigmoid inputs.}
+
+\sub{The fraction of examples inside the interval}
+If we require every sum to lie inside \([-T,T]\), the sum furthest from the mean determines the scale for the whole batch. One unusually large sum could then force us to compress all the others.
+
+We therefore choose to keep at least 95\% of the sums inside the interval. Equivalently, we allow a fraction \(\delta=0.05\) outside. In a batch of 32 this allows at most one example outside, since two would give \(2/32=6.25\%\).
+
+\sub{From the allowed fraction to the variance}
+We want to use the variance measured at the node to choose \(a_j\), without assuming a distribution for the filter sums. The link is that \emph{every sum outside the interval makes a minimum contribution to the variance}.
+
+The scaled sums have mean zero, so their variance is their mean square. Substituting \(\widetilde z_{jb}=a_j(z_{jb}-\mu_j)\) gives
+\[
+ \frac1m\sum_b\widetilde z_{jb}^{\,2}
+ =a_j^2\frac1m\sum_b(z_{jb}-\mu_j)^2=a_j^2v_j.
+\]
+Now suppose \(r\) sums lie outside. Each has magnitude greater than \(T\), so its square exceeds \(T^2\). The other squares are non-negative. The variance must therefore be at least \(rT^2/m\),
+\[
+ \frac{r}{m}T^2\leq a_j^2v_j
+ \qquad\Longrightarrow\qquad \frac{r}{m}\leq\frac{a_j^2v_j}{T^2}.
+\]
+To guarantee \(r/m\leq\delta\), it suffices to keep the upper bound at most \(\delta\). Multiplying by \(T^2\) gives \(a_j^2v_j\leq\delta T^2\). We choose the largest variance this bound permits. Taking the positive square root and dividing by \(\sqrt{v_j}\) for \(v_j>0\) gives
+\[
+ a_j\sqrt{v_j}=T\sqrt{\delta}
+ \quad\Longrightarrow\quad
+ a_j=\frac{T\sqrt{\delta}}{\sqrt{v_j}}
+     =\frac{\text{target standard deviation}}{\text{observed standard deviation}}.
+\]
+\sub{The resulting normalisation}
+The target standard deviation is \(0.881374\sqrt{0.05}=0.197081\). We add \(10^{-5}\) to \(v_j\) to avoid division by zero. This can only reduce the multiplier. Substituting it into the centred sum gives
+\[
+ \boxed{\displaystyle x_{jb}^{\ell+1}
+   =\sigma\!\left(0.197081\,\frac{z_{jb}-\mu_j}{\sqrt{v_j+10^{-5}}}\right).}
+\]
+This is batch normalisation with fixed \(\gamma=0.197081\) and \(\beta=0\). The bound holds on the batch used to compute the statistics. For inference we freeze them using all 128 training inputs.
+
+\captiontext{\textbf{Return to Figure 1.} At twelve layers, changing only the normalisation reduced median test MSE from 0.111502 to 0.000685. After training, 81 of 160 last-layer nodes were always outside the interval without normalisation. With it, all 160 were inside on every test input.}
+
+\newpage
+\titleline{Learning across six benchmarks}
+We compare four networks. The first uses the raw filter sum. Standard batch normalisation (BN) starts at \(\gamma=1\) and learns the scale and offset. The other two start at \(\gamma=0.197081\). One learns both parameters and the other holds them fixed. All offsets start at zero. All four train every filter gain and both cutoffs, including in the hidden layers. The output is always a raw filter sum.
+
+\begingroup\small\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.13}
+\par\centerline{\begin{tabular}{@{}lll@{}}
+\toprule
+Benchmark & Target function & Input interval\\
+\midrule
+Cosine map & \(\cos x_1+x_2\cos^2x_1\) & \([0,1]\)\\
+Three-link arm & \(\big[\cos x_1+\cos(x_1+x_2)+\cos(x_1+x_2+x_3)\big]/3\) & \([-1,1]\)\\
+Friedman 1 & \([10\sin(\pi x_1x_2)+20(x_3-0.5)^2+10x_4+5x_5]/30\) & \([0,1]\)\\
+Two-cycle sine & \(\sin(4\pi x_1)\) & \([0,1]\)\\
+Localised peak & \(\exp\!\left(-[(x_1-0.35)^2+(x_2-0.65)^2]/[2(0.15)^2]\right)\) & \([0,1]\)\\
+Four inputs & \(\tanh(x_1+x_2x_3-x_4)\) & \([-1,1]\)\\
+\bottomrule
+\end{tabular}}\par\endgroup
+We draw each coordinate independently and uniformly, without added noise. Each network has five units per hidden layer. We draw 128 training examples per run. At each of 1,000 Adam updates we average the squared prediction error over 32 of them. We then measure MSE on 2,048 new examples.
+
+\sub{First comparison with 32 runs per point}
+A poor learning rate can make a method look worse. For each method, function, depth and filter count we therefore tried Adam rates of 0.003, 0.01 and 0.03. We trained three networks per rate and chose the lowest median MSE on 256 validation examples per run. We used the selected rate throughout each of 32 fresh runs.
+\pic{1}{four_methods}
+\captiontext{\textbf{Figure 3. Test MSE against depth.} Each line joins the medians. Shading spans the 25th to 75th percentiles. Vertical axes are logarithmic. The first three tasks use two and six filters per connection. The last three use two.}
+
+With two hidden layers the unnormalised network gave the lowest median error in three of six settings. With six or twelve layers, fixed scale and offset gave the lowest median error in 17 of 18 settings. Learning from the same scale gave the lowest error in the remaining one. We therefore retained both for the larger comparison.
+
+\newpage
+\titleline{Fixed or learned scale and offset}
+\sub{A common learning rate for Adam}
+We chose one rate for every network. Averaging validation errors geometrically within each function and then across functions gave 0.00234 at \textbf{0.003}, 0.00287 at 0.01 and 0.00317 at 0.03. We then tested both ways of choosing a rate on 100 new runs for each method in each of 24 settings. Across these 48 comparisons, separate tuning lowered median error in six, raised it in eleven and selected 0.003 in the other 31.
+
+Figure 4 uses 0.003. Each pair starts with identical filters, \(\gamma=0.197081,\ \beta=0\), and sees the same minibatches and test inputs. Only one network learns \(\gamma\) and \(\beta\).
+
+\pic{.947}{common_rate}
+\captiontext{\textbf{Figure 4. Test MSE over 100 runs per point.} Lines join medians and shading covers the middle 50\%. The vertical axes are linear. Within each benchmark both filter counts use the same scale.}
+
+Fixing \(\gamma,\beta\) gave lower median error in \textbf{20 of 24 settings}. Learning them gave lower medians on Friedman 1 with two layers and two filters, with twelve layers and either filter count, and on the twelve-layer sine task.
+
+\sub{Statistical comparison of the two methods}
+To compare errors across functions with different scales, we divide each fixed network’s test MSE by the MSE of the paired network that learns \(\gamma,\beta\). A ratio below one favours fixed. For each random seed we average the log ratios over architectures within each function and then across the six functions. This gives equal weight to each function and one value per seed.
+
+A two-sided paired \(t\)-test on these 100 values tested whether the mean log ratio was zero. The geometric mean ratio was \textbf{0.896} (95\% CI 0.876 to 0.917, \(t_{99}=-9.48,\ p<0.001\)). Thus fixed parameters reduced test MSE by \textbf{10.4\%} on this measure. Separate tests with Holm correction at 5\% favoured fixed on four functions and learned on Friedman 1. The sine result was inconclusive.
+
+\sub{Conclusions}
+\boxnote{For the six regression tasks through twelve layers we recommend one rule. Keep the original filter initialisation. Apply batch normalisation before each hidden sigmoid with fixed \(\gamma=0.197081,\ \beta=0\). Train all filters with Adam at 0.003 in batches of 32. Performance on control tasks remains open.}
+
+
+
+\end{document}

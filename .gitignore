@@ -7,3 +7,5 @@ __pycache__/
 .mplconfig/
 # Personal assistant settings and skills: never part of the project
 .claude/
+# Earlier Fourier work: kept on disk only, never committed
+fourier/obsolete/

@@ -26,25 +26,29 @@ SETUPS = [("phykan", "fixed", GAMMA, "4-1-1-1"), ("mlp", "fixed", 2 * GAMMA, "4-
           ("phykan", "none", None, "4-1-1-1"), ("mlp", "none", None, "4-2-2-1"),
           # other shapes, to check the general code
           ("phykan", "fixed", GAMMA, "4-3-3-3-1"), ("mlp", "batchnorm", 1.0, "4-5-4-1"),
-          ("phykan", "none", None, "4-2-1")]
+          ("phykan", "none", None, "4-2-1"),
+          # the Q filter (fifth entry "q")
+          ("phykan", "fixed", GAMMA, "4-1-1-1", "q"), ("phykan", "batchnorm", GAMMA, "4-1-1-1", "q"),
+          ("phykan", "none", None, "4-1-1-1", "q"), ("phykan", "fixed", GAMMA, "4-3-3-3-1", "q")]
 
 
 def main(rate=0.003):
     torch.set_num_threads(1)
     s = seeds.network_seeds((seeds.NETWORK, 0, 0, 0, 0, 42))   # repeat 0: no experiment uses it
     task, ok = Task(), True
-    for net, norm, value, shape in SETUPS:
+    for net, norm, value, shape, *kind in SETUPS:
+        kind = kind[0] if kind else ""
         for steps in (1024, 848):
-            a = Network(net, shape, norm, value, seed=s["actor"])
+            a = Network(net, shape, norm, value, seed=s["actor"], filter=kind)
             r = ppo.train(a, task, rate, s, steps)
-            b = Network(net, shape, norm, value, seed=s["actor"])
+            b = Network(net, shape, norm, value, seed=s["actor"], filter=kind)
             f = bridge.train(b, task, rate, s, steps)
             err = abs(f["full"] - bridge.pack(a, r["log_std"], r["critic"])).max()
             serr = abs(f["stats"][-1] - a.statistics()).max() if a.normalised else 0.0
             same = np.array_equal(r["episode_length"], f["episodes"])
             good = err < 1e-12 and serr < 1e-12 and same
             ok &= good
-            print(f"{net:7}{norm:10}{shape:10}{steps:5} steps  parameters {err:.0e}  statistics {serr:.0e}  "
+            print(f"{net + ('_q' if kind else ''):9}{norm:10}{shape:10}{steps:5} steps  parameters {err:.0e}  statistics {serr:.0e}  "
                   f"episodes {'identical' if same else 'DIFFER'}  {'pass' if good else 'FAIL'}", flush=True)
     return ok
 

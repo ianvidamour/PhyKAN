@@ -1,0 +1,23 @@
+21 of 57 files are left
+18:12 1/21  alpha 4 members 201-220 phykan_q_5d_0_f4_gain30_bias: 66 s
+18:13 2/21  alpha 4 members 201-220 phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias: 93 s
+18:14 3/21  alpha 4 members 201-220 additive_sigmoid_5d_3_neuron_2-3_bias: 43 s
+18:15 4/21  alpha 4 members 201-220 dense_sigmoid_batch_5d_6-2_bias: 68 s
+18:16 5/21  alpha 4 members 221-240 phykan_q_5d_0_f4_gain30_bias: 65 s
+18:17 6/21  alpha 4 members 221-240 phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias: 100 s
+18:19 7/21  alpha 4 members 221-240 additive_sigmoid_5d_3_neuron_2-3_bias: 46 s
+18:20 8/21  alpha 4 members 221-240 dense_sigmoid_batch_5d_6-2_bias: 85 s
+13 of 57 files are left
+18:22 1/13  alpha 4 members 241-260 phykan_q_5d_0_f4_gain30_bias: 71 s
+18:23 2/13  alpha 4 members 241-260 phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias: 107 s
+18:25 3/13  alpha 4 members 241-260 additive_sigmoid_5d_3_neuron_2-3_bias: 46 s
+18:26 4/13  alpha 4 members 241-260 dense_sigmoid_batch_5d_6-2_bias: 76 s
+18:27 5/13  alpha 2 members 201-220 phykan_q_5d_0_f4_gain30_bias: 64 s
+18:28 6/13  alpha 2 members 201-220 phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias: 93 s
+18:29 7/13  alpha 2 members 221-240 phykan_q_5d_0_f4_gain30_bias: 65 s
+18:31 8/13  alpha 2 members 221-240 phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias: 96 s
+18:32 9/13  alpha 2 members 241-260 phykan_q_5d_0_f4_gain30_bias: 69 s
+18:33 10/13  alpha 2 members 241-260 phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias: 95 s
+18:35 11/13  alpha 1 members 201-220 phykan_q_5d_0_f4_gain30_bias: 68 s
+18:36 12/13  alpha 1 members 221-240 phykan_q_5d_0_f4_gain30_bias: 72 s
+18:37 13/13  alpha 1 members 241-260 phykan_q_5d_0_f4_gain30_bias: 72 s

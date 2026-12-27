@@ -1,0 +1,171 @@
+alpha	phykan	opponent	architecture	budget	error_divided_by_phykan	low95	high95	phykan_better_on	members	p_holm	p_holm_wilcoxon
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	500	14.84	12.83	17.05	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	500	3.525	3.126	3.977	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	500	3.705	3.296	4.158	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	500	3.007	2.684	3.371	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	500	23.49	21.13	26.07	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	500	22.19	18.7	26.41	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	500	24.36	21.35	27.76	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	500	5.789	5.325	6.299	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	500	6.084	5.593	6.612	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	500	4.938	4.566	5.339	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	500	38.58	35.87	41.68	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	500	36.43	32.47	40.9	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	500	37.93	32.66	43.9	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	500	9.014	8.174	9.908	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	500	9.473	8.644	10.35	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	500	7.688	7.047	8.381	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	500	60.06	54.69	65.53	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	500	56.73	49.65	64.9	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	1000	16.67	14.6	18.91	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	1000	5.074	4.521	5.682	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	1000	4.891	4.38	5.469	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	1000	4.454	3.929	5.031	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	1000	33.31	29.69	37.4	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	1000	30.67	26.34	35.62	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	1000	22.94	19.97	26.3	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	1000	6.984	6.34	7.703	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	1000	6.732	6.117	7.43	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	1000	6.131	5.543	6.792	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	1000	45.85	41.88	50.3	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	1000	42.22	36.95	48.48	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	1000	23.53	20.63	26.73	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	1000	7.162	6.545	7.839	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	1000	6.904	6.319	7.532	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	1000	6.287	5.722	6.914	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	1000	47.02	43.17	51.15	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	1000	43.29	38.25	49.32	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	2000	12.93	11.4	14.67	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	2000	6.825	6.064	7.675	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	2000	6.598	5.868	7.407	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	2000	6.509	5.727	7.386	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	2000	44.26	39.09	50.25	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	2000	45.17	38.33	53.35	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	2000	13.37	11.87	14.99	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	2000	7.053	6.352	7.833	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	2000	6.818	6.135	7.577	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	2000	6.726	6.011	7.541	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	2000	45.74	41.42	50.51	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	2000	46.67	41.05	53.07	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	2000	11.82	10.45	13.27	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	2000	6.236	5.6	6.929	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	2000	6.028	5.373	6.741	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	2000	5.947	5.294	6.664	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	2000	40.44	36.5	44.53	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	2000	41.27	36.28	46.78	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	5000	7.212	6.238	8.336	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	5000	6.447	5.676	7.319	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	5000	6.862	6.034	7.775	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	5000	9.248	7.923	10.8	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	5000	60.64	52.63	69.77	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	5000	63.29	53.54	74.56	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	5000	4.977	4.413	5.601	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	5000	4.45	3.853	5.126	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	5000	4.736	4.078	5.504	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	5000	6.383	5.474	7.483	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	5000	41.85	36.67	47.64	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	5000	43.68	37.41	50.84	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	5000	5	4.495	5.555	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	5000	4.469	3.972	5.008	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	5000	4.757	4.212	5.348	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	5000	6.411	5.638	7.352	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	5000	42.04	37.11	47.37	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	5000	43.87	37.73	50.87	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	10000	5.248	4.528	6.074	59	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	10000	6.581	5.695	7.575	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	10000	6.798	5.898	7.806	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	10000	13.24	11.39	15.34	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	10000	84.51	72.4	97.87	60	60	0.00018	2.9e-10
+4	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	10000	80.7	67.96	95.13	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	10000	2.578	2.256	2.934	57	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	10000	3.233	2.807	3.722	59	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	10000	3.339	2.874	3.869	58	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	10000	6.503	5.606	7.565	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	10000	41.51	36.11	47.84	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	10000	39.64	34.03	46.22	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	10000	2.417	2.146	2.728	59	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 2 hidden layers	additive_sigmoid_5d_3_neuron_2-3_bias	10000	3.031	2.682	3.428	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_5d_3_neuron_5_bias	10000	3.131	2.764	3.551	59	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid, 1 hidden layer	additive_sigmoid_batch_5d_2_neuron_5_bias	10000	6.096	5.325	6.996	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	10000	38.92	34.05	44.44	60	60	0.00018	2.9e-10
+4	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid, 2 hidden layers	dense_sigmoid_batch_5d_6-2_bias	10000	37.16	32.11	42.91	60	60	0.00018	2.9e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	500	2.079	1.866	2.318	59	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	500	3.974	3.6	4.404	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	500	9.21	8.304	10.23	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	500	4.591	4.196	5.041	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	500	1.954	1.782	2.141	58	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	500	3.733	3.45	4.049	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	500	8.653	7.896	9.496	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	500	4.313	3.984	4.69	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	500	2.005	1.824	2.205	59	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	500	3.832	3.529	4.17	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	500	8.882	8.096	9.75	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	500	4.428	4.092	4.815	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	1000	2.085	1.91	2.28	59	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	1000	3.54	3.254	3.861	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	1000	8.276	7.443	9.249	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	1000	5.53	5.028	6.072	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	1000	1.526	1.417	1.643	54	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	1000	2.591	2.427	2.78	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	1000	6.058	5.535	6.662	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	1000	4.048	3.718	4.418	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	1000	1.53	1.414	1.651	56	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	1000	2.597	2.432	2.784	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	1000	6.072	5.577	6.642	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	1000	4.057	3.732	4.427	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	2000	2.193	1.99	2.428	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	2000	3.404	3.14	3.697	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	2000	7.761	7.126	8.441	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	2000	6.614	6.027	7.248	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	2000	1.332	1.225	1.453	47	60	0.00012	4.6e-07
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	2000	2.067	1.94	2.206	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	2000	4.714	4.381	5.089	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	2000	4.017	3.707	4.363	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	2000	1.325	1.218	1.444	48	60	0.00012	4.6e-07
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	2000	2.057	1.933	2.194	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	2000	4.691	4.371	5.055	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	2000	3.998	3.704	4.329	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	5000	2.219	2.024	2.443	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	5000	2.712	2.519	2.917	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	5000	7.774	7.059	8.588	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	5000	7.385	6.708	8.131	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	5000	1.154	1.063	1.253	46	60	0.00122	0.0023
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	5000	1.411	1.33	1.495	57	60	0.00012	2.9e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	5000	4.043	3.721	4.403	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	5000	3.841	3.528	4.189	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	5000	1.16	1.071	1.258	42	60	0.00122	0.0023
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	5000	1.418	1.341	1.499	56	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	5000	4.063	3.75	4.408	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	5000	3.86	3.557	4.187	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	10000	2.394	2.188	2.626	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	10000	2.395	2.222	2.575	59	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	10000	8.159	7.425	8.973	60	60	0.00012	2e-10
+2	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	10000	8.345	7.632	9.123	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	10000	1.108	1.024	1.201	35	60	0.01780	0.028
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	10000	1.108	1.052	1.167	41	60	0.00156	0.0022
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	10000	3.776	3.503	4.088	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1_f3-5_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	10000	3.862	3.572	4.181	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	10000	1.112	1.03	1.204	38	60	0.01780	0.028
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	10000	1.112	1.051	1.177	44	60	0.00192	0.0022
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	10000	3.789	3.509	4.102	60	60	0.00012	2e-10
+2	phykan_normalised_q_5d_1-1_f3-2-3_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	10000	3.876	3.578	4.208	60	60	0.00012	2e-10
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	500	1.785	1.727	1.845	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	500	1.233	1.198	1.267	58	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	500	2.26	2.176	2.347	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	500	1.675	1.624	1.726	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	1000	1.638	1.59	1.689	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	1000	1.267	1.231	1.302	59	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	1000	2.209	2.136	2.283	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	1000	1.873	1.814	1.934	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	2000	1.569	1.519	1.62	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	2000	1.298	1.258	1.339	58	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	2000	2.171	2.1	2.243	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	2000	2.003	1.94	2.067	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	5000	1.388	1.344	1.433	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	5000	1.322	1.278	1.365	57	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	5000	2.12	2.052	2.19	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	5000	2.111	2.045	2.177	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_5d_4_bias	10000	1.245	1.203	1.287	56	60	0.00004	1.1e-10
+1	phykan_q_5d_0_f4_gain30_bias	Additive, sigmoid	additive_sigmoid_batch_5d_3_bias	10000	1.314	1.27	1.357	58	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_5d_9_bias	10000	2.059	1.991	2.128	60	60	0.00004	6.5e-11
+1	phykan_q_5d_0_f4_gain30_bias	Network, sigmoid	dense_sigmoid_batch_5d_8_bias	10000	2.102	2.028	2.178	60	60	0.00004	6.5e-11

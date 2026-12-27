@@ -1,0 +1,5 @@
+cosine, 12 hidden layers, 2 filters per connection
+T = 0.881374, gamma = 0.197081, Adam learning rate = 0.003
+Seed 3101    test MSE for the constant predictor = 0.1118549
+  plain      test MSE = 0.1117151
+  fixed      test MSE = 0.0007741864

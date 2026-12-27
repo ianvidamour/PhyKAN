@@ -37,11 +37,11 @@ PhyKAN_normalisation/
 │   ├── constants.py             the rule's constants (scale 0.19708...)
 │   ├── seeds.py                 every seed, from one root number (numpy SeedSequence)
 │   ├── selection.py             the method's settings and the rate choice (lexicographic order, tie test)
-│   ├── stats.py                 exact McNemar test, Holm correction, Wilson intervals
+│   ├── stats.py                 exact McNemar test, sign-flip test, Holm correction, Wilson intervals
 │   ├── ppo.py                   PPO in plain PyTorch (reference)
 │   ├── fast_trainer/            the same PPO compiled in C++ (trainer.cpp, bridge.py, build.sh)
 │   └── figkit/                  figure kit, copied unchanged (see SOURCE.txt)
-└── cartpole/                    experiment: CartPole with PPO, PhyKAN against SiLU and ReLU
+├── cartpole/                    experiment: CartPole with PPO, PhyKAN against SiLU and ReLU
     ├── cartpole.py, cartpole.hpp    the task (Python, and C++ for the fast trainer)
     ├── setups.py                the named setups, results folders, building and saving a network
     ├── run_budget.py            the method: per budget, choose the learning rate, then train and test new networks
@@ -55,7 +55,14 @@ PhyKAN_normalisation/
         │       (each rate choice in choice.json; the trained networks, .npz, are not in git)
         └── budget_protocol2/    record: the results with the validation and test sets that every repeat
                                  shared before 26 December 2026
+├── fourier/                     experiment: small PhyKANs (61 parameters) on smooth, less smooth and not smooth
+│                                functions, against additive and standard networks; its own README.md and METHODOLOGY.md
+│   └── obsolete/                earlier Fourier work: on disk only, not in git
+└── regression/                  experiment: training a deep PhyKAN with the normalisation rule; report PhyKAN_short.pdf
 ```
+
+**One standard for the PhyKAN.** `common/phykan.py` holds the values of the paper (arXiv:2606.23742, section 4.2):
+inputs encoded as 10^(3.65 + 1.5 x), corners 10^(3.65 + 1.9 σ), gains in [−1.5, 1.5]. All three studies use it.
 
 ## Running
 
@@ -74,8 +81,29 @@ python cartpole/run_budget.py --repeat 1 --budgets 0 50000 100000 150000 200000 
 python cartpole/run_budget.py --repeat 1 --setups small
 ```
 
+**Using more of your computer.** `--workers n` trains n networks at the same time, one per processor core (default 4).
+Results do not depend on it; only the time does. Use about as many as your fast cores: on a Mac,
+`sysctl -n hw.perflevel0.physicalcpu` prints that number (12 on an M3 Max); on Linux, `nproc` prints all cores. For example:
+
+```
+python cartpole/run_budget.py --repeat 1 --workers 12
+```
+
 An interrupted run resumes. Run again over stored results, it recomputes every rate choice from the stored
 networks and trains nothing. Every network is stored as a `.npz` file; these files are not in git.
+
+**The PhyKAN with the Q filter.** The same network as "PhyKAN fixed" (19 parameters), with the Q filter of
+`common/phykan.py` on every edge: a centre and a trained sharpness Q instead of two corners. It starts as the same function,
+shares its seeds (so the two are paired), and `cartpole/checks/agreement.py` checks it like the other setups. To run
+all six repeats on a machine with many cores, for example in the cloud, give the number of networks to train at once:
+
+```
+sh cartpole/run_cloud.sh 32
+```
+
+It builds the trainer, runs the agreement check, then `run_budget.py --setups q` for every budget and repeat; it can be
+stopped and started again. Copy `cartpole/results/budget_protocol2_repeat_sets/networks/` back to combine its networks
+with the other setups.
 
 The figure:
 
