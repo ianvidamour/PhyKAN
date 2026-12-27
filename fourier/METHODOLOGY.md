@@ -58,12 +58,12 @@ Agreed on 27 December 2026; the Q filter was added the same day. The 29 architec
 
 **The values of the paper.** As in the paper (arXiv:2606.23742, section 4.2, Eqs. 3, 6, 7 and 22), an input x is sent as the frequency 10^(3.65 + 1.5 x), the corners are 10^(3.65 + 1.9 σ), and the gains of the filters before a hidden node lie in ±1.5; the values are shared by the repository (`common/phykan.py`). Until 27 December 2026 this study used those of Ian's later Fourier scripts (`Review_Responses/Smoothness_Checks`: 10^(3.65 + 1.9 x) and gains ±1), which he tuned for the hardware; the six PhyKANs were then run again with the paper's values, and the other networks did not change.
 
-**The two filters.** Both have 3 trained parameters, so the PhyKANs have the same size with either.
+**The two filters.** Both have 3 trained parameters, so the PhyKANs have the same size with either. The [shared derivation](../common/FILTER_PARAMETERISATION.md) gives the change of parameters and proves the original bound on sharpness.
 
 - *Corner filter:* g f l / √((h² + f²)(l² + f²)), with a gain g, a low corner l and a high corner h.
 - *Q filter:* A / √(1 + Q²(f/f_c − f_c/f)²), with a gain A, a centre f_c and a sharpness Q between 0.1 and 10. The sharpness is trained for each filter.
 
-The corner filter with both corners at f_c is the Q filter with Q = 0.5 and half the gain. The Q filter therefore starts at Q = 0.5 with half the gain of the corner filter, and both kinds start as the same function (within 1%); only training differs.
+When both cutoffs equal $f_c$, the corner filter is exactly the Q filter with $Q=0.5$ and half the gain. The small independent perturbations applied to the cutoffs make this match approximate at initialisation. Training changes both the parameters that the optimiser adjusts and the range of attainable responses.
 
 **Normalisation.** For additive and standard units, the fixed variant centres the weighted input and divides by the square root of its variance plus 10⁻⁵, then adds a trained bias. The batch variant also learns a scale per unit before adding the bias. It uses fewer units to keep the parameter count comparable. Validation and test predictions use training-set statistics.
 
@@ -77,7 +77,7 @@ The PhyKANs with hidden layers and the additive networks with units after a sum 
 - **Optimiser:** Adam (0.9, 0.999, 10⁻⁸), with a learning rate that stays constant during training.
 - **Budget.** The main limits are 500, 1,000, 2,000, 5,000 and 10,000 iterations. Each limit applies to a single fit. It excludes the cost of architecture selection and learning-rate tuning.
 - **Weights that are kept:** every 100 iterations the validation error is measured. The network keeps the weights with the lowest validation error so far, and that lowest value is its validation error.
-- **Initialisation.** PhyKAN starts both raw corner parameters near the same evenly spaced grid on [−1, 1], with independent uniform perturbations of up to 0.005. The Q filter starts from the same values: its centre is the shared corner, Q = 0.5 and the gain is halved. The code divides the random raw gains of the output filters by 30 before applying the gain transformation. Additive and standard networks use the default PyTorch linear-layer initialisation. Trained scales start at 1 and the final output bias at 0. These choices give different initial responses. Matching parameter counts alone cannot separate the effects of filter shape and initialisation.
+- **Initialisation.** PhyKAN starts both raw corner parameters near the same evenly spaced grid on [−1, 1], with independent uniform perturbations of up to 0.005. The Q filter starts with its centre at the low-pass cutoff, Q = 0.5 and half the original filter gain. The code divides the random raw gains of the output filters by 30 before applying the gain transformation. Additive and standard networks use the default PyTorch linear-layer initialisation. Trained scales start at 1 and the final output bias at 0. These choices give different initial responses. Matching parameter counts alone cannot separate the effects of filter shape and initialisation.
 
 ## 5. Stage one: pick the architecture
 

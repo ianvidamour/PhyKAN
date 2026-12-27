@@ -1,5 +1,7 @@
 # Training a deep PhyKAN
 
+The reported experiments train the original filter's gain and two cutoff frequencies. The [shared derivation](../common/FILTER_PARAMETERISATION.md) shows how these determine amplitude, centre frequency and sharpness and describes the alternative Q filter.
+
 The five-page report is PhyKAN_short.pdf. All paths here are relative to this folder, `regression/` of the repository.
 
 ## Run the example

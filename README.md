@@ -10,6 +10,12 @@ set up the seeds and the statistical tests, ran all the simulations, and drafted
 
 The shared code is in `common/`. Each experiment has its own folder, which holds its code, its results and its report.
 
+## PhyKAN filters
+
+The [shared derivation](common/FILTER_PARAMETERISATION.md) shows how the original gain and two cutoff frequencies
+determine the peak amplitude, centre frequency and sharpness. The Q filter learns these three quantities independently.
+The figure shows why the original cascade is limited to $Q\leq 0.5$ and how the extension permits narrower peaks.
+
 ## CartPole: reliability per training budget
 
 ![PhyKAN against SiLU, six repeats pooled](cartpole/figures/figure_protocol2/outputs/figure_protocol2.png)
@@ -31,6 +37,7 @@ The method, with its diagram: [`cartpole/methods/methods.pdf`](cartpole/methods/
 PhyKAN_normalisation/
 ├── common/                      shared by every experiment
 │   ├── phykan.py                PhyKAN: band-pass filter edges, sigmoid node
+│   ├── FILTER_PARAMETERISATION.md    Derivation of the Q filter and the original sharpness bound
 │   ├── mlp.py                   MLP: linear layers, activation silu or relu
 │   ├── network.py               the network frame for both (shape, normalisation, output)
 │   ├── normalisation.py         fixed / batchnorm / none, one class
