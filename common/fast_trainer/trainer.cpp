@@ -69,40 +69,42 @@ Stats moments(const double *v, int n, int stride) {
 // One band-pass filter: gain * |high-pass| * |low-pass| at frequency nu.
 // low, l2: low-pass corner and its square; h2: square of the high-pass corner;
 // dg, dlogl, dlogh: derivatives of gain, log low corner and log high corner by the raw parameters.
-// The Q filter (q true): gain / sqrt(1 + Q^2 D^2), x = nu / c, D = x - 1/x, P = x + 1/x; here low is the centre c,
-// h2 is Q^2, and dlogl, dlogh are the derivatives of log c and log Q. dr/dlog c = r Q^2 D P / (1 + Q^2 D^2),
-// dr/dlog Q = -r Q^2 D^2 / (1 + Q^2 D^2), dr/dlog nu = -dr/dlog c.
 struct Filter {
     double gain, low, h2, l2, dg, dlogl, dlogh;
-    bool q = false;
-    void load(const double *p, double limit, bool q_filter = false) {    // limit: the physical gain ranges over +-limit
+    void load(const double *p, double limit) {    // limit: the physical gain ranges over +-limit
         double g = logistic(2 * p[0]), l = logistic(2 * p[1]), h = logistic(2 * p[2]);
-        q = q_filter;
-        if (q) {                                  // centre 10^(3.65 + 1.9 l), Q = 10^(-1 + 2 h)
-            gain = 2 * limit * (g - .5); low = exp(ln10 * (3.65 + 1.9 * l)); h2 = sq(exp(ln10 * (-1 + 2 * h))); l2 = 0;
-            dg = 4 * limit * g * (1 - g); dlogl = 3.8 * ln10 * l * (1 - l); dlogh = 4 * ln10 * h * (1 - h);
-            return;
-        }
         gain = 2 * limit * (g - .5); low = exp(ln10 * (3.65 + 1.9 * l)); l2 = low * low;
         h2 = sq(exp(ln10 * (3.65 + 1.9 * h)));
         dg = 4 * limit * g * (1 - g); dlogl = 3.8 * ln10 * l * (1 - l); dlogh = 3.8 * ln10 * h * (1 - h);
     }
-    double value(double nu) const {
-        if (q) { const double x = nu / low, D = x - 1 / x; return gain / sqrt(1 + h2 * D * D); }
-        return gain * low * nu / sqrt((nu * nu + h2) * (nu * nu + l2));
-    }
+    double value(double nu) const { return gain * low * nu / sqrt((nu * nu + h2) * (nu * nu + l2)); }
     // Adds the raw-parameter gradient to d[0..2]; returns d value / d nu times dz.
     double backward(double nu, double dz, double *d) const {
-        if (q) {
-            const double x = nu / low, D = x - 1 / x, P = x + 1 / x, S = 1 / (1 + h2 * D * D), base = dz * sqrt(S);
-            const double t = gain * base * h2 * D * S;           // dz times gain times r Q^2 D / (1 + Q^2 D^2)
-            d[0] += base * dg; d[1] += t * P * dlogl; d[2] -= t * D * dlogh;
-            return -t * P / nu;
-        }
         const double xx = nu * nu, a = h2 / (xx + h2), b = xx / (xx + l2);
         const double base = dz * low * nu / sqrt((xx + h2) * (xx + l2));
         d[0] += base * dg; d[1] += base * gain * b * dlogl; d[2] -= base * gain * a * dlogh;
         return base * gain * (a - b) / nu;
+    }
+};
+
+// The Q filter (common/phykan.py): gain / sqrt(1 + Q^2 D^2), x = nu / c, D = x - 1/x, P = x + 1/x, with the centre
+// c = 10^(3.65 + 1.9 l) and the sharpness Q = 10^(-1 + 2 h). dlogc, dlogq: derivatives of log c and log Q by the raw
+// parameters. dr/dlog c = r Q^2 D P / (1 + Q^2 D^2), dr/dlog Q = -r Q^2 D^2 / (1 + Q^2 D^2), dr/dlog nu = -dr/dlog c.
+// A struct of its own, so that the code of the corner filter, and its rounding, stay as they were.
+struct QFilter {
+    double gain, centre, q2, dg, dlogc, dlogq;
+    void load(const double *p, double limit) {    // limit: the physical gain ranges over +-limit
+        double g = logistic(2 * p[0]), l = logistic(2 * p[1]), h = logistic(2 * p[2]);
+        gain = 2 * limit * (g - .5); centre = exp(ln10 * (3.65 + 1.9 * l)); q2 = sq(exp(ln10 * (-1 + 2 * h)));
+        dg = 4 * limit * g * (1 - g); dlogc = 3.8 * ln10 * l * (1 - l); dlogq = 4 * ln10 * h * (1 - h);
+    }
+    double value(double nu) const { const double x = nu / centre, D = x - 1 / x; return gain / sqrt(1 + q2 * D * D); }
+    // Adds the raw-parameter gradient to d[0..2]; returns d value / d nu times dz.
+    double backward(double nu, double dz, double *d) const {
+        const double x = nu / centre, D = x - 1 / x, P = x + 1 / x, S = 1 / (1 + q2 * D * D), base = dz * sqrt(S);
+        const double t = gain * base * q2 * D * S;               // dz times gain times r Q^2 D / (1 + Q^2 D^2)
+        d[0] += base * dg; d[1] += t * P * dlogc; d[2] -= t * D * dlogq;
+        return -t * P / nu;
     }
 };
 
@@ -141,13 +143,14 @@ struct Actor {
     vector<int> layer_start, norm_start;  // where each layer's and each normalisation's parameters start in p
     int output_bias_at;                   // where the PhyKAN output bias is (0: it is the first parameter)
     vector<vector<Filter>> f;             // PhyKAN filters per layer, [in][out][K]
+    vector<vector<QFilter>> fq;           // the same with the Q filter (spec[9] = 1)
     // Workspace per hidden layer, [state][unit]; a[0] holds the conditioned inputs.
     // a: activities, z: sums, standardised: (z - mu) / sqrt(var + eps), slope: d activity / d u,
     // d: gradients during backward.
     vector<vector<double>> a, z, standardised, slope, d;
     vector<vector<Stats>> batch;          // batch moments per hidden layer
     Actor(const Spec &s, const double *params, int nmax) : sp(s), p(params), L(s.depth),
-        layer_start(L + 1), norm_start(L), f(L + 1), a(L + 1), z(L), standardised(L), slope(L), d(L + 1), batch(L) {
+        layer_start(L + 1), norm_start(L), f(L + 1), fq(L + 1), a(L + 1), z(L), standardised(L), slope(L), d(L + 1), batch(L) {
         output_bias_at = 0;
         int o = sp.phykan() && sp.output_bias ? 1 : 0;
         for (int l = 0; l < L; l++) { layer_start[l] = o; o += sp.layer_size(l, sp.hidden_bias); }
@@ -155,8 +158,15 @@ struct Actor {
         layer_start[L] = o;
         if (sp.phykan())
             for (int l = 0; l <= L; l++) {
-                f[l].resize(sp.sizes[l] * sp.sizes[l + 1] * sp.filters);
-                for (size_t i = 0; i < f[l].size(); i++) f[l][i].load(p + layer_start[l] + 3 * i, l == L ? sp.out_limit : 1.5, sp.q_filter != 0);
+                const size_t count = sp.sizes[l] * sp.sizes[l + 1] * sp.filters;
+                const double limit = l == L ? sp.out_limit : 1.5;
+                if (sp.q_filter) {
+                    fq[l].resize(count);
+                    for (size_t i = 0; i < count; i++) fq[l][i].load(p + layer_start[l] + 3 * i, limit);
+                } else {
+                    f[l].resize(count);
+                    for (size_t i = 0; i < count; i++) f[l][i].load(p + layer_start[l] + 3 * i, limit);
+                }
             }
         for (int l = 0; l <= L; l++) { a[l].resize(nmax * sp.sizes[l]); d[l].resize(nmax * sp.sizes[l]); }
         for (int l = 0; l < L; l++) {
@@ -179,7 +189,9 @@ struct Actor {
                 for (int i = 0; i < in; i++) {
                     if (sp.phykan()) {
                         double edge = 0;
-                        for (int k = 0; k < K; k++) edge += f[l][(i * w + j) * K + k].value(act[s * in + i]);
+                        for (int k = 0; k < K; k++)
+                            edge += sp.q_filter ? fq[l][(i * w + j) * K + k].value(act[s * in + i])
+                                                : f[l][(i * w + j) * K + k].value(act[s * in + i]);
                         v += edge;
                     } else v += p[layer_start[l] + j * in + i] * act[s * in + i];
                 }
@@ -272,7 +284,8 @@ struct Actor {
                             double back = 0;
                             for (int k = 0; k < K; k++) {
                                 const int idx = (i * w + j) * K + k;
-                                back += f[l][idx].backward(x, dj, g + layer_start[l] + 3 * idx);
+                                back += sp.q_filter ? fq[l][idx].backward(x, dj, g + layer_start[l] + 3 * idx)
+                                                    : f[l][idx].backward(x, dj, g + layer_start[l] + 3 * idx);
                             }
                             if (dprev) dprev[s * in + i] += back;
                         } else {
