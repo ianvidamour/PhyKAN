@@ -24,7 +24,7 @@ def tidy(ax, axis="y"):
     ax.tick_params(colors=ps["tick_color"], pad=ps["tick_pad"])
 
 
-# figure_budget: the four setups run to 450 final networks, by label (cartpole/setups.py).
+# The setups compared, by label (cartpole/setups.py).
 # PhyKAN teal; the three SiLU setups told apart by marker, fill and line (black, grey, black dotted).
 BUDGET = {
     "PhyKAN fixed": dict(label="PhyKAN 19, fixed rule (0.197)", color=PHYKAN, marker="o", ls="-", filled=True),
@@ -37,6 +37,9 @@ BUDGET = {
     "ReLU fixed 1": dict(label="ReLU 19, fixed scale 1", color=SILU_2, marker="D", ls="--", filled=False),
     "ReLU BN": dict(label="ReLU 23, batch norm. from 1", color=SILU, marker="^", ls=":", filled=False),
 }
+
+SHIFT_K = {"PhyKAN fixed": 0, "SiLU none": -5, "SiLU fixed 1": 5, "SiLU BN": 10,
+           "ReLU none": -5, "ReLU fixed 1": 5, "ReLU BN": 10}   # x offsets (k steps): error bars apart
 
 
 def budget_kw(name):

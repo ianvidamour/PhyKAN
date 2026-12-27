@@ -1,16 +1,16 @@
-"""Learning-rate selection and the settings of the method (cartpole/METHODOLOGY.md).
+"""Learning-rate selection and the settings of the method (cartpole/methods/methods.tex).
 
-For each training budget: 25 new networks per rate; each is tested from the same TEST_STARTS starts.
-The rate with the largest share of networks that never drop wins; a tie goes to the higher mean score
-PENALTY ** drops (exponential decay with the number of drops), and a further tie to the smaller rate
-(rule adopted 23 December 2026; before, the mean score alone decided). Then new networks are trained at
-the chosen rate and tested for longer.
+The method (cartpole/run_budget.py). For each training budget, 25 new networks per rate are trained and tested
+on the repeat's validation set (SET_STARTS starts, each repeat its own set, common/seeds.py, TEST_MASTER), for
+PICK_TEST_STEPS steps (50 s). The rate is chosen by a lexicographic order of the networks' drop counts
+(choose_lexicographic(), rule of 27 December 2026): the most networks with no drop wins; if tied, the most with
+exactly one drop; then exactly two; and so on. Rates still tied are told apart by testing their same networks
+from the same validation starts for FINAL_TEST_STEPS steps (100 s), and the order is applied again; a tie that
+remains goes to the smaller rate. Then new networks are trained at the chosen rate and tested on the test set.
+Every output layer starts at OUTPUT_SCALE times its usual start, and while the chosen rate is at an edge of the
+rates tried, the next rate beyond it is tried (neighbour()), with no limit.
 
-Protocol 2 (24 December 2026; cartpole/run_budget.py): the picking networks are tested on a validation set
-and the final networks on a separate test set, SET_STARTS starts each; each repeat has its own two sets,
-the same for every network of that repeat (common/seeds.py, TEST_MASTER; per repeat since 26 December 2026); every output layer starts at OUTPUT_SCALE times its usual start; and while
-the chosen rate is at an edge of the rates tried, the next rate beyond it is tried (neighbour()), with no
-limit. Protocol 1 (the stored results in results/budget) is reproduced by git tag seven-budgets.
+Protocol 1, which chose by a mean score 0.9 ** drops, is in the git history (commit 34e284f).
 """
 import numpy as np
 
@@ -21,12 +21,11 @@ BUDGETS = [50_000, 100_000, 150_000, 200_000, 250_000, 300_000, 350_000]
 EARLY_BUDGETS = [0, 10_000, 25_000]   # added 26 December 2026: where the curves start; 0 = untrained, no rate picked
 TUNING_NETWORKS = 25           # new networks per rate, for picking the rate
 TEST_NETWORKS = 450            # new networks at the chosen rate, for measuring
-TEST_STARTS = 100
+TEST_STARTS = 100              # starts per repeat of the earlier protocol: the sets stay apart from them
 PICK_TEST_STEPS = 500          # test episode cap when picking the rate (500 steps = 50 s simulated)
 FINAL_TEST_STEPS = 1000        # test episode cap for the final networks (100 s; training episodes stay at 500)
-PENALTY = 0.9                  # P: score = P ** drops, so every drop multiplies the score by P
-SET_STARTS = 500               # protocol 2: starts in the validation set and in the test set
-OUTPUT_SCALE = 0.01            # protocol 2: the output layer starts at 0.01 times its usual start
+SET_STARTS = 500               # starts in the validation set and in the test set
+OUTPUT_SCALE = 0.01            # the output layer starts at 0.01 times its usual start
 
 
 def neighbour(rate, direction):
@@ -50,7 +49,7 @@ def budget_index(budget):
 
 def rate_index(rate):
     """The rate's place in a network's address (common/seeds.py): 0-5 the rates of RATES, 6 HIGHER_RATE,
-    7 LOWER_RATE (as in protocol 1), then 8, 10, 12, ... the rates further above and 9, 11, 13, ... further below."""
+    7 LOWER_RATE, then 8, 10, 12, ... the rates further above and 9, 11, 13, ... further below."""
     known = RATES + [HIGHER_RATE, LOWER_RATE]
     for i, r in enumerate(known):
         if abs(rate - r) < 1e-12 * r:
@@ -65,34 +64,27 @@ def rate_index(rate):
         assert step < 40, rate
 
 
-def drop_score(lengths, test_steps):
-    """lengths: test episode length from each start. 0 drops = 1, 1 drop = 0.9, 10 drops = 0.35."""
-    drops = int((np.asarray(lengths) < test_steps).sum())
-    return float(PENALTY ** drops)
+def drops(lengths, test_steps):
+    """Number of starts from which the pole fell before test_steps (lengths: episode length from each start)."""
+    return int((np.asarray(lengths) < test_steps).sum())
 
 
-def summary(scores):
-    """Share of networks that never drop (score 1), and the mean, standard deviation (n - 1), standard error
-    and count of network scores."""
-    x = np.asarray(scores, dtype=float)
-    sd = float(x.std(ddof=1)) if len(x) > 1 else 0.0
-    return dict(never_drop=float((x == 1.0).mean()), mean=float(x.mean()), sd=sd, se=sd / np.sqrt(len(x)),
-                n=len(x))
+def lexicographic_best(drops_by_rate):
+    """{rate: drop count of each network} -> the rates that come first, smallest first. Order: the most networks
+    with 0 drops; if equal, the most with exactly 1 drop; then exactly 2; and so on. Comparing the drop counts
+    sorted from smallest to largest gives this order: at the first place where two sorted lists differ, the
+    smaller value belongs to the rate with more networks at that number of drops."""
+    key = {rate: sorted(d) for rate, d in drops_by_rate.items()}
+    best = min(key.values())
+    return sorted(rate for rate in key if key[rate] == best)
 
 
-def choose(scores_by_rate):
-    """{rate: network scores} -> (chosen rate, {rate: summary}). The largest share of networks that never
-    drop wins; a tie goes to the higher mean score, and a further tie to the smaller rate."""
-    report = {}
-    for rate in sorted(scores_by_rate):
-        report[rate] = summary(scores_by_rate[rate])
-    chosen = None
-    for rate in report:                      # from the smallest rate up, so a full tie keeps the smaller rate
-        if chosen is None or rank(report[rate]) > rank(report[chosen]):
-            chosen = rate
-    return chosen, report
-
-
-def rank(s):
-    """What decides between two rates: first the share that never drops, then the mean score."""
-    return (s["never_drop"], s["mean"])
+def choose_lexicographic(short, longer):
+    """short: {rate: drop counts in the 50 s validation test}. longer: function giving, for a list
+    of tied rates, {rate: drop counts of the same networks from the same starts in a 100 s test}.
+    Returns (chosen rate, rates tied at 50 s, rates still tied at 100 s or None if there was no tie)."""
+    tied = lexicographic_best(short)
+    if len(tied) == 1:
+        return tied[0], tied, None
+    still = lexicographic_best(longer(tied))
+    return still[0], tied, still

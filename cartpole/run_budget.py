@@ -1,26 +1,26 @@
-"""The method, protocol 2 (common/selection.py): for each training budget, pick a learning rate per setup,
-then train new networks at the chosen rate and test them.
-
-Protocol 2 (24 December 2026), what changed from protocol 1 (cartpole/METHODOLOGY.md; its stored results in
-results/budget are reproduced by git tag seven-budgets):
+"""The method (common/selection.py, cartpole/methods/methods.tex): for each training budget, pick a learning rate
+per setup, then train new networks at the chosen rate and test them.
   - every output layer starts at OUTPUT_SCALE = 0.01 times its usual start (common/network.py);
-  - picking networks are tested on the validation set, final networks on the test set: SET_STARTS = 500
-    starts each, from TEST_MASTER (common/seeds.py). Each repeat has its own two sets, the same for every
-    setup, budget and network of that repeat (26 December 2026; results in results/budget_protocol2_repeat_sets).
-    No start appears in two sets, among the protocol-1 test starts, or in the two sets that every repeat shared
-    before 26 December 2026 (their results, kept as a record in results/budget_protocol2, are reproduced by
-    this script at commit 6f26a57 with --shared-sets);
+  - 25 picking networks per rate are tested on the validation set, the final networks on the test set:
+    SET_STARTS = 500 starts each, from TEST_MASTER (common/seeds.py). Each repeat has its own two sets, the same
+    for every setup, budget and network of that repeat. No start appears in two sets, among the earlier test
+    starts (test_starts()), or in the two sets that every repeat shared before 26 December 2026 (shared_sets());
+  - the rate is chosen by a lexicographic order of the picking networks' drop counts: the most networks with no
+    drop, then the most with exactly one drop, and so on; rates still tied are told apart by testing the same
+    networks from the same validation starts for the final test length (100 s), then the smaller rate
+    (choose_lexicographic());
   - while the chosen rate is at an edge of the rates tried, the next rate beyond it is tried, with no limit;
-  - the faster trainer (common/fast_trainer).
-Training seeds are those of protocol 1 (same addresses), so each network differs from its protocol-1
-counterpart only by the start of its output layer and the trainer's rounding.
+  - a setup none of whose picking networks balances the pole from any validation start has learned nothing at
+    that budget, and gets no final networks there.
+Earlier versions of the method (protocol 1, and protocol 2 with shared sets or the mean score 0.9 ** drops) are in
+the git history.
 
     python cartpole/run_budget.py --repeat 1                    # every budget, the seven main setups
     python cartpole/run_budget.py --repeat 1 --budgets 50000
     python cartpole/run_budget.py --repeat 1 --budgets 0 10000 25000   # the early budgets (0 = untrained)
     python cartpole/run_budget.py --repeat 1 --angle-limit 30 --start-range 0.2   # harder task
 
-The commands that made the stored results are in cartpole/METHODOLOGY.md, section 11.
+The commands that made the stored results are in README.md, "Running".
 
 --angle-limit       degrees the pole may lean before the episode fails (default 12, the standard task)
 --start-range       every state variable starts uniform in [-r, r], for training and test (default 0.05)
@@ -40,7 +40,8 @@ and test sets.
 An interrupted run resumes: a network whose file exists is not trained again.
 
 Results: results/budget_protocol2_repeat_sets/networks/repeat_<n>/<task>/<network>/<normalisation>_<value>/<shape>/budget_<steps>/
-         tuning/lr<rate>/net<k>.npz, test/lr<rate>/net<k>.npz, choice.json
+         tuning/lr<rate>/net<k>.npz, test/lr<rate>/net<k>.npz, choice.json,
+         tie_test/lr<rate>/net<k>.npz (the picking networks of tied rates, tested for 100 s)
 """
 import argparse
 import json
@@ -59,9 +60,9 @@ sys.path.insert(0, str(HERE.parent))
 from cartpole import setups as su                              # noqa: E402
 from cartpole.cartpole import Task, STANDARD_START             # noqa: E402
 from common import seeds                                       # noqa: E402
-from common.selection import (PENALTY, RATES, BUDGETS, EARLY_BUDGETS, budget_index, TUNING_NETWORKS, TEST_NETWORKS, TEST_STARTS,  # noqa: E402
+from common.selection import (RATES, BUDGETS, EARLY_BUDGETS, budget_index, TUNING_NETWORKS, TEST_NETWORKS, TEST_STARTS,  # noqa: E402
                               PICK_TEST_STEPS, FINAL_TEST_STEPS, SET_STARTS, OUTPUT_SCALE,
-                              drop_score, summary, choose, neighbour, rate_index)
+                              drops, choose_lexicographic, neighbour, rate_index)
 
 
 def test_seed(repeat):
@@ -69,8 +70,8 @@ def test_seed(repeat):
 
 
 def test_starts(repeat, angle=12.0, start_range=STANDARD_START):
-    """Protocol 1: the TEST_STARTS starting positions of a repeat (uniform in [-start_range, start_range],
-    like training). Protocol 2 uses evaluation_starts(); these are kept to make its sets disjoint from them."""
+    """The TEST_STARTS starting positions of a repeat used by the earlier protocol (uniform in
+    [-start_range, start_range], like training). Not used for testing; kept so that the sets stay apart from them."""
     env = Task(su.radians(angle), start_range).make(test_seed(repeat))
     return np.array([env.reset() for _ in range(TEST_STARTS)], dtype="d")
 
@@ -98,7 +99,7 @@ def draw_sets(seed_of, taken, angle, start_range):
 
 @lru_cache(None)
 def shared_sets(angle=12.0, start_range=STANDARD_START):
-    """The two sets every repeat shared before 26 December 2026, apart from the protocol-1 test starts. No longer used
+    """The two sets every repeat shared before 26 December 2026, apart from the earlier test starts. No longer used
     for testing; kept so that every repeat's own sets stay apart from them (repeat_sets())."""
     taken = {tuple(s) for r in range(1, 7) for s in test_starts(r, angle, start_range)}
     return draw_sets(seeds.shared_set_seed, taken, angle, start_range)
@@ -107,7 +108,7 @@ def shared_sets(angle=12.0, start_range=STANDARD_START):
 @lru_cache(None)
 def repeat_sets(repeat, angle=12.0, start_range=STANDARD_START):
     """Repeat `repeat`'s own two sets, drawn after those of repeats 1 to repeat - 1 and apart from every earlier
-    set: the protocol-1 test starts, the shared sets and the sets of the earlier repeats."""
+    set: the earlier test starts (test_starts()), the shared sets and the sets of the earlier repeats."""
     taken = {tuple(s) for r in range(1, 7) for s in test_starts(r, angle, start_range)}
     for sets in [shared_sets(angle, start_range)] + [repeat_sets(r, angle, start_range) for r in range(1, repeat)]:
         taken |= {tuple(s) for kind in seeds.SET_LABELS for s in sets[kind]}
@@ -124,7 +125,7 @@ def address(repeat, budget, stage, rate=None, k=1):
     the final networks (stage 1) do not depend on the chosen rate."""
     b = budget_index(budget)
     if stage == "tuning":
-        return (seeds.NETWORK, repeat, b, 0, rate_index(rate), k)     # same indices as protocol 1, then 8, 9, ...
+        return (seeds.NETWORK, repeat, b, 0, rate_index(rate), k)
     return (seeds.NETWORK, repeat, b, 1, 0, k)
 
 
@@ -173,26 +174,77 @@ def train_one(job):
                    test_set="validation" if stage == "tuning" else "test", **record, **setup_text)
     lengths = record["lengths"][-1]
     print(f"budget {budget} {stage} {rate:<7g} network {k:4d}  fails {int((lengths < steps).sum()):3d}/{len(lengths)}"
-          f"  score {drop_score(lengths, steps):.3f}  {time.monotonic() - start:.0f} s", flush=True)
+          f"  {time.monotonic() - start:.0f} s", flush=True)
 
 
-def scores(where, stage, rate, networks, steps):
-    """Scores of the stored networks (numbers in `networks`) of one stage and rate, checking each file."""
+def network_drops(where, stage, rate, networks, steps):
+    """Drop counts of the stored networks (numbers in `networks`) of one stage and rate, checking each file."""
     out = []
     for k in networks:
         with np.load(su.run_file(where, stage, rate, k), allow_pickle=False) as d:
             assert int(d["network"]) == k and float(d["rate"]) == rate and int(d["test_steps"]) == steps
             assert d["root"] == str(seeds.ROOT)
-            out.append(drop_score(d["lengths"][-1], steps))
+            out.append(drops(d["lengths"][-1], steps))
     return out
 
 
-def tuning_scores(where, rates, steps):
-    """{rate: scores of its picking networks} for one setup and budget."""
+def tuning_drops(where, rates, steps):
+    """{rate: drop counts of its picking networks} for one setup and budget."""
     result = {}
     for rate in rates:
-        result[rate] = scores(where, "tuning", rate, range(1, TUNING_NETWORKS + 1), steps)
+        result[rate] = network_drops(where, "tuning", rate, range(1, TUNING_NETWORKS + 1), steps)
     return result
+
+
+def tie_test_one(job):
+    """The tie test of one picking network: the stored network is tested again from its repeat's validation
+    starts, for `steps` steps (100 s), and its lengths stored in tie_test/lr<rate>/net<k>.npz. Its stored 50 s
+    lengths are reproduced first, so the network tested is the one that was picked from."""
+    setup, where, rate, k, repeat, steps = job
+    out = su.run_file(where, "tie_test", rate, k)
+    if out.exists():
+        return
+    from common.fast_trainer import bridge
+    src = su.run_file(where, "tuning", rate, k)
+    with np.load(src, allow_pickle=False) as z:
+        arrays = {key: z[key] for key in z.files}
+    assert tuple(arrays["address"]) == address(repeat, int(arrays["budget"]), "tuning", rate, k)
+    task = Task(su.radians(setup["angle_limit"]), setup["start_range"])
+    actor = su.build(setup, 0)                          # only its shape is used
+    stats = arrays["stats"][-1] if "stats" in arrays else None
+    starts = evaluation_starts("tuning", repeat, setup["angle_limit"], setup["start_range"])
+    short = bridge.evaluate(actor, task, arrays["weights"][-1], stats, starts, int(arrays["test_steps"]))
+    if not np.array_equal(short, arrays["lengths"][-1]):
+        raise RuntimeError(f"stored 50 s lengths not reproduced: {src}")
+    lengths = bridge.evaluate(actor, task, arrays["weights"][-1], stats, starts, steps)
+    su.save_record(out, rate=rate, network=k, address=arrays["address"], root=arrays["root"],
+                   budget=arrays["budget"], test_steps=steps, test_set="validation", sets="per repeat",
+                   tested_from=str(src.relative_to(su.RESULTS)), lengths=lengths[None, :])
+
+
+def choose_rate(pool, setup, where, rates, repeat):
+    """The rate chosen among `rates` (common/selection.py, choose_lexicographic()), and its report for
+    choice.json: each rate's share of networks that never drop and their drop counts, and the tie test."""
+    pick_steps, tie_steps = setup["pick_test_steps"], setup["final_test_steps"]
+    short = tuning_drops(where, rates, pick_steps)
+    longer = {}
+
+    def tie_test(tied):
+        jobs = [(setup, where, r, k, repeat, tie_steps) for r in tied for k in range(1, TUNING_NETWORKS + 1)]
+        pool.map(tie_test_one, jobs, chunksize=1)
+        for r in tied:
+            longer[r] = network_drops(where, "tie_test", r, range(1, TUNING_NETWORKS + 1), tie_steps)
+        return {r: longer[r] for r in tied}
+
+    chosen, tied, still = choose_lexicographic(short, tie_test)
+    report = {}
+    for r in sorted(short):
+        report[r] = dict(never_drop=float(np.mean([d == 0 for d in short[r]])), drops=sorted(short[r]))
+    tie = None
+    if still is not None:
+        tie = dict(tied=tied, test_steps=tie_steps, still_tied=still,
+                   drops={r: sorted(longer[r]) for r in sorted(longer)})
+    return chosen, report, tie
 
 
 def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START, pick=PICK_TEST_STEPS,
@@ -242,13 +294,13 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 pool.map(train_one, jobs, chunksize=1)
 
                 # 1b. A setup none of whose picking networks, at any rate of RATES, balances the pole from even one
-                #     validation start has learned nothing at this budget: every rate scores the same, so no rate can
-                #     be chosen. It is marked (choice.json: learned_nothing) and gets no extension and no final networks.
-                nothing = float(PENALTY ** SET_STARTS)      # the score of a network that drops from every start
+                #     validation start has learned nothing at this budget: every rate has the same drop counts, so no
+                #     rate can be chosen. It is marked (choice.json: learned_nothing) and gets no extension and no
+                #     final networks.
                 sets = repeat_sets(repeat, angle_limit, start_range)
                 learning = []
                 for s, where in places:
-                    if max(max(v) for v in tuning_scores(where, RATES, pick).values()) > nothing:
+                    if min(min(v) for v in tuning_drops(where, RATES, pick).values()) < SET_STARTS:
                         learning.append((s, where))
                         continue
                     info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
@@ -266,11 +318,11 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 # 2. While a setup's choice is the highest rate tried, it also tries the next rate above; while it is the
                 #    lowest, the next rate below (common/selection.py, neighbour()). All setups that need it, in parallel.
                 tried = {where: list(RATES) for s, where in places}
-                first = {where: choose(tuning_scores(where, RATES, pick))[0] for s, where in places}
+                first = {where: choose_rate(pool, s, where, RATES, repeat)[0] for s, where in places}
                 while True:
                     extra = {}
                     for s, where in places:
-                        best = choose(tuning_scores(where, tried[where], pick))[0]
+                        best = choose_rate(pool, s, where, tried[where], repeat)[0]
                         if best == max(tried[where]):
                             extra[where] = neighbour(best, 1)
                         elif best == min(tried[where]):
@@ -288,7 +340,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 # 3. The choice, over every rate tried, written to choice.json.
                 chosen = {}
                 for s, where in places:
-                    rate, report = choose(tuning_scores(where, tried[where], pick))
+                    rate, report, tie = choose_rate(pool, s, where, tried[where], repeat)
                     chosen[where] = rate
                     info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
                                 test_master=str(seeds.TEST_MASTER), sets="per repeat", set_labels=seeds.SET_LABELS,
@@ -296,15 +348,16 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                                 pick_test_steps=pick, final_test_steps=final,
                                 start_range=start_range, angle_limit=angle_limit,
                                 tuning_networks=[1, TUNING_NETWORKS], rates_tried=tried[where],
-                                extensions=tried[where][len(RATES):], tuning=report,
-                                first_choice=first[where], chosen=rate,
+                                extensions=tried[where][len(RATES):], rule="lexicographic", tuning=report,
+                                tie_test=tie, first_choice=first[where], chosen=rate,
                                 test_networks=[1, test_networks])
                     (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                    means = []
+                    shares = []
                     for r in report:
-                        means.append(f"{r:g}: {report[r]['never_drop']:.0%} never drop, score {report[r]['mean']:.3f}")
-                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2R)}  chosen {rate}  "
-                          + "  ".join(means), flush=True)
+                        shares.append(f"{r:g}: {report[r]['never_drop']:.0%} never drop")
+                    told = f"  (tie {tie['tied']} -> 100 s test -> {tie['still_tied']})" if tie else ""
+                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2R)}  chosen {rate}{told}  "
+                          + "  ".join(shares), flush=True)
 
             # 4. The final networks at the chosen rate, and their summary added to choice.json.
             jobs = []
@@ -314,10 +367,11 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
             pool.map(train_one, jobs, chunksize=1)
             for s, where in places:
                 info = json.loads((where / "choice.json").read_text())
-                info["test"] = summary(scores(where, "test", chosen[where], final_networks, final))
+                d = network_drops(where, "test", chosen[where], final_networks, final)
+                info["test"] = dict(never_drop=float(np.mean([x == 0 for x in d])), n=len(d))
                 (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
                 print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2R)}  test at {chosen[where]}  "
-                      f"mean {info['test']['mean']:.3f}  sd {info['test']['sd']:.3f}", flush=True)
+                      f"{info['test']['never_drop']:.1%} never drop", flush=True)
     print("done", flush=True)
 
 

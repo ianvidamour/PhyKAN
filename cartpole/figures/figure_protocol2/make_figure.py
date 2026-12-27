@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Protocol 2, six repeats pooled, in the style of figure_pooled panel b: no-drop networks per training budget
+"""The result, six repeats pooled: no-drop networks per training budget
 (450 networks per repeat and point), with the budgets where PhyKAN fixed is significantly better marked.
 Budget 0 (untrained networks) is not drawn; the figure checks that no setup has a no-drop network there."""
 
@@ -20,15 +20,13 @@ sys.path.insert(0, str(_REPO_ROOT.parent))    # the project, for common.stats
 
 import numpy as np  # noqa: E402
 from figkit import config, layout, modload, style, tables  # noqa: E402
-from scipy.stats import binomtest  # noqa: E402
 
-from common.stats import wilson  # noqa: E402
+from common.stats import holm, mcnemar, wilson  # noqa: E402
 
 theme = modload.load_module("cartpole_theme", _REPO_ROOT / "figures" / "theme.py")
-budget_figure = modload.load_module("figure_budget", _REPO_ROOT / "figures" / "figure_budget" / "make_figure.py")
 CONFIG = config.load(FIGURE_DIR)
 style.apply_matplotlib_style()
-SHIFT_K = budget_figure.SHIFT_K
+SHIFT_K = theme.SHIFT_K
 REFERENCE, OTHERS = "PhyKAN fixed", ["SiLU none", "SiLU fixed 1", "SiLU BN"]
 
 
@@ -41,14 +39,6 @@ def read():
     return {s: {b: np.array([v[key] for key in sorted(v)]) for b, v in d.items()} for s, d in found.items()}
 
 
-def holm(ps):
-    order, m, run, adj = np.argsort(ps), len(ps), 0.0, np.empty(len(ps))
-    for i, j in enumerate(order):
-        run = max(run, (m - i) * ps[j])
-        adj[j] = min(1.0, run)
-    return adj
-
-
 def comparisons(ok, budgets):
     """Per budget, PhyKAN fixed against each SiLU setup: exact McNemar test on the paired no-drop outcomes (pairs:
     the same repeat and network number, hence the same seeds), pooled over repeats; Holm over 3 within each budget."""
@@ -57,11 +47,10 @@ def comparisons(ok, budgets):
         a, found = ok[REFERENCE][b], []
         for s in OTHERS:
             o = ok[s][b]
-            only_a, only_o = int((a & ~o).sum()), int((o & ~a).sum())
-            p = binomtest(only_a, only_a + only_o).pvalue if only_a + only_o else 1.0
+            only_a, only_o, p = mcnemar(a, o)
             found.append(dict(budget=1000 * b, other=s, nodrop=[int(a.sum()), int(o.sum())],
                               discordant=[only_a, only_o], mcnemar=p))
-        for r, q in zip(found, holm(np.array([r["mcnemar"] for r in found]))):
+        for r, q in zip(found, holm([r["mcnemar"] for r in found])):
             r["mcnemar_holm"] = q
         rows += found
     return rows

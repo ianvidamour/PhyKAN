@@ -16,17 +16,12 @@ from common.network import Network
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
-BUDGET = RESULTS / "budget"          # the budget study
-NETWORKS = BUDGET / "networks"       # repeat_<n>/...: each rate choice (choice.json) and every trained network (.npz)
-ANALYSIS = BUDGET / "analysis"       # the statistics, written by cartpole/analysis and cartpole/checks
-REPORT = BUDGET / "report"           # REPORT.md, SUMMARY.md and their PDFs
-# Protocol 2 (cartpole/run_budget.py, common/selection.py): its own folder, so protocol-1 results stay as they are.
-BUDGET2 = RESULTS / "budget_protocol2"
-NETWORKS2 = BUDGET2 / "networks"
-# Protocol 2 with a validation and a test set of its own for every repeat (26 December 2026): the results, made by
-# cartpole/run_budget.py. NETWORKS2 keeps, as a record, the results with the sets every repeat shared before.
+# The results, made by cartpole/run_budget.py: repeat_<n>/...: each rate choice (choice.json) and every network (.npz).
 BUDGET2R = RESULTS / "budget_protocol2_repeat_sets"
 NETWORKS2R = BUDGET2R / "networks"
+# A record: the results with the validation and test sets that every repeat shared before 26 December 2026.
+BUDGET2 = RESULTS / "budget_protocol2"
+NETWORKS2 = BUDGET2 / "networks"
 ANALYSIS2 = BUDGET2 / "analysis"
 
 # label -> (network, normalisation, value, shape, activation)

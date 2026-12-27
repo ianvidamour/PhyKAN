@@ -11,6 +11,7 @@ body{margin:0;background:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-seri
 .row{display:grid;grid-template-columns:1.75fr 1fr;gap:18px;align-items:stretch}
 .g{border:1.5px solid #2e8b6a;border-radius:12px;background:#e4f4ec;color:#1d6b4f;padding:12px;text-align:center;display:flex;flex-direction:column;justify-content:center}
 .g .t{font-size:15.5px}.g .s{color:#1d6b4f}
+.tie{border-style:dashed;background:#fafafa}.tieg{border-style:dashed}.arrow.small{font-size:18px;line-height:26px}.lab{font-size:12.5px;color:#555;font-style:italic;vertical-align:2px}.note{text-align:center;font-size:12.5px;color:#555;font-style:italic;margin:8px 0 0}
 .cap{text-align:center;font-size:13.5px;color:#444;margin:8px 0 2px}
 </style></head><body><div class="w">
 <div class="box"><div class="t">Task: CartPole with a continuous force</div>
@@ -25,8 +26,13 @@ body{margin:0;background:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-seri
 <div style="text-align:center"><div class="t">Repeat for each training budget</div><div class="s">50k, 100k, 150k, 200k, 250k, 300k and 350k steps of PPO</div></div>
 <div style="height:12px"></div>
 <div class="row"><div class="box"><div class="t">1. Choose the learning rate</div>
-<div class="s">Try 6 rates (0.0003 to 0.1), and more while the best is at the edge<br>Keep the rate with the most networks that never drop<br>Ties: the higher mean of 0.9<sup>drops</sup>, then the smaller rate</div></div>
+<div class="s">Try 6 rates (0.0003 to 0.1), and more while the best is at the edge<br>Rank the rates: the most networks that never drop wins;<br>if equal, the most with exactly one drop, then two, and so on</div></div>
 <div class="g"><div class="t">25 networks per rate</div><div class="s">validation set: 500 starts,<br>500 steps each</div></div></div>
+<div class="arrow small">↓ <span class="lab">only if rates are still tied</span></div>
+<div class="row"><div class="box tie"><div class="t">1b. Break the tie</div>
+<div class="s">Test the same networks of the tied rates again, longer,<br>and rank again. Still tied: take the smaller rate</div></div>
+<div class="g tieg"><div class="t">same 25 networks per rate</div><div class="s">same validation starts,<br>1000 steps each</div></div></div>
+<div class="note">If no network of any rate balances from any start, the setup learned nothing at this budget: steps 2 and 3 are skipped</div>
 <div class="arrow">↓</div>
 <div class="row"><div class="box"><div class="t">2. Train new networks</div>
 <div class="s">At the chosen rate only<br>Network k has the same seeds in every setup, so networks are paired</div></div>

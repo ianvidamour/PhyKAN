@@ -46,7 +46,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     head = (f"# protocol 2, one row per final network: {len(SETUPS)} setups x {1 + len(BUDGETS)} budgets (0 = untrained) x "
             f"{len(REPEATS)} repeats x {TEST_NETWORKS} networks; drops = test starts (of {SET_STARTS}) where the pole fell "
-            f"before {FINAL_TEST_STEPS} steps (100 s); rate 0.0 = untrained; source cartpole/results/budget_protocol2_repeat_sets/networks (each repeat its own validation and test sets; the results with sets shared by every repeat: final_networks_shared_sets.tsv)")
+            f"before {FINAL_TEST_STEPS} steps (100 s); rate 0.0 = untrained; source cartpole/results/budget_protocol2_repeat_sets/networks (each repeat its own validation and test sets)")
     OUT.write_text("\n".join([head, "\t".join(COLUMNS)] + ["\t".join(map(str, row)) for row in rows]) + "\n")
     print(f"  {OUT.name}: {len(rows)} rows")
 
