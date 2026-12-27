@@ -9,3 +9,4 @@ __pycache__/
 .claude/
 # Earlier Fourier work: kept on disk only, never committed
 fourier/obsolete/
+.DS_Store
