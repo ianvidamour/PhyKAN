@@ -7,8 +7,9 @@ results/budget are reproduced by git tag seven-budgets):
   - picking networks are tested on the validation set, final networks on the test set: SET_STARTS = 500
     starts each, from TEST_MASTER (common/seeds.py). Each repeat has its own two sets, the same for every
     setup, budget and network of that repeat (26 December 2026; results in results/budget_protocol2_repeat_sets).
-    No start appears in two sets, or among the protocol-1 test starts. With --shared-sets, every repeat uses the
-    same two sets, as before 26 December 2026 (results in results/budget_protocol2);
+    No start appears in two sets, among the protocol-1 test starts, or in the two sets that every repeat shared
+    before 26 December 2026 (their results, kept as a record in results/budget_protocol2, are reproduced by
+    this script at commit 6f26a57 with --shared-sets);
   - while the chosen rate is at an edge of the rates tried, the next rate beyond it is tried, with no limit;
   - the faster trainer (common/fast_trainer).
 Training seeds are those of protocol 1 (same addresses), so each network differs from its protocol-1
@@ -28,7 +29,6 @@ The commands that made the stored results are in cartpole/METHODOLOGY.md, sectio
 --test-networks     final networks per setup and budget (default 450); raising it adds networks
 --only              run only the setups whose results folder contains one of the given texts
 --setups            main (default: the seven setups of the main comparison) or small (the size study)
---shared-sets       every repeat uses the same validation and test sets (before 26 December 2026)
 Training episodes are always capped at 500 steps. A setting other than the default is part of the
 task folder's name (e.g. standard_12deg_final2000), so results of different settings never mix.
 
@@ -36,7 +36,7 @@ Seeds (common/seeds.py): every network has an address, (repeat, budget, stage, r
 and numpy's SeedSequence turns the root number and the address into the network's six seeds. Nothing is
 shared between rates, budgets, picking and final networks, or repeats; setups share addresses (paired).
 --repeat n is the n-th repeat of the whole experiment: every training seed is new, and so are the validation
-and test sets (except with --shared-sets).
+and test sets.
 An interrupted run resumes: a network whose file exists is not trained again.
 
 Results: results/budget_protocol2_repeat_sets/networks/repeat_<n>/<task>/<network>/<normalisation>_<value>/<shape>/budget_<steps>/
@@ -75,9 +75,6 @@ def test_starts(repeat, angle=12.0, start_range=STANDARD_START):
     return np.array([env.reset() for _ in range(TEST_STARTS)], dtype="d")
 
 
-SHARED_SETS = False     # True: every repeat uses the same two sets (--shared-sets, before 26 December 2026)
-
-
 def draw_sets(seed_of, taken, angle, start_range):
     """{"validation": starts, "test": starts, "attempts": {...}}, SET_STARTS starts each (uniform in
     [-start_range, start_range], like training), seed_of(kind, attempt) giving the seeds. Each set is drawn again
@@ -101,7 +98,8 @@ def draw_sets(seed_of, taken, angle, start_range):
 
 @lru_cache(None)
 def shared_sets(angle=12.0, start_range=STANDARD_START):
-    """The two sets shared by every repeat (before 26 December 2026), apart from the protocol-1 test starts."""
+    """The two sets every repeat shared before 26 December 2026, apart from the protocol-1 test starts. No longer used
+    for testing; kept so that every repeat's own sets stay apart from them (repeat_sets())."""
     taken = {tuple(s) for r in range(1, 7) for s in test_starts(r, angle, start_range)}
     return draw_sets(seeds.shared_set_seed, taken, angle, start_range)
 
@@ -116,22 +114,9 @@ def repeat_sets(repeat, angle=12.0, start_range=STANDARD_START):
     return draw_sets(lambda kind, attempt: seeds.set_seed(kind, repeat, attempt), taken, angle, start_range)
 
 
-def evaluation_sets(repeat, angle=12.0, start_range=STANDARD_START):
-    """Protocol 2: the validation and test sets of this repeat (with --shared-sets, the shared ones)."""
-    return shared_sets(angle, start_range) if SHARED_SETS else repeat_sets(repeat, angle, start_range)
-
-
 def evaluation_starts(stage, repeat, angle=12.0, start_range=STANDARD_START):
-    """The validation set for picking networks, the test set for final networks (a copy)."""
-    return evaluation_sets(repeat, angle, start_range)["validation" if stage == "tuning" else "test"].copy()
-
-
-def networks_root():
-    return su.NETWORKS2 if SHARED_SETS else su.NETWORKS2R
-
-
-def sets_name():
-    return "shared" if SHARED_SETS else "per repeat"
+    """The repeat's validation set for picking networks, its test set for final networks (a copy)."""
+    return repeat_sets(repeat, angle, start_range)["validation" if stage == "tuning" else "test"].copy()
 
 
 def address(repeat, budget, stage, rate=None, k=1):
@@ -150,7 +135,7 @@ def folder(repeat, setup, budget):
         name += f"_pick{setup['pick_test_steps']}"
     if setup["final_test_steps"] != FINAL_TEST_STEPS:
         name += f"_final{setup['final_test_steps']}"
-    return networks_root() / f"repeat_{repeat}" / name / su.setup_path(setup) / f"budget_{budget}"
+    return su.NETWORKS2R / f"repeat_{repeat}" / name / su.setup_path(setup) / f"budget_{budget}"
 
 
 def test_steps(setup, stage):
@@ -184,7 +169,7 @@ def train_one(job):
     for key in setup:
         setup_text[f"setup_{key}"] = str(setup[key])
     su.save_record(out, rate=rate, network=k, address=np.array(where), root=str(seeds.ROOT), budget=budget,
-                   test_steps=steps, protocol=2, test_master=str(seeds.TEST_MASTER), sets=sets_name(),
+                   test_steps=steps, protocol=2, test_master=str(seeds.TEST_MASTER), sets="per repeat",
                    test_set="validation" if stage == "tuning" else "test", **record, **setup_text)
     lengths = record["lengths"][-1]
     print(f"budget {budget} {stage} {rate:<7g} network {k:4d}  fails {int((lengths < steps).sum()):3d}/{len(lengths)}"
@@ -211,9 +196,7 @@ def tuning_scores(where, rates, steps):
 
 
 def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START, pick=PICK_TEST_STEPS,
-         final=FINAL_TEST_STEPS, test_networks=TEST_NETWORKS, only=None, group="main", shared=False):
-    global SHARED_SETS
-    SHARED_SETS = shared                                # before the workers start, so they see it
+         final=FINAL_TEST_STEPS, test_networks=TEST_NETWORKS, only=None, group="main"):
     Task(su.radians(angle_limit), start_range)          # refuses a start range at or beyond the angle limit
     setups = []
     for label in {"main": su.MAIN, "small": su.SMALL}[group]:
@@ -238,11 +221,11 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 # Untrained networks: no rate to pick; the final networks are tested as they start
                 # (stored under rate 0, which the trainer never uses when it takes no step).
                 chosen = {}
-                sets = evaluation_sets(repeat, angle_limit, start_range)
+                sets = repeat_sets(repeat, angle_limit, start_range)
                 for s, where in places:
                     chosen[where] = 0.0
                     info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
-                                test_master=str(seeds.TEST_MASTER), sets=sets_name(), set_labels=seeds.SET_LABELS,
+                                test_master=str(seeds.TEST_MASTER), sets="per repeat", set_labels=seeds.SET_LABELS,
                                 set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
                                 pick_test_steps=pick, final_test_steps=final,
                                 start_range=start_range, angle_limit=angle_limit,
@@ -262,21 +245,21 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 #     validation start has learned nothing at this budget: every rate scores the same, so no rate can
                 #     be chosen. It is marked (choice.json: learned_nothing) and gets no extension and no final networks.
                 nothing = float(PENALTY ** SET_STARTS)      # the score of a network that drops from every start
-                sets = evaluation_sets(repeat, angle_limit, start_range)
+                sets = repeat_sets(repeat, angle_limit, start_range)
                 learning = []
                 for s, where in places:
                     if max(max(v) for v in tuning_scores(where, RATES, pick).values()) > nothing:
                         learning.append((s, where))
                         continue
                     info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
-                                test_master=str(seeds.TEST_MASTER), sets=sets_name(), set_labels=seeds.SET_LABELS,
+                                test_master=str(seeds.TEST_MASTER), sets="per repeat", set_labels=seeds.SET_LABELS,
                                 set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
                                 pick_test_steps=pick, final_test_steps=final,
                                 start_range=start_range, angle_limit=angle_limit,
                                 tuning_networks=[1, TUNING_NETWORKS], rates_tried=list(RATES),
                                 learned_nothing=True, chosen=None)
                     (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                    print(f"budget {budget} {where.parent.relative_to(networks_root())}  learned nothing at any rate",
+                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2R)}  learned nothing at any rate",
                           flush=True)
                 places = learning
 
@@ -308,7 +291,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                     rate, report = choose(tuning_scores(where, tried[where], pick))
                     chosen[where] = rate
                     info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
-                                test_master=str(seeds.TEST_MASTER), sets=sets_name(), set_labels=seeds.SET_LABELS,
+                                test_master=str(seeds.TEST_MASTER), sets="per repeat", set_labels=seeds.SET_LABELS,
                                 set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
                                 pick_test_steps=pick, final_test_steps=final,
                                 start_range=start_range, angle_limit=angle_limit,
@@ -320,7 +303,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                     means = []
                     for r in report:
                         means.append(f"{r:g}: {report[r]['never_drop']:.0%} never drop, score {report[r]['mean']:.3f}")
-                    print(f"budget {budget} {where.parent.relative_to(networks_root())}  chosen {rate}  "
+                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2R)}  chosen {rate}  "
                           + "  ".join(means), flush=True)
 
             # 4. The final networks at the chosen rate, and their summary added to choice.json.
@@ -333,7 +316,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 info = json.loads((where / "choice.json").read_text())
                 info["test"] = summary(scores(where, "test", chosen[where], final_networks, final))
                 (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                print(f"budget {budget} {where.parent.relative_to(networks_root())}  test at {chosen[where]}  "
+                print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2R)}  test at {chosen[where]}  "
                       f"mean {info['test']['mean']:.3f}  sd {info['test']['sd']:.3f}", flush=True)
     print("done", flush=True)
 
@@ -350,8 +333,7 @@ if __name__ == "__main__":
     p.add_argument("--test-networks", type=int, default=TEST_NETWORKS, help="final networks per setup and budget (default 450)")
     p.add_argument("--only", nargs="+", help="run only setups whose folder contains one of these, e.g. phykan/fixed_0.197")
     p.add_argument("--setups", choices=["main", "small"], default="main", help="main (default) or small (size study)")
-    p.add_argument("--shared-sets", action="store_true", help="every repeat uses the same validation and test sets")
     a = p.parse_args()
     torch.set_num_threads(1)
     main(a.repeat, a.budgets, a.workers, a.angle_limit, a.start_range, a.pick_test_steps, a.final_test_steps,
-         a.test_networks, a.only, a.setups, a.shared_sets)
+         a.test_networks, a.only, a.setups)

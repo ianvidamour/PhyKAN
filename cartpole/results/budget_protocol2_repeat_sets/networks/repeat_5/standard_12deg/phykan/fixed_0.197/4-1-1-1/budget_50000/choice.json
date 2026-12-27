@@ -8,10 +8,10 @@
     "angle_limit": 12.0,
     "start_range": 0.05,
     "activation": "silu",
-    "backend": "fast",
-    "output_scale": 0.01,
     "pick_test_steps": 500,
-    "final_test_steps": 1000
+    "final_test_steps": 1000,
+    "backend": "fast",
+    "output_scale": 0.01
   },
   "budget": 50000,
   "repeat": 5,
@@ -95,17 +95,6 @@
     1,
     450
   ],
-  "before": {
-    "chosen": 0.003,
-    "rates_tried": [
-      0.0003,
-      0.001,
-      0.003,
-      0.01,
-      0.03,
-      0.1
-    ]
-  },
   "test": {
     "never_drop": 0.9044444444444445,
     "mean": 0.9219024444444444,

@@ -23,8 +23,8 @@ REPORT = BUDGET / "report"           # REPORT.md, SUMMARY.md and their PDFs
 # Protocol 2 (cartpole/run_budget.py, common/selection.py): its own folder, so protocol-1 results stay as they are.
 BUDGET2 = RESULTS / "budget_protocol2"
 NETWORKS2 = BUDGET2 / "networks"
-# Protocol 2 with a validation and a test set of its own for every repeat (26 December 2026): the main results.
-# NETWORKS2 keeps the results with the sets shared by every repeat.
+# Protocol 2 with a validation and a test set of its own for every repeat (26 December 2026): the results, made by
+# cartpole/run_budget.py. NETWORKS2 keeps, as a record, the results with the sets every repeat shared before.
 BUDGET2R = RESULTS / "budget_protocol2_repeat_sets"
 NETWORKS2R = BUDGET2R / "networks"
 ANALYSIS2 = BUDGET2 / "analysis"
