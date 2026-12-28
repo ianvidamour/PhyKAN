@@ -2,11 +2,16 @@
 
 Experiments on normalising PhyKAN networks (arXiv:2606.23742), compared with standard networks (MLP).
 
-Led by Eleni Vasilaki, who designed the method of the comparison study. The normalisation study for deep networks
-was developed with Codex (OpenAI), including the deep network, the fix for σ, and the proposed architecture and test;
-Codex was also used for the pilot studies of the comparison and for checks. Claude (Anthropic) checked that code and
-rewrote it, and wrote all the code in this repository, including a fast C++ trainer checked against PyTorch. It also
-set up the seeds and the statistical tests, ran all the simulations, and drafted the analyses, figures and reports.
+Led by Eleni Vasilaki, who designed the method of the comparison study.
+
+**Codex (OpenAI).** The normalisation study for deep networks was developed with Codex: the deep network, the fix
+for σ, and the proposed architecture and test. Codex was also used for pilot studies across all the simulations, and
+for checks. Part of the code in this repository is Codex's.
+
+**Claude (Anthropic).** Claude checked Codex's code, cleaned it up, rewrote it, and brought it together with its own
+code into the shared code of this repository. Claude wrote the rest of the code, including a fast C++ trainer
+checked against PyTorch. It also set up the seeds and the statistical tests, ran all the simulations, and drafted
+the analyses, figures and reports.
 
 The shared code is in `common/`. Each experiment has its own folder, which holds its code, its results and its report.
 
