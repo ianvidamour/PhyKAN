@@ -1,24 +1,31 @@
 """Statistics shared by the studies.
 
-mcnemar            exact McNemar test of paired yes/no outcomes: two-sided binomial test on the discordant pairs (CartPole).
+paired_repeats     paired t-test over repeats: mean difference of paired per-repeat values (a - b), its 95% t interval
+                   and two-sided p (CartPole: the percentage of reliable networks of each repeat).
 paired_comparison  difference of means of paired values (a - b), 95% bootstrap interval (BOOT resamples),
                    two-sided sign-flip permutation p (FLIPS random flips); both with seed SEED (Fourier).
 holm               Holm correction of a list of p-values.
 wilson             95% Wilson interval of a proportion.
 """
 import numpy as np
-from scipy.stats import binomtest
+from scipy.stats import t as student_t
 
 BOOT, FLIPS, SEED = 10_000, 100_000, 0
 
 
-def mcnemar(a, b):
-    """a, b: paired yes/no outcomes (same seeds). Of the pairs that differ, how many favour a and how many b, and the
-    two-sided exact p-value that they are equally likely (1 when no pair differs)."""
-    a, b = np.asarray(a, dtype=bool), np.asarray(b, dtype=bool)
-    only_a, only_b = int((a & ~b).sum()), int((b & ~a).sum())
-    p = binomtest(only_a, only_a + only_b).pvalue if only_a + only_b else 1.0
-    return only_a, only_b, float(p)
+def paired_repeats(a, b):
+    """a, b: one value per repeat, paired by repeat (same seeds and same test starts). The differences d = a - b are
+    the observations: t = mean(d) / (sd(d) / sqrt(R)) with R - 1 degrees of freedom. When every difference is the
+    same, p is 1 if they are all zero and 0 otherwise."""
+    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    R, mean, sd = len(d), float(d.mean()), float(d.std(ddof=1))
+    half = float(student_t.ppf(0.975, R - 1)) * sd / np.sqrt(R)
+    if sd > 0:
+        p = float(2 * student_t.sf(abs(mean) / (sd / np.sqrt(R)), R - 1))
+    else:
+        p = 1.0 if mean == 0 else 0.0
+    return dict(mean_difference=mean, ci95=[mean - half, mean + half], repeats_ahead=int((d > 0).sum()),
+                repeats_behind=int((d < 0).sum()), p=p)
 
 
 def paired_comparison(a, b):

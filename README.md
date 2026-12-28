@@ -21,13 +21,21 @@ The figure shows why the original cascade is limited to $Q\leq 0.5$ and how the 
 ![PhyKAN against SiLU, six repeats pooled](cartpole/figures/figure_protocol2/outputs/figure_protocol2.png)
 
 PhyKAN (19 parameters) is compared with SiLU networks of the same size without normalisation, with a fixed
-scale and with batch normalisation. At every budget from 150k steps on, PhyKAN has significantly more networks
-that never drop the pole than all three SiLU setups; at 350k, 99.4% of its networks, against 91.7–94.6%. It is
-also ahead of SiLU without normalisation and with a fixed scale at 50k and 100k; there, batch normalisation and
-PhyKAN do not differ significantly.
+scale and with batch normalisation. PhyKAN is drawn with two filters: the corner filter of the paper, and the Q
+filter, which also learns the sharpness of its peak. The corner filter learns faster (better than the Q filter at
+50k and 100k steps) and is the same afterwards. From 250k steps on, it has significantly more networks that never
+drop the pole than all three SiLU setups; at 350k, 99.4% of its networks, against 91.7–94.6%.
+
+![The smaller networks, six repeats pooled](cartpole/figures/figure_small/outputs/figure_small.png)
+
+The smaller networks: PhyKAN 16 against SiLU 13 and 15. Here the Q filter learns faster (better than the corner
+filter at 50k and 100k steps) and is the same afterwards. It is better than SiLU with a fixed scale and with batch
+normalisation at almost every budget, and does not differ from SiLU without normalisation except at 100k (SiLU
+ahead) and 200k (PhyKAN ahead); from 250k on the two match.
 
 Each point: 450 new networks per repeat, six repeats (2700 networks), each network tested from 500 starts for
-100 s. Exact paired test (McNemar) pooled over the repeats, Holm's correction within each budget.
+100 s. Paired t-test over the six repeats on the percentage of reliable networks of each repeat, Holm's
+correction within each budget.
 
 The method, with its diagram: [`cartpole/methods/methods.pdf`](cartpole/methods/methods.pdf).
 
@@ -44,7 +52,7 @@ PhyKAN_normalisation/
 │   ├── constants.py             the rule's constants (scale 0.19708...)
 │   ├── seeds.py                 every seed, from one root number (numpy SeedSequence)
 │   ├── selection.py             the method's settings and the rate choice (lexicographic order, tie test)
-│   ├── stats.py                 exact McNemar test, sign-flip test, Holm correction, Wilson intervals
+│   ├── stats.py                 paired t-test over repeats, sign-flip test, Holm correction, Wilson intervals
 │   ├── ppo.py                   PPO in plain PyTorch (reference)
 │   ├── fast_trainer/            the same PPO compiled in C++ (trainer.cpp, bridge.py, build.sh)
 │   └── figkit/                  figure kit, copied unchanged (see SOURCE.txt)
@@ -55,7 +63,8 @@ PhyKAN_normalisation/
     ├── methods/                 methods.tex and methods.pdf, the protocol diagram, references
     ├── checks/                  agreement.py (C++ = PyTorch), drift/ (rounding over long training),
     │                            start_policy.py (the untrained policies)
-    ├── figures/                 figure_protocol2 (the result), theme.py (colours per setup)
+    ├── figures/                 figure_protocol2 (the result), figure_small (the smaller networks),
+    │                            budget_figure.py (their shared code), theme.py (colours per setup)
     └── results/
         ├── budget_protocol2_repeat_sets/networks/
         │       repeat_1 … repeat_6/standard_12deg/<network>/<normalisation>/<shape>/budget_<steps>/
@@ -99,24 +108,28 @@ python cartpole/run_budget.py --repeat 1 --workers 12
 An interrupted run resumes. Run again over stored results, it recomputes every rate choice from the stored
 networks and trains nothing. Every network is stored as a `.npz` file; these files are not in git.
 
-**The PhyKAN with the Q filter.** The same network as "PhyKAN fixed" (19 parameters), with the Q filter of
-`common/phykan.py` on every edge: a centre and a trained sharpness Q instead of two corners. It starts as the same function,
-shares its seeds (so the two are paired), and `cartpole/checks/agreement.py` checks it like the other setups. To run
-all six repeats on a machine with many cores, for example in the cloud, give the number of networks to train at once:
+**The PhyKAN with the Q filter.** The same networks as "PhyKAN fixed" (19 parameters) and "PhyKAN fixed 4-1-1 gain 8"
+(16 parameters), with the Q filter of `common/phykan.py` on every edge: a centre and a trained sharpness Q instead of two
+corners. Each starts as the same function as its corner-filter counterpart, shares its seeds (so the two are paired),
+and `cartpole/checks/agreement.py` checks it like the other setups. To run all six repeats of the 19-parameter network
+on a machine with many cores, for example in the cloud, give the number of networks to train at once:
 
 ```
 sh cartpole/run_cloud.sh 32
 ```
 
-It builds the trainer, runs the agreement check, then `run_budget.py --setups q` for every budget and repeat; it can be
-stopped and started again. Copy `cartpole/results/budget_protocol2_repeat_sets/networks/` back to combine its networks
+It builds the trainer, runs the agreement check, then `run_budget.py --setups q --only 4-1-1-1` for every budget and
+repeat; it can be stopped and started again. The 16-parameter network was run with
+`python cartpole/run_budget.py --repeat <r> --workers 4 --setups q --only output_gain8` for repeats 1 to 6. Copy `cartpole/results/budget_protocol2_repeat_sets/networks/` back to combine its networks
 with the other setups.
 
-The figure:
+The figures:
 
 ```
 python cartpole/figures/figure_protocol2/extract_data.py
 python cartpole/figures/figure_protocol2/make_figure.py
+python cartpole/figures/figure_small/extract_data.py
+python cartpole/figures/figure_small/make_figure.py
 ```
 
 Check of the trainer:
