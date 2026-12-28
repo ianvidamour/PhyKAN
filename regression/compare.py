@@ -50,7 +50,7 @@ def save(rows, name, adjust=True):
         # Holm familywise adjustment within this set of comparisons.
         for key in ("p", "sign_p"):
             table[key + "_holm"] = holm(table[key])
-    table.to_csv(ROOT / (name + ".csv"), index=False)
+    table.to_csv(ROOT / "results" / (name + ".csv"), index=False)
     print(name)
     print(table.to_string(index=False))
 

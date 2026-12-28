@@ -12,7 +12,7 @@ Reported over the actors: the medians; the preferred direction as the probabilit
 has the sign of the mean, Phi(|mean| / sigma) with sigma = 0.6 (the starting sigma; 50% = no preference);
 and the share of the action's variance that comes from the state, spread^2 / (spread^2 + sigma^2).
 Andrychowicz et al. (ICLR 2021) recommend a start with mean near zero and little dependence on the state.
-Writes results/budget_protocol2/analysis/start_policy.json.
+Writes results/analysis/start_policy.json.
 """
 import json
 import math
@@ -65,8 +65,8 @@ def main():
                                           state_share=share, actors=len(a))
             print(f"{label:14s} {'usual' if scale == 1.0 else 'x' + format(scale, 'g'):>7s}  {m:13.4f}  {sp:13.4f}"
                   f"  {100 * pref:18.1f}%  {100 * share:22.2f}%", flush=True)
-    su.ANALYSIS2.mkdir(parents=True, exist_ok=True)
-    (su.ANALYSIS2 / "start_policy.json").write_text(json.dumps(out, indent=2) + "\n")
+    su.ANALYSIS_DIR.mkdir(parents=True, exist_ok=True)
+    (su.ANALYSIS_DIR / "start_policy.json").write_text(json.dumps(out, indent=2) + "\n")
 
 
 if __name__ == "__main__":

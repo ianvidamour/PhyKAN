@@ -64,7 +64,7 @@ def learning():
         final = q.loc[1000, .5]
         ax.text(1.026, final, f"{depth} layers\n{final:.6f}", color=c,
                 transform=ax.get_yaxis_transform(), va="center", weight="bold", linespacing=1.4)
-    fig.savefig(ROOT/"learning.pdf")
+    fig.savefig(ROOT/"figures"/"learning.pdf")
     plt.close(fig)
 
 
@@ -110,7 +110,7 @@ def benchmark(screen):
                fontsize=8.7,handlelength=2.5,columnspacing=1.45,handletextpad=.45,
                labelcolor="linecolor",bbox_to_anchor=(.5,1.009))
     fig.text(.5, .009, "Number of hidden layers",ha="center",weight="bold",color=ink)
-    fig.savefig(ROOT/f"{file}.pdf")
+    fig.savefig(ROOT/"figures"/f"{file}.pdf")
     plt.close(fig)
 
 

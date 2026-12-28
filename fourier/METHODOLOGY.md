@@ -18,7 +18,7 @@ A single PhyKAN filter and a single SiLU unit can both form a peak. We expect th
 
 **H3b. SiLU** fits an asymmetric peak more accurately than PhyKAN when one side levels off and the other continues at a nearly constant slope.
 
-![Two example targets with the same peak position and height. Both sides flatten in H3a, while only the left side flattens in H3b.](figure/outputs/peak_shapes.png)
+![Two example targets with the same peak position and height. Both sides flatten in H3a, while only the left side flattens in H3b.](figures/outputs/peak_shapes.png)
 
 ## 2. The families of functions
 
@@ -89,13 +89,13 @@ In each family of functions, the architectures of each kind compete with each ot
 4. **The global winner** of each kind is the architecture with the lowest average at 10,000, among the 6 PhyKANs, among the 27 additive networks and among the 18 standard networks. Every other architecture of the same kind that is not significantly different from it (p ≥ 0.05, the test of section 8, with Holm's correction over the architectures of that kind) is kept as well ("tied").
 5. **Local winners.** At each shorter budget (500, 1,000, 2,000, 5,000), the same rule finds the best architecture of each kind and those tied with it. Every one of them that is not already kept is kept as well. This holds for the PhyKAN as for the others.
 
-The kept architectures are those that were best, or not significantly worse than the best, at some budget. The list is fixed before any test data is used. A fast learner that loses at 10,000 but is competitive at 500 is kept; an architecture that was never competitive on validation is not. All 51 architectures are listed with their validation errors at every budget in `figure/data/candidates.tsv`.
+The kept architectures are those that were best, or not significantly worse than the best, at some budget. The list is fixed before any test data is used. A fast learner that loses at 10,000 but is competitive at 500 is kept; an architecture that was never competitive on validation is not. All 51 architectures are listed with their validation errors at every budget in `figures/data/candidates.tsv`.
 
 This screening rule does not establish equivalence. Choosing a list rather than a single configuration, and keeping tied architectures and local winners, is our own rule.
 
 ## 6. Stage two: train the kept architectures on new members
 
-The kept architectures, global and local winners, are evaluated on **60 new members of each family** (201–260). These functions are disjoint from the 60 used for selection (1–60). The final figure uses the entries in `figure/data/winners.tsv`. In the figure the winner of each kind is drawn with a thick line, and every other kept architecture (tied or local) with a thin one.
+The kept architectures, global and local winners, are evaluated on **60 new members of each family** (201–260). These functions are disjoint from the 60 used for selection (1–60). The final figure uses the entries in `figures/data/winners.tsv`. In the figure the winner of each kind is drawn with a thick line, and every other kept architecture (tied or local) with a thin one.
 
 The other architectures may also be trained on the new members and shown, as a description only. They take no part in the tests and do not change the list.
 
@@ -162,7 +162,7 @@ A band-pass filter falls away on either side of its peak. Inverted SiLU has one 
 
 Compare one filter with one SiLU unit on the same targets, with the same freedom to shift and scale the output. H3a predicts lower approximation error for PhyKAN. H3b predicts lower error for SiLU, averaged over both the original and reflected orientations. A smaller PhyKAN lead on asymmetric peaks alone would fall short of H3b.
 
-The [illustrations](figure/peak_shapes.py) use polynomials independent of either model. They show two examples, not a benchmark. A fair test should include intermediate shapes, asymmetric peaks that flatten on both sides, and peaks with different widths and positions. Specify these cases before fitting. Assess single-unit approximation separately from performance after a fixed number of Adam updates.
+The [illustrations](figures/peak_shapes.py) use polynomials independent of either model. They show two examples, not a benchmark. A fair test should include intermediate shapes, asymmetric peaks that flatten on both sides, and peaks with different widths and positions. Specify these cases before fitting. Assess single-unit approximation separately from performance after a fixed number of Adam updates.
 
 ### What could explain a change of leader during training?
 

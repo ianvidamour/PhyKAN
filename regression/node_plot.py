@@ -56,4 +56,4 @@ if __name__ == "__main__":
     right.set_yticks([0,.25,.5],["0","0.25","0.50"])
     right.axhline(.25,lw=1.1,color=rust,ls="--")
     right.text(0,.18,"Half the peak slope",ha="center",color=rust,fontsize=8)
-    fig.savefig(Path(__file__).with_name("node.pdf"))
+    fig.savefig(Path(__file__).resolve().parent / "figures" / "node.pdf")

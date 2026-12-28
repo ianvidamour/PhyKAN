@@ -1,4 +1,4 @@
-"""Shared by the budget figures (figure_protocol2: the networks of the main comparison; figure_small: the smaller
+"""Shared by the budget figures (figure_main: the networks of the main comparison; figure_small: the smaller
 networks of the size study). Each figure compares the two PhyKAN filters, takes the better one as its reference,
 and tests the reference against the three SiLU setups.
 
@@ -44,7 +44,7 @@ def extract(setups, out):
     head = (f"# protocol 2, one row per final network: {len(setups)} setups x the training budgets (0 = untrained, "
             f"where present) x {len(REPEATS)} repeats x {TEST_NETWORKS} networks; drops = test starts (of {SET_STARTS}) "
             f"where the pole fell before {FINAL_TEST_STEPS} steps (100 s); rate 0.0 = untrained; source "
-            f"cartpole/results/budget_protocol2_repeat_sets/networks (each repeat its own validation and test sets)")
+            f"cartpole/results/networks (each repeat its own validation and test sets)")
     out.write_text("\n".join([head, "\t".join(COLUMNS)] + ["\t".join(map(str, row)) for row in rows]) + "\n")
     print(f"  {out.name}: {len(rows)} rows")
 

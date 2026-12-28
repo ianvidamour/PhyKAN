@@ -2,7 +2,7 @@
 
 The reported experiments train the original filter's gain and two cutoff frequencies. The [shared derivation](../common/FILTER_PARAMETERISATION.md) shows how these determine amplitude, centre frequency and sharpness and describes the alternative Q filter.
 
-The five-page report is PhyKAN_short.pdf. All paths here are relative to this folder, `regression/` of the repository.
+The five-page report is `report/PhyKAN_short.pdf`. All paths here are relative to this folder, `regression/` of the repository: the code is at the top, the measurements in `data/`, the comparisons computed from them in `results/`, the figures in `figures/` and the report in `report/`.
 
 ## Run the example
 
@@ -11,7 +11,7 @@ phykan.py needs only PyTorch and the shared code in `common/` of this repository
     python -m pip install torch
     python phykan.py
 
-The default trains two 12-layer networks on the cosine map, starting with identical filters and using the same examples and batches. One passes the raw sums to the sigmoid. The other uses the fixed rule. This is one paired run from the example on pages 1 and 3. The reported medians there used 32 runs. Output from the single example is in example.txt.
+The default trains two 12-layer networks on the cosine map, starting with identical filters and using the same examples and batches. One passes the raw sums to the sigmoid. The other uses the fixed rule. This is one paired run from the example on pages 1 and 3. The reported medians there used 32 runs. Output from the single example is in `results/example.txt`.
 
     python phykan.py --depth 12 --filters 2 --runs 32
     python phykan.py --task arm --depth 6 --filters 6 --methods fixed learned --runs 100 --seed 8201
@@ -34,7 +34,7 @@ For K filters per connection, each raw gain starts uniformly in [−0.5/K, 0.5/K
     python figures.py
     python node_plot.py
 
-The first script recalculates the reported comparisons, including the matched sign tests. The second regenerates the three experimental figures. The last script checks the two limits of the sigmoid and plots the activity and derivative on page 3. To edit the report, use PhyKAN_short.tex and compile with XeLaTeX with Open Sans and Liberation Serif installed.
+The first script recalculates the reported comparisons, including the matched sign tests. The second regenerates the three experimental figures in `figures/`. The last script checks the two limits of the sigmoid and plots the activity and derivative on page 3 (`figures/node.pdf`). To edit the report, use `report/PhyKAN_short.tex` and compile it from `report/` with XeLaTeX with Open Sans and Liberation Serif installed.
 
 All runs use batches of 32. The six task names in the data are cosine, arm, friedman, wave, bump and feedback, in the order of the benchmark table. The file parameters.csv summarises learned parameters by layer across 500 values, five units per fitted network and 100 networks.
 
@@ -76,4 +76,4 @@ The t-tests for the six functions use Holm correction (`common/stats.py`) across
 
 The exact two-sided sign test asks whether a lower error is equally likely for the two methods. The fixed network gave the smaller geometric mean across tasks on 81 of the 100 seeds. The sign test on those 100 comparisons gives p = 2.70 × 10⁻¹⁰. Within the 24 settings the sign tests after Holm adjustment favoured fixed in 13 settings, learned in one, and left ten unresolved.
 
-The file overall.csv contains the overall estimate. The files by_task.csv and by_setting.csv contain comparisons at Adam rate 0.003. The file four_method_pairs.csv contains the six exploratory comparisons between methods in the 32-run experiment, for which Adam rates were selected separately. The numerator in each ratio is the first method. In the task and setting files it is fixed. A negative change_percent means lower error for the first method. The fields p and p_holm refer to the paired t-test, while sign_p and sign_p_holm refer to sign tests.
+`compare.py` writes these to `results/`. The file overall.csv contains the overall estimate. The files by_task.csv and by_setting.csv contain comparisons at Adam rate 0.003. The file four_method_pairs.csv contains the six exploratory comparisons between methods in the 32-run experiment, for which Adam rates were selected separately. The numerator in each ratio is the first method. In the task and setting files it is fixed. A negative change_percent means lower error for the first method. The fields p and p_holm refer to the paired t-test, while sign_p and sign_p_holm refer to sign tests.

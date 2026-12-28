@@ -17,12 +17,11 @@ from common.network import Network
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
 # The results, made by cartpole/run_budget.py: repeat_<n>/...: each rate choice (choice.json) and every network (.npz).
-BUDGET2R = RESULTS / "budget_protocol2_repeat_sets"
-NETWORKS2R = BUDGET2R / "networks"
-# A record: the results with the validation and test sets that every repeat shared before 26 December 2026.
-BUDGET2 = RESULTS / "budget_protocol2"
-NETWORKS2 = BUDGET2 / "networks"
-ANALYSIS2 = BUDGET2 / "analysis"
+NETWORKS_DIR = RESULTS / "networks"
+# The outputs of the checks (cartpole/checks/start_policy.py).
+ANALYSIS_DIR = RESULTS / "analysis"
+# Earlier results, on disk only and read by no script: cartpole/obsolete/budget (protocol 1) and
+# cartpole/obsolete/budget_protocol2 (the validation and test sets that every repeat shared before 26 December 2026).
 
 # label -> (network, normalisation, value, shape, activation)
 SETUPS = {

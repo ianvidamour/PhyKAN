@@ -1,4 +1,4 @@
-# protocol 2, one row per final network: 5 setups x the training budgets (0 = untrained, where present) x 6 repeats x 450 networks; drops = test starts (of 500) where the pole fell before 1000 steps (100 s); rate 0.0 = untrained; source cartpole/results/budget_protocol2_repeat_sets/networks (each repeat its own validation and test sets)
+# protocol 2, one row per final network: 5 setups x the training budgets (0 = untrained, where present) x 6 repeats x 450 networks; drops = test starts (of 500) where the pole fell before 1000 steps (100 s); rate 0.0 = untrained; source cartpole/results/networks (each repeat its own validation and test sets)
 setup	budget_k	repeat	rate	network	drops
 PhyKAN fixed 4-1-1 gain 8	50	1	0.03	1	0
 PhyKAN fixed 4-1-1 gain 8	50	1	0.03	2	0

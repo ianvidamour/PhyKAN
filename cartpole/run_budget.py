@@ -40,7 +40,7 @@ shared between rates, budgets, picking and final networks, or repeats; setups sh
 and test sets.
 An interrupted run resumes: a network whose file exists is not trained again.
 
-Results: results/budget_protocol2_repeat_sets/networks/repeat_<n>/<task>/<network>/<normalisation>_<value>/<shape>/budget_<steps>/
+Results: results/networks/repeat_<n>/<task>/<network>/<normalisation>_<value>/<shape>/budget_<steps>/
          tuning/lr<rate>/net<k>.npz, test/lr<rate>/net<k>.npz, choice.json,
          tie_test/lr<rate>/net<k>.npz (the picking networks of tied rates, tested for 100 s)
 """
@@ -137,7 +137,7 @@ def folder(repeat, setup, budget):
         name += f"_pick{setup['pick_test_steps']}"
     if setup["final_test_steps"] != FINAL_TEST_STEPS:
         name += f"_final{setup['final_test_steps']}"
-    return su.NETWORKS2R / f"repeat_{repeat}" / name / su.setup_path(setup) / f"budget_{budget}"
+    return su.NETWORKS_DIR / f"repeat_{repeat}" / name / su.setup_path(setup) / f"budget_{budget}"
 
 
 def test_steps(setup, stage):
@@ -312,7 +312,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                                 tuning_networks=[1, TUNING_NETWORKS], rates_tried=list(RATES),
                                 learned_nothing=True, chosen=None)
                     (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2R)}  learned nothing at any rate",
+                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS_DIR)}  learned nothing at any rate",
                           flush=True)
                 places = learning
 
@@ -357,7 +357,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                     for r in report:
                         shares.append(f"{r:g}: {report[r]['never_drop']:.0%} never drop")
                     told = f"  (tie {tie['tied']} -> 100 s test -> {tie['still_tied']})" if tie else ""
-                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2R)}  chosen {rate}{told}  "
+                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS_DIR)}  chosen {rate}{told}  "
                           + "  ".join(shares), flush=True)
 
             # 4. The final networks at the chosen rate, and their summary added to choice.json.
@@ -371,7 +371,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
                 d = network_drops(where, "test", chosen[where], final_networks, final)
                 info["test"] = dict(never_drop=float(np.mean([x == 0 for x in d])), n=len(d))
                 (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                print(f"budget {budget} {where.parent.relative_to(su.NETWORKS2R)}  test at {chosen[where]}  "
+                print(f"budget {budget} {where.parent.relative_to(su.NETWORKS_DIR)}  test at {chosen[where]}  "
                       f"{info['test']['never_drop']:.1%} never drop", flush=True)
     print("done", flush=True)
 

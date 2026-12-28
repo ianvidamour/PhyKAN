@@ -18,7 +18,7 @@ The figure shows why the original cascade is limited to $Q\leq 0.5$ and how the 
 
 ## CartPole: reliability per training budget
 
-![PhyKAN against SiLU, six repeats pooled](cartpole/figures/figure_protocol2/outputs/figure_protocol2.png)
+![PhyKAN against SiLU, six repeats pooled](cartpole/figures/figure_main/outputs/figure_main.png)
 
 PhyKAN (19 parameters) is compared with SiLU networks of the same size without normalisation, with a fixed
 scale and with batch normalisation. PhyKAN is drawn with two filters: the corner filter of the paper, and the Q
@@ -56,26 +56,39 @@ PhyKAN_normalisation/
 │   ├── ppo.py                   PPO in plain PyTorch (reference)
 │   ├── fast_trainer/            the same PPO compiled in C++ (trainer.cpp, bridge.py, build.sh)
 │   └── figkit/                  figure kit, copied unchanged (see SOURCE.txt)
-├── cartpole/                    experiment: CartPole with PPO, PhyKAN against SiLU and ReLU
-    ├── cartpole.py, cartpole.hpp    the task (Python, and C++ for the fast trainer)
-    ├── setups.py                the named setups, results folders, building and saving a network
-    ├── run_budget.py            the method: per budget, choose the learning rate, then train and test new networks
-    ├── methods/                 methods.tex and methods.pdf, the protocol diagram, references
-    ├── checks/                  agreement.py (C++ = PyTorch), drift/ (rounding over long training),
-    │                            start_policy.py (the untrained policies)
-    ├── figures/                 figure_protocol2 (the result), figure_small (the smaller networks),
-    │                            budget_figure.py (their shared code), theme.py (colours per setup)
-    └── results/
-        ├── budget_protocol2_repeat_sets/networks/
-        │       repeat_1 … repeat_6/standard_12deg/<network>/<normalisation>/<shape>/budget_<steps>/
-        │       (each rate choice in choice.json; the trained networks, .npz, are not in git)
-        └── budget_protocol2/    record: the results with the validation and test sets that every repeat
-                                 shared before 26 December 2026
+├── cartpole/                    experiment: CartPole with PPO, PhyKAN against SiLU
+│   ├── cartpole.py, cartpole.hpp    the task (Python, and C++ for the fast trainer)
+│   ├── setups.py                the named setups, results folders, building and saving a network
+│   ├── run_budget.py            the method: per budget, choose the learning rate, then train and test new networks
+│   ├── methods/                 methods.tex and methods.pdf, the protocol diagram, references
+│   ├── checks/                  agreement.py (C++ = PyTorch), drift/ (rounding over long training),
+│   │                            start_policy.py (the untrained policies)
+│   ├── figures/                 figure_main (the main comparison), figure_small (the smaller networks),
+│   │                            budget_figure.py (their shared code), theme.py (colours per setup)
+│   ├── results/
+│   │   ├── networks/repeat_1 … repeat_6/standard_12deg/<network>/<normalisation>/<shape>/budget_<steps>/
+│   │   │       (each rate choice in choice.json; the trained networks, .npz, are not in git)
+│   │   └── analysis/start_policy.json   the untrained policies (checks/start_policy.py)
+│   └── obsolete/                on disk only: budget/ (protocol 1, its code in commit 34e284f) and budget_protocol2/
+│                                (the validation and test sets that every repeat shared before 26 December 2026)
 ├── fourier/                     experiment: small PhyKANs (61 parameters) on smooth, less smooth and not smooth
-│                                functions, against additive and standard networks; its own README.md and METHODOLOGY.md
-│   └── obsolete/                earlier Fourier work: on disk only, not in git
-└── regression/                  experiment: training a deep PhyKAN with the normalisation rule; report PhyKAN_short.pdf
+│   │                            functions, against additive and standard networks; its own README.md and METHODOLOGY.md
+│   ├── smoothness/, choose.py, compare.py    the code
+│   ├── figures/                 the figure, its data tables (data/) and its outputs (outputs/)
+│   ├── results/                 choose/ and measure/ (every training run, .npz, not in git), logs/
+│   ├── reparametrization/       a pilot with its own README.md, figures/ and results/
+│   └── obsolete/                on disk only: the earlier Fourier work
+└── regression/                  experiment: training a deep PhyKAN with the normalisation rule; its own README.md
+    ├── phykan.py, results.py, compare.py, figures.py, node_plot.py    the code
+    ├── data/                    the measurements
+    ├── results/                 the comparisons computed from them (compare.py), the example's output
+    ├── figures/                 the figures of the report
+    └── report/                  PhyKAN_short.tex and PhyKAN_short.pdf
 ```
+
+**The same layout in every experiment.** The code sits at the top of the experiment's folder. Under it, `figures/`
+holds the figures, `results/` everything the runs produced, and `obsolete/` earlier work. `obsolete/` is on disk only
+and never in git, and nothing reads it. The large files of `results/` (the trained networks, `.npz`) are not in git either.
 
 **One standard for the PhyKAN.** `common/phykan.py` holds the values of the paper (arXiv:2606.23742, section 4.2):
 inputs encoded as 10^(3.65 + 1.5 x), corners 10^(3.65 + 1.9 σ), gains in [−1.5, 1.5]. All three studies use it.
@@ -120,14 +133,14 @@ sh cartpole/run_cloud.sh 32
 
 It builds the trainer, runs the agreement check, then `run_budget.py --setups q --only 4-1-1-1` for every budget and
 repeat; it can be stopped and started again. The 16-parameter network was run with
-`python cartpole/run_budget.py --repeat <r> --workers 4 --setups q --only output_gain8` for repeats 1 to 6. Copy `cartpole/results/budget_protocol2_repeat_sets/networks/` back to combine its networks
+`python cartpole/run_budget.py --repeat <r> --workers 4 --setups q --only output_gain8` for repeats 1 to 6. Copy `cartpole/results/networks/` back to combine its networks
 with the other setups.
 
 The figures:
 
 ```
-python cartpole/figures/figure_protocol2/extract_data.py
-python cartpole/figures/figure_protocol2/make_figure.py
+python cartpole/figures/figure_main/extract_data.py
+python cartpole/figures/figure_main/make_figure.py
 python cartpole/figures/figure_small/extract_data.py
 python cartpole/figures/figure_small/make_figure.py
 ```

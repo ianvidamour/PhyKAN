@@ -4,7 +4,7 @@ Which network learns best, with about the same number of parameters (61 to 65), 
 
 The PhyKANs use the values of the paper (arXiv:2606.23742, section 4.2), shared by the whole repository in `common/phykan.py`: an input x is sent as the frequency 10^(3.65 + 1.5 x), the filter corners are 10^(3.65 + 1.9 σ), and the gains of the filters before a hidden node are limited to ±1.5. The filters into the output may reach ±30 (our own choice). Until 27 December 2026 this study used the values of Ian's later Fourier scripts (10^(3.65 + 1.9 x), gains ±1); the PhyKANs were then run again with the paper's values.
 
-![The two stages](figure/outputs/process.png)
+![The two stages](figures/outputs/process.png)
 
 **The method in short.** A family is all functions with the same smoothness (α); its members differ in their random phases. The full method is in `METHODOLOGY.md`.
 
@@ -41,11 +41,11 @@ The error of each kept network divided by that of the PhyKAN winner (the Q filte
 | Not smooth | Standard, sigmoid, none | 2.26 | 2.21 | 2.17 | 2.12 | 2.06 |
 | Not smooth | Standard, sigmoid, batch (tied) | 1.68 | 1.87 | 2 | 2.11 | 2.1 |
 
-`figure/data/tests.tsv` has the confidence intervals, the corrected p-values, and a Wilcoxon test as a check. The two tests agree on all 170 comparisons.
+`figures/data/tests.tsv` has the confidence intervals, the corrected p-values, and a Wilcoxon test as a check. The two tests agree on all 170 comparisons.
 
 ## Stage one: all 51 architectures
 
-Validation error at 10,000 iterations (geometric mean over the 60 functions for picking). **Bold:** the winner of its kind, and those tied with it. *Italic:* a local winner, the best or tied at a shorter budget (in brackets). Only these go to stage two. `figure/data/candidates.tsv` has the validation errors at every budget.
+Validation error at 10,000 iterations (geometric mean over the 60 functions for picking). **Bold:** the winner of its kind, and those tied with it. *Italic:* a local winner, the best or tied at a shorter budget (in brackets). Only these go to stage two. `figures/data/candidates.tsv` has the validation errors at every budget.
 
 | Architecture | Normalisation | Smooth | Less smooth | Not smooth |
 |---|---|---|---|---|
@@ -109,14 +109,14 @@ Needs Python 3.13, PyTorch, NumPy, SciPy and Matplotlib. Run the commands from t
     python choose.py                        keeps the winners, the tied and the local winners of each kind
     python smoothness/run.py measure        stage two: trains the kept networks on new functions
     python compare.py                       the values and the tests
-    python figure/make_figure.py            the figure
+    python figures/make_figure.py            the figure
 
 There are two versions of the training code, and they train the same networks (`python smoothness/checks/engines.py` compares them):
 
 - **Apple laptop** (the commands above): uses the graphics card. About 3 hours for everything.
 - **Any computer:** add `--engine generic` to both `run.py` commands. Plain PyTorch, much slower; `--part 2/8` shares the work between computers.
 
-A run can be stopped at any time: the same command continues it. `python figure/make_figure.py` alone draws the figure again from the tables in `figure/data`.
+A run can be stopped at any time: the same command continues it. `python figures/make_figure.py` alone draws the figure again from the tables in `figures/data`.
 
 `obsolete/` is kept on disk only and is not in git: the earlier Fourier work (before this study), including an older attempt at fast training written in C (`fast_run`), and the backups made while this study was built. Nothing in this study uses it.
 
@@ -129,7 +129,7 @@ A run can be stopped at any time: the same command continues it. `python figure/
 | `smoothness/protocol.py`, `run.py` | Tuning, training and testing; the command that trains |
 | `smoothness/training/generic.py`, `laptop.py` | The two versions of the training code |
 | `choose.py`, `compare.py` | Stage one: the kept networks. Stage two: the values and the significance tests |
-| `figure/data/candidates.tsv`, `winners.tsv` | All 51 architectures with their validation errors at every budget; the kept networks and their role |
-| `figure/data/errors.tsv`, `tests.tsv` | Every value of panels e and f, g, h; every test |
+| `figures/data/candidates.tsv`, `winners.tsv` | All 51 architectures with their validation errors at every budget; the kept networks and their role |
+| `figures/data/errors.tsv`, `tests.tsv` | Every value of panels e and f, g, h; every test |
 
-`results` has every training run: 459 files for stage one and 135 for stage two. The figure and the tests use 57 of them, for the 19 kept networks; the other 78 are networks kept in earlier versions of the study. With these files, `choose.py` and `compare.py` run without any training.
+`results/` has every training run: 459 files for stage one (`results/choose/`) and 123 for stage two (`results/measure/`). The figure and the tests use 63 of them, for the 21 kept networks of the three families; the other 60 are networks kept in earlier versions of the study. `results/logs/` has the output of the runs. With these files, `choose.py` and `compare.py` run without any training.
