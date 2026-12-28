@@ -10,3 +10,6 @@ __pycache__/
 # Earlier work of every experiment (obsolete/): kept on disk only, never committed
 obsolete/
 .DS_Store
+# The data zips: the folder, its description and checksums are in git, the zips themselves never (zips/README.md)
+zips/*.zip
+zips/*.zip.part
