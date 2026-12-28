@@ -14,6 +14,6 @@ cd "$(dirname "$0")/.."
 sh common/fast_trainer/build.sh
 python cartpole/checks/agreement.py > cartpole_agreement.log 2>&1 || echo "note: see cartpole_agreement.log (two old setups miss 1e-12 by a little)"
 for repeat in 1 2 3 4 5 6; do
-    python cartpole/run_budget.py --repeat "$repeat" --setups q --workers "$1" \
+    python cartpole/run_budget.py --repeat "$repeat" --setups q --only 4-1-1-1 --workers "$1" \
         --budgets 0 50000 100000 150000 200000 250000 300000 350000
 done

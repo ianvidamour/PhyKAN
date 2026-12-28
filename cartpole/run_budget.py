@@ -29,7 +29,7 @@ The commands that made the stored results are in README.md, "Running".
 --test-networks     final networks per setup and budget (default 450); raising it adds networks
 --only              run only the setups whose results folder contains one of the given texts
 --setups            main (default: the seven setups of the main comparison), small (the size study) or q (the PhyKAN
-                    with the Q filter)
+                    with the Q filter, 4-1-1-1 and 4-1-1; --only 4-1-1-1 or --only output_gain8 for one of them)
 Training episodes are always capped at 500 steps. A setting other than the default is part of the
 task folder's name (e.g. standard_12deg_final2000), so results of different settings never mix.
 
