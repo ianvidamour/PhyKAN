@@ -22,9 +22,10 @@ POINTER, INT, DOUBLE = ct.c_void_p, ct.c_int, ct.c_double
 
 
 @lru_cache(None)
-def library(experiment):
-    """The trainer compiled with this experiment's task (build.sh writes trainer_<experiment>.so)."""
-    k = ct.CDLL(str(Path(__file__).with_name(f"trainer_{experiment}.so")))
+def library(experiment, critic_width=SETTINGS["critic_width"]):
+    """The trainer compiled with this experiment's task and critic width (build.sh writes
+    trainer_<experiment>_critic<width>.so)."""
+    k = ct.CDLL(str(Path(__file__).with_name(f"trainer_{experiment}_critic{critic_width}.so")))
     if sys.platform == "darwin":       # matrix products: Apple's Accelerate, or PyTorch's library on Linux
         blas = ct.CDLL("/System/Library/Frameworks/Accelerate.framework/Accelerate")
     else:
@@ -34,6 +35,7 @@ def library(experiment):
     k.blas.restype = None
     k.blas(blas.dgemm_)
     k.parameter_count.argtypes = [POINTER]
+    k.critic_parameters.argtypes = []
     k.cycle.argtypes = [POINTER, DOUBLE, POINTER,           # spec, scale, task_params
                         POINTER, POINTER, POINTER,          # w, m, v
                         POINTER, POINTER, POINTER,          # stats, state, counters
@@ -101,11 +103,13 @@ def evaluate(actor, task, weights, stats, tests, max_steps, experiment="cartpole
     return out
 
 
-def train(actor, task, lr, seeds, steps, tests=None, test_steps=None, experiment="cartpole"):
+def train(actor, task, lr, seeds, steps, tests=None, test_steps=None, experiment="cartpole",
+          critic_width=SETTINGS["critic_width"]):
     """Train `actor` on `task` with the compiled trainer for `steps` steps, then test the controller once.
     seeds: {stream: seed} of this network (common/seeds.py).
     tests: starting states of the test (default: none).
     test_steps: length cap of a test episode (default: the task's, as in training).
+    critic_width: width of the critic's two hidden layers (the trainer compiled for it is used).
     Returns the run's record. The test arrays (steps, lengths, weights, stats) have one row, for the
     single test at the end; the stored files keep that layout."""
     if test_steps is None:
@@ -114,12 +118,13 @@ def train(actor, task, lr, seeds, steps, tests=None, test_steps=None, experiment
         tests = np.zeros((0, 4))
     tests = np.ascontiguousarray(tests, dtype="d")
     cfg = SETTINGS
-    k = library(experiment)
+    k = library(experiment, critic_width)
     ints, scale = spec(actor)
     P = actor.parameter_count()
     assert k.parameter_count(ints.ctypes.data) == P
-    critic, noise_rng, batch_rng = start(actor, task, seeds)
+    critic, noise_rng, batch_rng = start(actor, task, seeds, critic_width)
     w = pack(actor, torch.tensor(math.log(cfg["initial_std"]), dtype=torch.float64), critic)
+    assert len(w) == P + 1 + k.critic_parameters()      # actor, log sigma, critic
     m, v = np.zeros_like(w), np.zeros_like(w)           # Adam's moments
     stats = actor.statistics().copy()
     if actor.normalised:

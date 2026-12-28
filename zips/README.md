@@ -28,7 +28,7 @@ You need only the zips of what you want to rerun: the figures, tables and statis
 
 | Zip | What it holds | Unpacks into |
 |---|---|---|
-| `cartpole_phykan_19.zip` | PhyKAN 19 parameters, corner filter: 28,775 networks | `cartpole/results/networks/repeat_*/standard_12deg/phykan/fixed_0.197/4-1-1-1/` |
+| `cartpole_phykan_19.zip` | PhyKAN 19 parameters, corner filter: 28,775 networks | `cartpole/results/networks/repeat_*/standard_12deg_critic64/phykan/fixed_0.197/4-1-1-1/` |
 | `cartpole_phykan_q_19.zip` | PhyKAN 19 parameters, Q filter: 28,450 | `…/phykan_q/fixed_0.197/4-1-1-1/` |
 | `cartpole_silu_none_19.zip` | SiLU 19 parameters, no normalisation: 28,350 | `…/silu/no_normalisation/4-2-2-1/` |
 | `cartpole_silu_fixed1_19.zip` | SiLU 19 parameters, fixed scale 1: 27,900 | `…/silu/fixed_1/4-2-2-1/` |
@@ -38,13 +38,14 @@ You need only the zips of what you want to rerun: the figures, tables and statis
 | `cartpole_silu_none_13.zip` | SiLU 13 parameters, no normalisation: 25,950 | `…/silu/no_normalisation/4-2-1/` |
 | `cartpole_silu_fixed1_13.zip` | SiLU 13 parameters, fixed scale 1: 25,525 | `…/silu/fixed_1/4-2-1/` |
 | `cartpole_silu_bn_15.zip` | SiLU 15 parameters, batch normalisation: 25,400 | `…/silu/batchnorm_from_1/4-2-1/` |
+| `cartpole_critic16_200k.zip` | The five setups of the main comparison with the 16-unit critic, 200k: 18,525 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/` |
 | `fourier_choose.zip` | Fourier stage one, every training run: 459 | `fourier/results/choose/` |
 | `fourier_measure.zip` | Fourier stage two, every training run: 123 | `fourier/results/measure/` |
 | `fourier_reparametrization.zip` | The Fourier reparametrization pilot: 6 | `fourier/reparametrization/results/` |
 
 Each CartPole zip holds all six repeats of one setup: the picking networks of every rate (`tuning/`), the 450
 final networks of every budget (`test/`) and the tie tests (`tie_test/`). The main figure needs the first five
-CartPole zips, the figure of the smaller networks the other five. Regression needs no zip: all its data is in git.
+CartPole zips, the figure of the smaller networks the next five. Regression needs no zip: all its data is in git.
 `obsolete/` folders are not packed.
 
 ## Making the zips again

@@ -19,7 +19,7 @@ pack() {    # pack <name> <folder>...: every .npz under the folders, in a fixed 
     echo "$name.zip: $(unzip -Z1 "$out" | wc -l | tr -d ' ') files"
 }
 setup() {   # the folders of one CartPole setup, all six repeats
-    echo $N/repeat_*/standard_12deg/$1
+    echo $N/repeat_*/standard_12deg_critic64/$1
 }
 
 # CartPole, main comparison
@@ -34,6 +34,8 @@ pack cartpole_phykan_q_16      $(setup phykan_q/fixed_0.197_output_gain8/4-1-1)
 pack cartpole_silu_none_13     $(setup silu/no_normalisation/4-2-1)
 pack cartpole_silu_fixed1_13   $(setup silu/fixed_1/4-2-1)
 pack cartpole_silu_bn_15       $(setup silu/batchnorm_from_1/4-2-1)
+# CartPole, the 16-unit critic (the five setups of the main comparison, 200k)
+pack cartpole_critic16_200k    $N/repeat_*/standard_12deg_critic16
 # Fourier
 pack fourier_choose            fourier/results/choose
 pack fourier_measure           fourier/results/measure

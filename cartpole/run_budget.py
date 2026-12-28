@@ -30,8 +30,10 @@ The commands that made the stored results are in README.md, "Running".
 --only              run only the setups whose results folder contains one of the given texts
 --setups            main (default: the seven setups of the main comparison), small (the size study) or q (the PhyKAN
                     with the Q filter, 4-1-1-1 and 4-1-1; --only 4-1-1-1 or --only output_gain8 for one of them)
-Training episodes are always capped at 500 steps. A setting other than the default is part of the
-task folder's name (e.g. standard_12deg_final2000), so results of different settings never mix.
+--critic-width      width of the PPO critic's two hidden layers: 64 (default), 16 or 8
+Training episodes are always capped at 500 steps. The critic width is always part of the task folder's name
+(standard_12deg_critic64), and so is a test length other than the default (e.g. standard_12deg_critic64_final2000),
+so results of different settings never mix.
 
 Seeds (common/seeds.py): every network has an address, (repeat, budget, stage, rate, network number k),
 and numpy's SeedSequence turns the root number and the address into the network's six seeds. Nothing is
@@ -131,8 +133,9 @@ def address(repeat, budget, stage, rate=None, k=1):
 
 
 def folder(repeat, setup, budget):
-    """Results of one setup and budget. Test lengths other than the defaults are part of the task folder's name."""
-    name = su.task_folder(setup["angle_limit"], setup["start_range"])
+    """Results of one setup and budget. The critic width, and test lengths other than the defaults, are part of
+    the task folder's name."""
+    name = su.task_folder(setup["angle_limit"], setup["start_range"]) + f"_critic{setup['critic_width']}"
     if setup["pick_test_steps"] != PICK_TEST_STEPS:
         name += f"_pick{setup['pick_test_steps']}"
     if setup["final_test_steps"] != FINAL_TEST_STEPS:
@@ -153,7 +156,8 @@ def train_network(setup, rate, where, budget, steps, stage):
     task = Task(su.radians(setup["angle_limit"]), setup["start_range"])
     tests = evaluation_starts(stage, where[1], setup["angle_limit"], setup["start_range"])
     s = seeds.network_seeds(where)
-    record = bridge.train(su.build(setup, s["actor"]), task, rate, s, budget, tests=tests, test_steps=steps)
+    record = bridge.train(su.build(setup, s["actor"]), task, rate, s, budget, tests=tests, test_steps=steps,
+                          critic_width=setup["critic_width"])
     record.pop("full")
     return record
 
@@ -249,11 +253,12 @@ def choose_rate(pool, setup, where, rates, repeat):
 
 
 def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START, pick=PICK_TEST_STEPS,
-         final=FINAL_TEST_STEPS, test_networks=TEST_NETWORKS, only=None, group="main"):
+         final=FINAL_TEST_STEPS, test_networks=TEST_NETWORKS, only=None, group="main", critic_width=64):
     Task(su.radians(angle_limit), start_range)          # refuses a start range at or beyond the angle limit
     setups = []
     for label in {"main": su.MAIN, "small": su.SMALL, "q": su.Q}[group]:
-        setup = su.make_setup(label, angle_limit, start_range, pick_test_steps=pick, final_test_steps=final,
+        setup = su.make_setup(label, angle_limit, start_range, critic_width=critic_width, pick_test_steps=pick,
+                              final_test_steps=final,
                               backend="fast", output_scale=OUTPUT_SCALE)
         # --only, e.g. phykan/fixed_0.197 silu/no_normalisation: keep setups whose folder contains one of them
         if only is None or any(text in str(folder(repeat, setup, budgets[0])) for text in only):
@@ -388,7 +393,8 @@ if __name__ == "__main__":
     p.add_argument("--test-networks", type=int, default=TEST_NETWORKS, help="final networks per setup and budget (default 450)")
     p.add_argument("--only", nargs="+", help="run only setups whose folder contains one of these, e.g. phykan/fixed_0.197")
     p.add_argument("--setups", choices=["main", "small", "q"], default="main", help="main (default), small (size study) or q (Q filter)")
+    p.add_argument("--critic-width", type=int, default=64, choices=[64, 16, 8], help="width of the critic's two hidden layers (default 64)")
     a = p.parse_args()
     torch.set_num_threads(1)
     main(a.repeat, a.budgets, a.workers, a.angle_limit, a.start_range, a.pick_test_steps, a.final_test_steps,
-         a.test_networks, a.only, a.setups)
+         a.test_networks, a.only, a.setups, a.critic_width)

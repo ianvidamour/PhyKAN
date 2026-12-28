@@ -6,7 +6,7 @@
 #
 # Needs Python with numpy, scipy and torch, and a C++ compiler. Run it from anywhere; it can be stopped and started
 # again: networks that are already stored are not trained again. The results go to
-# cartpole/results/networks/repeat_<n>/standard_12deg/phykan_q/... (.npz files are not
+# cartpole/results/networks/repeat_<n>/standard_12deg_critic64/phykan_q/... (.npz files are not
 # in git: copy the folder back to combine it with the other setups).
 set -eu
 if [ $# -ne 1 ]; then echo "usage: sh cartpole/run_cloud.sh <workers>   (about the number of cores)"; exit 1; fi

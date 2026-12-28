@@ -71,7 +71,7 @@ PhyKAN_normalisation/
 │   ├── figures/                 figure_main (the main comparison), figure_small (the smaller networks),
 │   │                            budget_figure.py (their shared code), theme.py (colours per setup)
 │   ├── results/
-│   │   ├── networks/repeat_1 … repeat_6/standard_12deg/<network>/<normalisation>/<shape>/budget_<steps>/
+│   │   ├── networks/repeat_1 … repeat_6/standard_12deg_critic<width>/<network>/<normalisation>/<shape>/budget_<steps>/
 │   │   │       (each rate choice in choice.json; the trained networks, .npz, are not in git)
 │   │   └── analysis/start_policy.json   the untrained policies (checks/start_policy.py)
 │   └── obsolete/                on disk only: budget/ (protocol 1, its code in commit 34e284f) and budget_protocol2/
@@ -140,6 +140,16 @@ It builds the trainer, runs the agreement check, then `run_budget.py --setups q 
 repeat; it can be stopped and started again. The 16-parameter network was run with
 `python cartpole/run_budget.py --repeat <r> --workers 4 --setups q --only output_gain8` for repeats 1 to 6. Copy `cartpole/results/networks/` back to combine its networks
 with the other setups.
+
+**A smaller critic.** Every network above is trained with the PPO critic 4-64-64-1. `--critic-width 16` (or 8) trains
+with a 4-16-16-1 (or 4-8-8-1) critic instead; the width is part of every results folder's name
+(`standard_12deg_critic64`, `standard_12deg_critic16`), so the results never mix. The stored 16-unit results are the
+five setups of the main figure at 200k, six repeats, run repeat by repeat with
+
+```
+python cartpole/run_budget.py --repeat 1 --critic-width 16 --budgets 200000 --only phykan/fixed_0.197/4-1-1-1 silu/
+python cartpole/run_budget.py --repeat 1 --critic-width 16 --budgets 200000 --setups q --only 4-1-1-1
+```
 
 The figures:
 

@@ -5,7 +5,8 @@ rollout 1024 steps, 10 passes in minibatches of 64, discount 0.99, GAE 0.95, cli
 gradient-norm clip 0.5. Policy: Gaussian on a pre-tanh action, mean = actor output, one learned
 log sigma (start log 0.6, kept in [log 0.1, 1]); action = tanh(sample). A failure ends the
 episode without bootstrapping; the step cap bootstraps; advantages never cross an episode end.
-Critic: a SiLU MLP 4-64-64-1 without normalisation, its own Adam rate (0.001).
+Critic: a SiLU MLP 4-W-W-1 without normalisation (W: critic width, 64 unless a run sets another), its own Adam
+rate (0.001).
 
 Normalised actors: during updates mu, var come from each minibatch, with gradient. For acting
 they are stored: calibrated on random-action states before the first rollout, then on the
@@ -26,20 +27,19 @@ from .normalisation import DTYPE
 
 SETTINGS = dict(rollout=1024, minibatch=64, epochs=10, gamma=0.99, lam=0.95, clip=0.2,
                 grad_clip=0.5, min_log_std=math.log(0.1), max_log_std=1.0, initial_std=0.6,
-                critic_lr=0.001, critic_shape="4-64-64-1", warmup=1024)
+                critic_lr=0.001, critic_width=64, warmup=1024)
 _HALF_LOG_2PI = 0.5 * math.log(2 * math.pi)
 
 
-def make_critic(seed, inputs=4):
-    shape = f"{inputs}" + SETTINGS["critic_shape"][1:]
-    return Network("mlp", shape, "none", seed=seed)
+def make_critic(seed, inputs=4, width=SETTINGS["critic_width"]):
+    return Network("mlp", f"{inputs}-{width}-{width}-1", "none", seed=seed)
 
 
-def start(actor, task, seeds):
+def start(actor, task, seeds, critic_width=SETTINGS["critic_width"]):
     """What both trainers (this file and fast_trainer/bridge.py) do before the first rollout: build the
     critic, calibrate a normalised actor on random-action states, and start the two random streams of
     training (action noise and minibatch order). Returns (critic, noise generator, minibatch generator)."""
-    critic = make_critic(seeds["critic"], task.inputs)
+    critic = make_critic(seeds["critic"], task.inputs, critic_width)
     if actor.normalised:
         actor.calibrate(warmup_states(task, seeds["warmup"], SETTINGS["warmup"]))
     noise_rng = torch.Generator().manual_seed(seeds["noise"])
@@ -116,12 +116,12 @@ def update(actor, critic, log_std, actor_opt, critic_opt, obs, latents, old_log_
     return skipped
 
 
-def train(actor, task, lr, seeds, steps):
+def train(actor, task, lr, seeds, steps, critic_width=SETTINGS["critic_width"]):
     """Train `actor` (a Network) on `task` for `steps` steps. seeds: {stream: seed} (common/seeds.py).
     Returns a dict (the trained actor stays in `actor`)."""
     cfg = SETTINGS
     clock = time.perf_counter()
-    critic, noise_rng, batch_rng = start(actor, task, seeds)
+    critic, noise_rng, batch_rng = start(actor, task, seeds, critic_width)
     log_std = torch.nn.Parameter(torch.tensor(math.log(cfg["initial_std"]), dtype=DTYPE))
     actor_opt = torch.optim.Adam([*actor.parameters(), log_std], lr=lr)
     critic_opt = torch.optim.Adam(critic.parameters(), lr=cfg["critic_lr"])

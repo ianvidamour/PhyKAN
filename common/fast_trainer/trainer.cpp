@@ -17,16 +17,19 @@
 //   spec[10 ...]         layer sizes: inputs, L hidden widths, outputs (1)
 //   scale                the fixed scale (normalisation 1)
 // Parameter order, as PyTorch lists network.py's parameters: PhyKAN output bias (if any), hidden
-// layers, normalisations (gamma, beta), output layer; then log sigma; then the critic (SiLU 4-64-64-1).
+// layers, normalisations (gamma, beta), output layer; then log sigma; then the critic (SiLU 4-W-W-1).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <vector>
 using namespace std;
 namespace {
-// M: largest rollout. B: minibatch. W: width of the critic's hidden layers.
-// C: number of critic parameters (4-64-64-1: weights and biases of three layers).
-constexpr int M = 1024, B = 64, W = 64, C = 4 * W + W + W * W + W + W + 1;
+// M: largest rollout. B: minibatch. W: width of the critic's hidden layers (CRITIC_WIDTH, set by build.sh).
+// C: number of critic parameters (4-W-W-1: weights and biases of three layers).
+#ifndef CRITIC_WIDTH
+#define CRITIC_WIDTH 64
+#endif
+constexpr int M = 1024, B = 64, W = CRITIC_WIDTH, C = 4 * W + W + W * W + W + W + 1;
 // eps: added to the batch variance. clock_hz: the FPAA clock warp 4e6 / pi (common/phykan.py, _WARP).
 constexpr double eps = 1e-5, ln10 = 2.302585092994045684, clock_hz = 4e6 / 3.14159265358979323846;
 inline double sq(double v) { return v * v; }
@@ -298,7 +301,7 @@ struct Actor {
     }
 };
 
-// Critic: SiLU MLP 4-64-64-1, matrix products through the caller's BLAS.
+// Critic: SiLU MLP 4-W-W-1, matrix products through the caller's BLAS.
 using Gemm = void (*)(const char *, const char *, const int *, const int *, const int *, const double *,
                       const double *, const int *, const double *, const int *, const double *, double *, const int *);
 Gemm mm;
@@ -309,8 +312,9 @@ void product(char ta, char tb, int m, int n, int k, const double *a, const doubl
 }
 struct Critic { double w1[W][4], b1[W], w2[W * W], b2[W], out[W], bias; };
 static_assert(sizeof(Critic) == C * sizeof(double));
+extern "C" int critic_parameters() { return C; }
 // Values of n <= B states; with g, also adds the gradient of the mean squared error to `target`.
-// Each loop over the 64 units is a plain loop over contiguous memory, so that the compiler computes
+// Each loop over the W units is a plain loop over contiguous memory, so that the compiler computes
 // 4 or 8 units per instruction (exponentials included); sums over units stay in their original order.
 void values(const Critic &net, const double *obs, int n, double *val, Critic *g = nullptr, const double *target = nullptr) {
     alignas(64) double a[B * W], j[B * W], b[B * W], w1t[4][W];

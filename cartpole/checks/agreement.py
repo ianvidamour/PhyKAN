@@ -1,8 +1,8 @@
 """Check that the compiled trainer does exactly what the plain PyTorch code does.
 
-For each setup: one training of 1024 steps (one rollout, ten PPO passes) and one of 848 steps (a
-rollout shorter than the minibatch grid), once with common/ppo.py and once with the C++ trainer,
-from the same start. Pass: every parameter (actor, log sigma, critic) and stored statistic agree
+For each critic width (64, 16, 8) and setup: one training of 1024 steps (one rollout, ten PPO passes) and
+one of 848 steps (a rollout shorter than the minibatch grid), once with common/ppo.py and once with the C++
+trainer, from the same start. Pass: every parameter (actor, log sigma, critic) and stored statistic agree
 to 1e-12, and the episodes are identical.
 
     python cartpole/checks/agreement.py
@@ -36,19 +36,19 @@ def main(rate=0.003):
     torch.set_num_threads(1)
     s = seeds.network_seeds((seeds.NETWORK, 0, 0, 0, 0, 42))   # repeat 0: no experiment uses it
     task, ok = Task(), True
-    for net, norm, value, shape, *kind in SETUPS:
+    for width, (net, norm, value, shape, *kind) in ((w, x) for w in (64, 16, 8) for x in SETUPS):
         kind = kind[0] if kind else ""
         for steps in (1024, 848):
             a = Network(net, shape, norm, value, seed=s["actor"], filter=kind)
-            r = ppo.train(a, task, rate, s, steps)
+            r = ppo.train(a, task, rate, s, steps, critic_width=width)
             b = Network(net, shape, norm, value, seed=s["actor"], filter=kind)
-            f = bridge.train(b, task, rate, s, steps)
+            f = bridge.train(b, task, rate, s, steps, critic_width=width)
             err = abs(f["full"] - bridge.pack(a, r["log_std"], r["critic"])).max()
             serr = abs(f["stats"][-1] - a.statistics()).max() if a.normalised else 0.0
             same = np.array_equal(r["episode_length"], f["episodes"])
             good = err < 1e-12 and serr < 1e-12 and same
             ok &= good
-            print(f"{net + ('_q' if kind else ''):9}{norm:10}{shape:10}{steps:5} steps  parameters {err:.0e}  statistics {serr:.0e}  "
+            print(f"critic {width:2d}  {net + ('_q' if kind else ''):9}{norm:10}{shape:10}{steps:5} steps  parameters {err:.0e}  statistics {serr:.0e}  "
                   f"episodes {'identical' if same else 'DIFFER'}  {'pass' if good else 'FAIL'}", flush=True)
     return ok
 

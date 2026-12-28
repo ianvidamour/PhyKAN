@@ -2,7 +2,8 @@
 
 A setup is a dict: network ('phykan' or 'mlp'), normalisation ('fixed', 'batchnorm' or 'none'), value (the
 scale, or None), shape (e.g. '4-1-1-1'), activation ('silu' or 'relu'; ignored by PhyKAN), angle_limit
-(degrees), start_range. Runners add their own keys (backend, test lengths).
+(degrees), start_range, critic_width (of the PPO critic's two hidden layers, 64 unless given). Runners add
+their own keys (backend, test lengths).
 """
 import math
 import os
@@ -13,6 +14,7 @@ import numpy as np
 from cartpole.cartpole import STANDARD_ANGLE, STANDARD_START
 from common.constants import GAMMA
 from common.network import Network
+from common.ppo import SETTINGS as PPO
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results"
@@ -62,6 +64,7 @@ Q = ["PhyKAN Q fixed", "PhyKAN Q fixed 4-1-1 gain 8"]
 
 
 def make_setup(label, angle_limit=12.0, start_range=STANDARD_START, **extra):
+    extra.setdefault("critic_width", PPO["critic_width"])
     network, normalisation, value, shape, activation = SETUPS[label]
     if label in OUTPUT_GAIN_LIMIT:
         extra = dict(extra, output_gain_limit=OUTPUT_GAIN_LIMIT[label])
