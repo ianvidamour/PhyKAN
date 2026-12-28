@@ -65,7 +65,8 @@ def rate_index(rate):
 
 
 def drops(lengths, test_steps):
-    """Number of starts from which the pole fell before test_steps (lengths: episode length from each start)."""
+    """Number of starts from which the pole fell (lengths: test_steps for an episode that balanced to the end,
+    minus the action of the fall otherwise; common/fast_trainer/trainer.cpp evaluate)."""
     return int((np.asarray(lengths) < test_steps).sum())
 
 

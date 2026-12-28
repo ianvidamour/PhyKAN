@@ -86,8 +86,9 @@ def pack(actor, log_std, critic):
 
 
 def evaluate(actor, task, weights, stats, tests, max_steps, experiment="cartpole"):
-    """Test episode lengths of a stored controller (actor parameters `weights`, stored statistics `stats`)
-    from the starting states `tests`, each at most max_steps long. `actor` gives only the shape."""
+    """Test episodes of a stored controller (actor parameters `weights`, stored statistics `stats`) from the
+    starting states `tests`, each at most max_steps long: max_steps where the pole stayed up, minus the action
+    on which it fell otherwise. `actor` gives only the shape."""
     k = library(experiment)
     ints, scale = spec(actor)
     w = np.ascontiguousarray(weights, dtype="d")

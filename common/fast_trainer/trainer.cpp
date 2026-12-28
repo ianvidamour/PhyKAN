@@ -378,8 +378,9 @@ void adam(double *w, double *m, double *v, const double *grad, int n, int t, dou
 extern "C" void blas(Gemm f) { mm = f; }
 extern "C" int parameter_count(const int *spec) { return Spec(spec, 0.).count(); }
 
-// Deterministic test episodes from the given starts, each at most max_steps long; writes their lengths.
-// (Training episodes stay capped at task::MAX_STEPS.)
+// Deterministic test episodes from the given starts, each at most max_steps long. Writes max_steps for an
+// episode in which the pole stays up, and minus the action on which it fell otherwise, so that a fall on the
+// last action is told apart from balancing to the end. (Training episodes stay capped at task::MAX_STEPS.)
 extern "C" void evaluate(const int *spec, double scale, const double *task_params, const double *w,
                          const Stats *stats, const task::State *starts, int n, int max_steps, int *lengths) {
     const Spec sp(spec, scale);
@@ -387,14 +388,15 @@ extern "C" void evaluate(const int *spec, double scale, const double *task_param
     for (int i = 0; i < n; i++) {
         task::State x = starts[i];
         int t = 0;
+        bool fell = false;
         double o[task::OBS], y;
         do {
             ++t;
             task::observe(x, o);
             actor.forward(o, 1, sp.norm ? stats : nullptr, &y);
-            if (task::advance(x, tanh(y), task_params)) break;
-        } while (t < max_steps);
-        lengths[i] = t;
+            fell = task::advance(x, tanh(y), task_params);
+        } while (!fell && t < max_steps);
+        lengths[i] = fell ? -t : t;
     }
 }
 
