@@ -41,7 +41,8 @@ You need only the zips of what you want to rerun: the figures, tables and statis
 | `cartpole_relu_none_19.zip` | ReLU 19 parameters, no normalisation: 28,175 | `…/relu/no_normalisation/4-2-2-1/` |
 | `cartpole_relu_fixed1_19.zip` | ReLU 19 parameters, fixed scale 1: 28,000 | `…/relu/fixed_1/4-2-2-1/` |
 | `cartpole_relu_bn_23.zip` | ReLU 23 parameters, batch normalisation: 28,125 | `…/relu/batchnorm_from_1/4-2-2-1/` |
-| `cartpole_critic16_200k.zip` | The five setups of the main comparison with the 16-unit critic, 200k: 18,525 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/` |
+| `cartpole_critic16_main.zip` | The five setups of the main comparison with the 16-unit critic, budgets 0 to 350k and 200k: 105,300 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/` |
+| `cartpole_critic16_small.zip` | The five smaller networks with the 16-unit critic, budgets 0 to 350k: 86,675 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/` |
 | `cartpole_critic8_main.zip` | The five setups of the main comparison with the 8-unit critic, budgets 0 to 350k: 86,825 | `cartpole/results/networks/repeat_*/standard_12deg_critic8/` |
 | `cartpole_critic8_small.zip` | The five smaller networks with the 8-unit critic, budgets 0 to 350k: 87,125 | `cartpole/results/networks/repeat_*/standard_12deg_critic8/` |
 | `cartpole_critic16_relu.zip` | The three ReLU setups with the 16-unit critic, budgets 0 to 350k: 51,700 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/relu/` |
