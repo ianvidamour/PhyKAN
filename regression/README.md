@@ -70,7 +70,7 @@ The geometric mean ratio was 0.8963 with a 95% confidence interval of 0.8760 to 
 | Localised peak | 0.875 | 0.804–0.953 | 0.0077 |
 | Four inputs | 0.908 | 0.883–0.933 | <0.001 |
 
-The fixed method had lower error on four functions and higher error on Friedman 1. The sine result is inconclusive. The table averages the architectures tested within each function. Individual architectures may differ. In the last hidden layer of the 12-layer cosine network with two filters the medians over 500 learned values were gamma = 0.469 and beta = −0.086, compared with 0.197 and zero before training.
+At the common rate 0.003, the fixed method had lower error on four functions and higher error on Friedman 1; the sine result is inconclusive. With a rate chosen separately for each method, Friedman 1 goes the other way (ratio 0.962) and so does the sine (1.037, learned ahead); the overall advantage of the fixed method is larger. The table averages the architectures tested within each function. Individual architectures may differ. In the last hidden layer of the 12-layer cosine network with two filters the medians over 500 learned values were gamma = 0.469 and beta = −0.086, compared with 0.197 and zero before training.
 
 The t-tests for the six functions use Holm correction (`common/stats.py`) across six comparisons. The 24 setting-specific t-tests use their own Holm correction. The tests across the six pairs of methods in the 32-run screen form another family. Confidence intervals in the tables are individual intervals. The final column for each test family gives the adjusted p-value.
 

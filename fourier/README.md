@@ -20,7 +20,7 @@ At each budget, every kept PhyKAN is compared with every kept additive and stand
 - **Less smooth functions:** 2.1 to 4.0 times lower than the additive networks, 4.6 to 9.2 times lower than the standard networks.
 - **Not smooth functions:** 1.2 to 1.8 times lower than the additive networks, 1.7 to 2.3 times lower than the standard networks.
 - **The Q-filter PhyKANs with 1 and 2 hidden layers** are kept as local winners (smooth functions: 1,000 and 2,000 iterations, and 500 to 2,000; less smooth functions: 500). Both are also significantly better than every kept additive and standard network at every budget.
-- **The PhyKAN with the corner filter** is beaten by the Q filter in every family, so it is not kept.
+- **The PhyKAN with the corner filter** is beaten by the Q filter in every family, so it is not kept. On less smooth and not smooth functions it is also worse than the best additive network (validation error 0.018 against 0.0084, and 0.23 against 0.15); the PhyKAN result rests on the Q filter.
 
 The error of each kept network divided by that of the PhyKAN winner (the Q filter without a hidden layer, in all three families), for each number of iterations (geometric mean over the 60 new functions). Above 1, the PhyKAN is better; n.s.: not significant. The last word of a name is the normalisation; (tied): not significantly different from the winner at 10,000; (local): the best or tied only at a shorter budget.
 

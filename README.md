@@ -25,16 +25,19 @@ The figure shows why the original cascade is limited to $Q\leq 0.5$ and how the 
 
 ![PhyKAN against SiLU, six repeats pooled](cartpole/figures/figure_main/outputs/figure_main.png)
 
-PhyKAN (19 parameters) is compared with SiLU networks of the same size without normalisation, with a fixed
-scale and with batch normalisation. PhyKAN is drawn with two filters: the corner filter of the paper, and the Q
+PhyKAN (19 parameters) is compared with SiLU networks of 19 weights and biases without normalisation, with a fixed
+scale and with batch normalisation (which adds a scale and a shift per hidden unit: 23 parameters). PhyKAN is drawn with two filters: the corner filter of the paper, and the Q
 filter, which also learns the sharpness of its peak. The corner filter learns faster (better than the Q filter at
-50k and 100k steps) and is the same afterwards. From 250k steps on, it has significantly more networks that never
-drop the pole than all three SiLU setups; at 350k, 99.4% of its networks, against 91.7–94.6%.
+50k and 100k steps) and does not differ significantly from it afterwards. From 250k steps on, it has significantly
+more networks that never drop the pole than all three SiLU setups; at 350k, 99.4% of its networks, against
+91.7–94.6%. The narrowest margin is against SiLU without normalisation (Holm p 0.03 to 0.045 from 250k on); at 350k
+PhyKAN is ahead in all six repeats.
 
 ![The smaller networks, six repeats pooled](cartpole/figures/figure_small/outputs/figure_small.png)
 
-The smaller networks: PhyKAN 16 against SiLU 13 and 15. Here the Q filter learns faster (better than the corner
-filter at 50k and 100k steps) and is the same afterwards. It is better than SiLU with a fixed scale and with batch
+The smaller networks: PhyKAN 16 against SiLU 13 and 15. The PhyKAN's output edge has the gain limit ±8 (all its
+other edges ±1.5). Here the Q filter learns faster (better than the corner filter at 50k and 100k steps) and does not
+differ significantly from it afterwards. It is better than SiLU with a fixed scale and with batch
 normalisation at almost every budget, and does not differ from SiLU without normalisation except at 100k (SiLU
 ahead) and 200k (PhyKAN ahead); from 250k on the two match.
 
@@ -101,7 +104,8 @@ holds the figures, `results/` everything the runs produced, and `obsolete/` earl
 and never in git, and nothing reads it. The large files of `results/` (the trained networks, `.npz`) are not in git either.
 
 **One standard for the PhyKAN.** `common/phykan.py` holds the values of the paper (arXiv:2606.23742, section 4.2):
-inputs encoded as 10^(3.65 + 1.5 x), corners 10^(3.65 + 1.9 σ), gains in [−1.5, 1.5]. All three studies use it.
+inputs encoded as 10^(3.65 + 1.5 x), corners 10^(3.65 + 1.9 σ), gains in [−1.5, 1.5]. All three studies use it, with a wider limit on the output edges in two places, marked where
+they occur: ±8 in the smaller CartPole PhyKAN (4-1-1) and ±30 in the Fourier study.
 
 ## Running
 

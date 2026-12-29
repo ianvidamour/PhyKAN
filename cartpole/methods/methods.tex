@@ -32,7 +32,7 @@
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.82\textwidth]{protocol_diagram.pdf}
-\caption{The protocol at a glance, with the values of the CartPole study. For every network type and every training budget, the learning rate is chosen on a validation set with networks used for nothing else; new networks are then trained at the chosen rate and tested on a separate test set. The whole procedure is repeated with new training seeds and new validation and test sets, and the types are compared at each budget with an exact paired test.}
+\caption{The protocol at a glance, with the values of the CartPole study. For every network type and every training budget, the learning rate is chosen on a validation set with networks used for nothing else; new networks are then trained at the chosen rate and tested on a separate test set. The whole procedure is repeated with new training seeds and new validation and test sets, and the types are compared at each budget with a paired $t$-test over the repeats.}
 \label{fig:protocol}
 \end{figure}
 
