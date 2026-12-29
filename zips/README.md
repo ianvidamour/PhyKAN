@@ -44,6 +44,8 @@ You need only the zips of what you want to rerun: the figures, tables and statis
 | `cartpole_critic16_200k.zip` | The five setups of the main comparison with the 16-unit critic, 200k: 18,525 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/` |
 | `cartpole_critic8_main.zip` | The five setups of the main comparison with the 8-unit critic, budgets 0 to 350k: 86,825 | `cartpole/results/networks/repeat_*/standard_12deg_critic8/` |
 | `cartpole_critic8_small.zip` | The five smaller networks with the 8-unit critic, budgets 0 to 350k: 87,125 | `cartpole/results/networks/repeat_*/standard_12deg_critic8/` |
+| `cartpole_critic16_relu.zip` | The three ReLU setups with the 16-unit critic, budgets 0 to 350k: 51,700 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/relu/` |
+| `cartpole_critic8_relu.zip` | The three ReLU setups with the 8-unit critic, budgets 0 to 350k: 51,550 | `cartpole/results/networks/repeat_*/standard_12deg_critic8/relu/` |
 | `fourier_choose.zip` | Fourier stage one, every training run: 459 | `fourier/results/choose/` |
 | `fourier_measure.zip` | Fourier stage two, every training run: 123 | `fourier/results/measure/` |
 | `fourier_reparametrization.zip` | The Fourier reparametrization pilot: 6 | `fourier/reparametrization/results/` |
