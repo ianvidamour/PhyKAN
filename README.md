@@ -42,10 +42,13 @@ differ significantly from it afterwards. It is better than SiLU with a fixed sca
 normalisation at almost every budget, and does not differ from SiLU without normalisation except at 100k (SiLU
 ahead) and 200k (PhyKAN ahead); from 250k on the two match.
 
-PhyKAN 4-1-1 (16 parameters) is the smallest PhyKAN we found that learns CartPole. PhyKAN 4-1 (13 parameters, no
-hidden layer) was tried on 29 December 2026 with both filters (output gain limits 32 and 8, from the slope the task
-needs at the upright state), without normalisation and with the fixed rule on its inputs, at the 16-unit critic up
-to 350k steps: at most about 10% of its networks never drop. That code and those runs were removed.
+PhyKAN 4-1 (13 parameters, no hidden layer; output gain limits 32 for the corner filter and 8 for the Q filter, from
+the slope the task needs at the upright state) did not learn CartPole as first tried on 29 December 2026, without
+normalisation and with the fixed rule on its inputs: at most about 10% of its networks never drop. It learns when
+the mean of its output sum is subtracted during training, as the fixed rule does at every hidden node
+([common/CENTRING.md](common/CENTRING.md)); the trained network is the plain 4-1. Its runs under the protocol
+(`--setups smallest`) are in progress: in repeat 1, at 250k steps, 88% of the corner-filter networks and 73% of the
+Q-filter networks never drop.
 
 Each point: 450 new networks per repeat, six repeats (2700 networks), each network tested from 500 starts for
 100 s. Paired t-test over the six repeats on the percentage of reliable networks of each repeat, Holm's
