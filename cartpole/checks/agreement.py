@@ -31,7 +31,9 @@ SETUPS = [("phykan", "fixed", GAMMA, "4-1-1-1"), ("mlp", "fixed", 2 * GAMMA, "4-
           ("phykan", "fixed", GAMMA, "4-1-1-1", "q"), ("phykan", "batchnorm", GAMMA, "4-1-1-1", "q"),
           ("phykan", "none", None, "4-1-1-1", "q"), ("phykan", "fixed", GAMMA, "4-3-3-3-1", "q"),
           # a wider output gain limit (sixth entry): the small networks
-          ("phykan", "fixed", GAMMA, "4-1-1", "", 8.0), ("phykan", "fixed", GAMMA, "4-1-1", "q", 8.0)]
+          ("phykan", "fixed", GAMMA, "4-1-1", "", 8.0), ("phykan", "fixed", GAMMA, "4-1-1", "q", 8.0),
+          # another activation (seventh entry, "silu" if not given): the sigmoid MLP
+          ("mlp", "fixed", 2 * GAMMA, "4-2-2-1", "", 1.5, "sigmoid"), ("mlp", "none", None, "4-2-2-1", "", 1.5, "sigmoid")]
 
 
 def main(rate=0.003):
@@ -41,17 +43,21 @@ def main(rate=0.003):
     for width, (net, norm, value, shape, *extra) in ((w, x) for w in (64, 16, 8) for x in SETUPS):
         kind = extra[0] if extra else ""
         limit = extra[1] if len(extra) > 1 else 1.5
+        activation = extra[2] if len(extra) > 2 else "silu"
+        name = net + ("_q" if kind else "") + ("" if activation == "silu" else "_" + activation)
         for steps in (1024, 848):
-            a = Network(net, shape, norm, value, seed=s["actor"], filter=kind, output_gain_limit=limit)
+            a = Network(net, shape, norm, value, seed=s["actor"], filter=kind, output_gain_limit=limit,
+                        activation=activation)
             r = ppo.train(a, task, rate, s, steps, critic_width=width)
-            b = Network(net, shape, norm, value, seed=s["actor"], filter=kind, output_gain_limit=limit)
+            b = Network(net, shape, norm, value, seed=s["actor"], filter=kind, output_gain_limit=limit,
+                        activation=activation)
             f = bridge.train(b, task, rate, s, steps, critic_width=width)
             err = abs(f["full"] - bridge.pack(a, r["log_std"], r["critic"])).max()
             serr = abs(f["stats"][-1] - a.statistics()).max() if a.normalised else 0.0
             same = np.array_equal(r["episode_length"], f["episodes"])
             good = err < 1e-12 and serr < 1e-12 and same
             ok &= good
-            print(f"critic {width:2d}  {net + ('_q' if kind else ''):9}{norm:10}{shape:10}{steps:5} steps  parameters {err:.0e}  statistics {serr:.0e}  "
+            print(f"critic {width:2d}  {name:12}{norm:10}{shape:10}{steps:5} steps  parameters {err:.0e}  statistics {serr:.0e}  "
                   f"episodes {'identical' if same else 'DIFFER'}  {'pass' if good else 'FAIL'}", flush=True)
     return ok
 

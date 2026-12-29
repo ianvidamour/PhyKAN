@@ -11,7 +11,7 @@
 //   spec[4] learn_shift  beta learned
 //   spec[5] hidden_bias  MLP hidden layers have biases (only without normalisation)
 //   spec[6] output_bias  PhyKAN scalar added to the output
-//   spec[7] activation   MLP: 0 = SiLU, 1 = ReLU
+//   spec[7] activation   MLP: 0 = SiLU, 1 = ReLU, 2 = logistic sigmoid
 //   spec[8]              PhyKAN output edges' gain limit, in thousandths (1500: +-1.5, as every other edge)
 //   spec[9]              PhyKAN filter: 0 = corner filter (paper), 1 = Q filter (common/phykan.py)
 //   spec[10 ...]         layer sizes: inputs, L hidden widths, outputs (1)
@@ -230,6 +230,9 @@ struct Actor {
                     } else if (sp.activation == 0) {
                         const double g = logistic(u);
                         a[l + 1][q] = u * g; slope[l][q] = g * (1 + u * (1 - g));
+                    } else if (sp.activation == 2) {
+                        const double h = logistic(u);
+                        a[l + 1][q] = h; slope[l][q] = h * (1 - h);
                     } else {
                         a[l + 1][q] = u > 0 ? u : 0.; slope[l][q] = u > 0 ? 1. : 0.;
                     }

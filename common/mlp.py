@@ -1,14 +1,14 @@
 """What is specific to a standard network (MLP): weights, biases and the activation.
 
 Orthogonal weights and zero biases at the start. Activation "silu": u * sigmoid(u);
-"relu" is available for the photovoltaic comparison of the paper.
+"relu" is available for the photovoltaic comparison of the paper; "sigmoid" is the logistic sigmoid.
 """
 import torch
 from torch import nn
 
 from .normalisation import DTYPE
 
-ACTIVATIONS = {"silu": nn.functional.silu, "relu": torch.relu}
+ACTIVATIONS = {"silu": nn.functional.silu, "relu": torch.relu, "sigmoid": torch.sigmoid}
 
 
 class MLP:

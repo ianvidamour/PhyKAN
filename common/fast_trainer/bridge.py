@@ -17,7 +17,7 @@ from common.ppo import SETTINGS, start
 from common.seeds import words
 
 NORM = {"none": 0, "fixed": 1, "batchnorm": 2}
-ACTIVATION = {"silu": 0, "relu": 1}
+ACTIVATION = {"silu": 0, "relu": 1, "sigmoid": 2}
 POINTER, INT, DOUBLE = ct.c_void_p, ct.c_int, ct.c_double
 
 

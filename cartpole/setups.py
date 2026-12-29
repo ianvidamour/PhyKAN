@@ -1,7 +1,7 @@
 """What every CartPole script shares: the named setups, results folders, building a network, saving a record.
 
 A setup is a dict: network ('phykan' or 'mlp'), normalisation ('fixed', 'batchnorm' or 'none'), value (the
-scale, or None), shape (e.g. '4-1-1-1'), activation ('silu' or 'relu'; ignored by PhyKAN), angle_limit
+scale, or None), shape (e.g. '4-1-1-1'), activation ('silu', 'relu' or 'sigmoid'; ignored by PhyKAN), angle_limit
 (degrees), start_range, critic_width (of the PPO critic's two hidden layers, 64 unless given). Runners add
 their own keys (backend, test lengths).
 """
@@ -38,6 +38,8 @@ SETUPS = {
     "ReLU fixed 1": ("mlp", "fixed", 1.0, "4-2-2-1", "relu"),
     "ReLU BN": ("mlp", "batchnorm", 1.0, "4-2-2-1", "relu"),
     "ReLU none": ("mlp", "none", None, "4-2-2-1", "relu"),
+    "Sigmoid fixed 0.394": ("mlp", "fixed", 2 * GAMMA, "4-2-2-1", "sigmoid"),
+    "Sigmoid none": ("mlp", "none", None, "4-2-2-1", "sigmoid"),
     # Smaller networks (size study): PhyKAN with one hidden unit, MLPs with one hidden layer of two units.
     "PhyKAN fixed 4-1-1": ("phykan", "fixed", GAMMA, "4-1-1", "silu"),
     "SiLU none 4-2-1": ("mlp", "none", None, "4-2-1", "silu"),
@@ -62,6 +64,8 @@ MAIN = ["PhyKAN fixed", "SiLU none", "SiLU fixed 1", "SiLU BN", "ReLU none", "Re
 SMALL = ["PhyKAN fixed 4-1-1 gain 8", "SiLU none 4-2-1", "SiLU fixed 1 4-2-1", "SiLU BN 4-2-1"]
 # The PhyKAN with the Q filter (run with --setups q); it shares its seeds with "PhyKAN fixed", so the two are paired.
 Q = ["PhyKAN Q fixed", "PhyKAN Q fixed 4-1-1 gain 8"]
+# The MLP 4-2-2-1 with the logistic sigmoid as activation (run with --setups sigmoid).
+SIGMOID = ["Sigmoid fixed 0.394", "Sigmoid none"]
 
 
 def make_setup(label, angle_limit=12.0, start_range=STANDARD_START, **extra):
