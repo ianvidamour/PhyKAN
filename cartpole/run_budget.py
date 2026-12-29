@@ -29,8 +29,7 @@ The commands that made the stored results are in README.md, "Running".
 --test-networks     final networks per setup and budget (default 450); raising it adds networks
 --only              run only the setups whose results folder contains one of the given texts
 --setups            main (default: the seven setups of the main comparison), small (the size study) or q (the PhyKAN
-                    with the Q filter, 4-1-1-1 and 4-1-1; --only 4-1-1-1 or --only output_gain8 for one of them) or
-                    smallest (PhyKAN 4-1, 13 parameters, corner and Q filter)
+                    with the Q filter, 4-1-1-1 and 4-1-1; --only 4-1-1-1 or --only output_gain8 for one of them)
 --critic-width      width of the PPO critic's two hidden layers: 64 (default), 16 or 8
 Training episodes are always capped at 500 steps. The critic width is always part of the task folder's name
 (standard_12deg_critic64), and so is a test length other than the default (e.g. standard_12deg_critic64_final2000),
@@ -257,7 +256,7 @@ def main(repeat, budgets, workers, angle_limit=12.0, start_range=STANDARD_START,
          final=FINAL_TEST_STEPS, test_networks=TEST_NETWORKS, only=None, group="main", critic_width=64):
     Task(su.radians(angle_limit), start_range)          # refuses a start range at or beyond the angle limit
     setups = []
-    for label in {"main": su.MAIN, "small": su.SMALL, "q": su.Q, "smallest": su.SMALLEST}[group]:
+    for label in {"main": su.MAIN, "small": su.SMALL, "q": su.Q}[group]:
         setup = su.make_setup(label, angle_limit, start_range, critic_width=critic_width, pick_test_steps=pick,
                               final_test_steps=final,
                               backend="fast", output_scale=OUTPUT_SCALE)
@@ -393,8 +392,7 @@ if __name__ == "__main__":
     p.add_argument("--final-test-steps", type=int, default=FINAL_TEST_STEPS, help="test cap for the final networks (default 1000)")
     p.add_argument("--test-networks", type=int, default=TEST_NETWORKS, help="final networks per setup and budget (default 450)")
     p.add_argument("--only", nargs="+", help="run only setups whose folder contains one of these, e.g. phykan/fixed_0.197")
-    p.add_argument("--setups", choices=["main", "small", "q", "smallest"], default="main",
-                   help="main (default), small (size study), q (Q filter) or smallest (PhyKAN 4-1)")
+    p.add_argument("--setups", choices=["main", "small", "q"], default="main", help="main (default), small (size study) or q (Q filter)")
     p.add_argument("--critic-width", type=int, default=64, choices=[64, 16, 8], help="width of the critic's two hidden layers (default 64)")
     a = p.parse_args()
     torch.set_num_threads(1)

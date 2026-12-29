@@ -2,8 +2,7 @@
 
     x -> condition -> [layer -> normalisation -> activation] per hidden layer -> output layer
 
-shape: the layer sizes as a string, inputs first and output last, e.g. "4-1-1-1"; "4-1" has no hidden layer
-(the inputs go straight to the output edges).
+shape: the layer sizes as a string, inputs first and output last, e.g. "4-1-1-1".
 The parts that differ between PhyKAN and an MLP come from phykan.py and mlp.py.
 output_scale: the output layer starts at this multiple of its usual start (protocol 2: 0.01, so that the
 untrained controller acts with mean near zero and almost no dependence on the state). For an MLP its weights
@@ -27,8 +26,8 @@ from .phykan import PhyKAN, S
 
 def parse_shape(shape):
     sizes = [int(v) for v in shape.split("-")] if isinstance(shape, str) else list(shape)
-    if len(sizes) < 2 or min(sizes) < 1:
-        raise ValueError(f"shape needs inputs and outputs: {shape}")
+    if len(sizes) < 3 or min(sizes) < 1:
+        raise ValueError(f"shape needs inputs, at least one hidden layer and outputs: {shape}")
     return sizes
 
 

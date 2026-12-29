@@ -30,9 +30,8 @@ SETUPS = [("phykan", "fixed", GAMMA, "4-1-1-1"), ("mlp", "fixed", 2 * GAMMA, "4-
           # the Q filter (fifth entry "q")
           ("phykan", "fixed", GAMMA, "4-1-1-1", "q"), ("phykan", "batchnorm", GAMMA, "4-1-1-1", "q"),
           ("phykan", "none", None, "4-1-1-1", "q"), ("phykan", "fixed", GAMMA, "4-3-3-3-1", "q"),
-          # a wider output gain limit (sixth entry): the small networks and PhyKAN 4-1, which has no hidden layer
-          ("phykan", "fixed", GAMMA, "4-1-1", "", 8.0), ("phykan", "fixed", GAMMA, "4-1-1", "q", 8.0),
-          ("phykan", "none", None, "4-1", "", 32.0), ("phykan", "none", None, "4-1", "q", 8.0)]
+          # a wider output gain limit (sixth entry): the small networks
+          ("phykan", "fixed", GAMMA, "4-1-1", "", 8.0), ("phykan", "fixed", GAMMA, "4-1-1", "q", 8.0)]
 
 
 def main(rate=0.003):
