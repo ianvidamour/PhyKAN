@@ -2,7 +2,7 @@
 
 Experiments on normalising PhyKAN networks (arXiv:2606.23742), compared with standard networks (MLP).
 
-Led by Eleni Vasilaki, who designed the method of the comparison study.
+Eleni Vasilaki designed the method of the comparison study.
 
 **Codex (OpenAI).** The normalisation study for deep networks was developed with Codex: the deep network, the fix
 for σ, and the proposed architecture and test. Codex was also used for pilot studies across all the simulations, and
