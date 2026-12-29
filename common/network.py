@@ -2,7 +2,12 @@
 
     x -> condition -> [layer -> normalisation -> activation] per hidden layer -> output layer
 
-shape: the layer sizes as a string, inputs first and output last, e.g. "4-1-1-1".
+shape: the layer sizes as a string, inputs first and output last, e.g. "4-1-1-1". "4-1" has no hidden layer: the
+inputs go straight to the output edges.
+A network with no hidden layer has no node where the normalisation subtracts the mean of a sum of edges. With
+normalisation "fixed" or "batchnorm" it therefore subtracts the mean of its output sum (no scale: no sigmoid
+follows), during training as for a hidden node; common/CENTRING.md gives the reason. After training the stored
+mean is a constant: plain_bias() gives the bias of the same network written without the subtraction.
 The parts that differ between PhyKAN and an MLP come from phykan.py and mlp.py.
 output_scale: the output layer starts at this multiple of its usual start (protocol 2: 0.01, so that the
 untrained controller acts with mean near zero and almost no dependence on the state). For an MLP its weights
@@ -20,14 +25,14 @@ from torch import nn
 
 from .constants import T
 from .mlp import MLP
-from .normalisation import Normaliser, DTYPE
+from .normalisation import Normaliser, DTYPE, CENTRE
 from .phykan import PhyKAN, S
 
 
 def parse_shape(shape):
     sizes = [int(v) for v in shape.split("-")] if isinstance(shape, str) else list(shape)
-    if len(sizes) < 3 or min(sizes) < 1:
-        raise ValueError(f"shape needs inputs, at least one hidden layer and outputs: {shape}")
+    if len(sizes) < 2 or min(sizes) < 1:
+        raise ValueError(f"shape needs inputs and outputs: {shape}")
     return sizes
 
 
@@ -56,6 +61,11 @@ class Network(nn.Module):
             norms.append(Normaliser(sizes[l + 1], normalisation, value, learn_shift=unit.hidden_bias))
         self.hidden = nn.ModuleList(hidden)
         self.norms = nn.ModuleList(norms)
+        # No hidden layer: the output sum is centred instead (see the top of this file).
+        if not hidden and normalisation != "none":
+            self.centre = Normaliser(sizes[-1], CENTRE)
+        else:
+            self.centre = None
         self.output = unit.layer(sizes[-2], sizes[-1], rng, True)
         if output_scale != 1.0:          # a smaller start: the output is output_scale times the usual one
             unit.scale_output(self.output, output_scale)
@@ -84,6 +94,8 @@ class Network(nn.Module):
             us.append(u)
             a = self.unit.activation(u)
         out = self.output(a)
+        if self.centre is not None:
+            out = self.centre(out, batch=batch, calibrate=calibrate)
         if self.bias is not None:
             out = out + self.bias
         out = out.squeeze(-1)
@@ -100,15 +112,25 @@ class Network(nn.Module):
         _, us = self(x, return_u=True)
         return [float((u.abs() > T).double().mean()) for u in us]
 
+    def normalisers(self):
+        """Every part that stores a mean and a variance: the hidden layers' normalisations, then a centred output."""
+        return [*self.norms] + ([self.centre] if self.centre is not None else [])
+
+    def plain_bias(self):
+        """Output bias of the same network written without the centring of its output sum: the stored mean is a
+        constant after training, so it goes into the bias (the value to set on the hardware)."""
+        centre = 0.0 if self.centre is None else float(self.centre.mu[0])
+        return float(self.bias) - centre      # PhyKAN: its bias is a scalar of the network
+
     def parameter_count(self):
         return sum(p.numel() for p in self.parameters())
 
     def statistics(self):
-        """Stored (mu, var) of every hidden unit, layer by layer: array [units, 2]."""
+        """Stored (mu, var) of every hidden unit, layer by layer, then of a centred output: array [units, 2]."""
         if not self.normalised:
             return np.empty((0, 2))
         rows = []
-        for norm in self.norms:
+        for norm in self.normalisers():
             for j in range(len(norm.mu)):
                 rows.append((float(norm.mu[j]), float(norm.var[j])))
         return np.array(rows, dtype="d")
@@ -122,7 +144,7 @@ class Network(nn.Module):
             offset += p.numel()
         assert offset == len(flat)
         start = 0
-        for n in self.norms:
+        for n in self.normalisers():
             if n.kind != "none":
                 w = len(n.mu)
                 n.mu.copy_(torch.as_tensor(statistics[start:start + w, 0]))

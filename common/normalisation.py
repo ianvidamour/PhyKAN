@@ -5,6 +5,8 @@
 kind "none"       u = z
 kind "fixed"      gamma stays at `value`
 kind "batchnorm"  gamma starts at `value` and is learned
+kind "centre"     u = z - mu: only the mean is subtracted. network.py uses it for the output sum of a network
+                  with no hidden layer (common/CENTRING.md); it is not a choice of the experimenter
 beta (the shift) starts at 0. It is learned when `learn_shift` is true; network.py sets this
 for batchnorm, and for networks whose hidden units have a bias (an MLP), because subtracting
 mu cancels that bias and beta takes its place.
@@ -20,17 +22,18 @@ from .constants import EPS
 
 DTYPE = torch.float64
 KINDS = ("none", "fixed", "batchnorm")
+CENTRE = "centre"
 
 
 class Normaliser(nn.Module):
     def __init__(self, width, kind, value=None, learn_shift=False):
         super().__init__()
-        if kind not in KINDS:
+        if kind not in KINDS and kind != CENTRE:
             raise ValueError(f"normalisation must be one of {KINDS}")
         self.kind = kind
         self.register_buffer("mu", torch.zeros(width, dtype=DTYPE))
         self.register_buffer("var", torch.ones(width, dtype=DTYPE))
-        if kind == "none":
+        if kind in ("none", CENTRE):
             return
         gamma = torch.full((width,), float(value), dtype=DTYPE)
         beta = torch.zeros(width, dtype=DTYPE)
@@ -53,4 +56,6 @@ class Normaliser(nn.Module):
             mu, var = z.mean(0), z.var(0, correction=0)
         else:
             mu, var = self.mu, self.var
+        if self.kind == CENTRE:
+            return z - mu
         return self.gamma * (z - mu) / torch.sqrt(var + EPS) + self.beta

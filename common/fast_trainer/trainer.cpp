@@ -16,6 +16,8 @@
 //   spec[9]              PhyKAN filter: 0 = corner filter (paper), 1 = Q filter (common/phykan.py)
 //   spec[10 ...]         layer sizes: inputs, L hidden widths, outputs (1)
 //   scale                the fixed scale (normalisation 1)
+// A network with no hidden layer (depth 0) and a normalisation subtracts the mean of its output sum instead
+// (common/network.py, common/CENTRING.md); its one stored moment follows those of the hidden units.
 // Parameter order, as PyTorch lists network.py's parameters: PhyKAN output bias (if any), hidden
 // layers, normalisations (gamma, beta), output layer; then log sigma; then the critic (SiLU 4-W-W-1).
 #include <algorithm>
@@ -119,6 +121,8 @@ struct Spec {
         learn_shift(s[4]), hidden_bias(s[5]), output_bias(s[6]), activation(s[7]), q_filter(s[9]),
         sizes(s + 10, s + 10 + s[1] + 2), scale(fixed_scale), out_limit(s[8] / 1000.) {}
     bool phykan() const { return network == 0; }
+    // No hidden layer: the output sum is centred (its mean subtracted, no scale).
+    bool centred_output() const { return depth == 0 && norm != 0; }
     // Does the layer from sizes[l] to sizes[l+1] have biases? Hidden layers: spec[5]; the output layer: MLP only.
     bool has_bias(int l) const { return l < depth ? hidden_bias != 0 : !phykan(); }
     // Number of raw values of the layer from sizes[l] to sizes[l+1].
@@ -152,6 +156,7 @@ struct Actor {
     // d: gradients during backward.
     vector<vector<double>> a, z, standardised, slope, d;
     vector<vector<Stats>> batch;          // batch moments per hidden layer
+    vector<double> dcentred;              // centred output: gradient w.r.t. the output sum
     Actor(const Spec &s, const double *params, int nmax) : sp(s), p(params), L(s.depth),
         layer_start(L + 1), norm_start(L), f(L + 1), fq(L + 1), a(L + 1), z(L), standardised(L), slope(L), d(L + 1), batch(L) {
         output_bias_at = 0;
@@ -240,6 +245,11 @@ struct Actor {
             }
         }
         sums(L, a[L].data(), n, y);
+        if (sp.centred_output()) {                         // y - mean(y), the mean stored or of this batch
+            const Stats st = stored ? stored[unit] : moments(y, n, 1);
+            if (store) store[unit] = st;
+            for (int s = 0; s < n; s++) y[s] -= st.mean;
+        }
         if (sp.phykan() && sp.output_bias) for (int s = 0; s < n; s++) y[s] += p[output_bias_at];
     }
     // Adds to g the gradient of sum_s dy[s] * y[s], after forward(). batch_moments: the moments came from
@@ -249,6 +259,13 @@ struct Actor {
         for (int l = L; l >= 0; l--) {
             const int in = sp.sizes[l], w = sp.sizes[l + 1];
             const double *dout = l == L ? dy : d[l].data();     // gradient w.r.t. this layer's sums
+            if (l == L && sp.centred_output() && batch_moments) {   // through the batch mean: dy - mean(dy)
+                double avg = 0;
+                for (int s = 0; s < n; s++) avg += dy[s];
+                dcentred.resize(n);
+                for (int s = 0; s < n; s++) dcentred[s] = dy[s] - avg / n;
+                dout = dcentred.data();
+            }
             if (l < L) {                                        // through normalisation and activation
                 double *dz = d[l + 1].data();                   // reused: d[l+1] held d/d activity
                 for (int j = 0; j < w; j++) {
