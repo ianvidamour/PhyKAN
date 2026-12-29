@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Draws the figure from the tables in data. It trains and computes nothing else.
+"""Draws the figure from the tables in extracted_data/. It trains and computes nothing else.
 
-    python make_figure.py
+    python fourier/figures/figure_smoothness/make_figure.py
 """
 import csv
 import sys
@@ -9,7 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / 'common/figkit')]      # figkit: the copy shared by the repository
+sys.path[:0] = [str(HERE.parent), str(HERE.parents[2] / 'common/figkit')]   # the study's design; figkit: the copy shared by the repository
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -43,7 +43,7 @@ PHYKAN = 'phykan_q_5d_0_f4_gain30_bias'                                       # 
 # ---- Data -----------------------------------------------------------------------------------------------------------------------
 
 def read_table(name):
-    with open(HERE / 'data' / name) as f:
+    with open(HERE / 'extracted_data' / name) as f:
         return list(csv.DictReader((line for line in f if not line.startswith('#')), delimiter='\t'))
 
 

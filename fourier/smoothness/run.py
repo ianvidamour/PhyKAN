@@ -27,7 +27,7 @@ import numpy as np                                                      # noqa: 
 
 from smoothness.protocol import BUDGETS, run_model, save, tune_model    # noqa: E402
 
-RESULTS, WINNERS = HERE.parent / 'results', HERE.parent / 'figures/data/winners.tsv'
+RESULTS, WINNERS = HERE.parent / 'results', HERE.parent / 'figures/figure_smoothness/extracted_data/winners.tsv'
 FAMILIES = {4: 'Smooth', 2: 'Less smooth', 1: 'Not smooth'}             # alpha: wave k has strength 1 / k^alpha
 MEMBERS = {'choose': ((1, 20), (21, 40), (41, 60)),                     # the same numbers in every family; the two stages share none
            'measure': ((201, 220), (221, 240), (241, 260))}

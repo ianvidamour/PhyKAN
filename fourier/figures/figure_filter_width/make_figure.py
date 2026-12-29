@@ -10,7 +10,7 @@ import torch
 from scipy.optimize import brentq
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]                 # the study, and the repository
+sys.path[:0] = [str(HERE.parents[1]), str(HERE.parents[2])]            # the study, and the repository
 from smoothness.networks import encode, filter_layer, LOG_F0, LOG_SPAN, WIDTH
 
 

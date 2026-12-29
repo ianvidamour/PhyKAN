@@ -4,7 +4,7 @@ Which network learns best, with about the same number of parameters (61 to 65), 
 
 The PhyKANs use the values of the paper (arXiv:2606.23742, section 4.2), shared by the whole repository in `common/phykan.py`: an input x is sent as the frequency 10^(3.65 + 1.5 x), the filter corners are 10^(3.65 + 1.9 σ), and the gains of the filters before a hidden node are limited to ±1.5. The filters into the output may reach ±30 (our own choice). Until 27 December 2026 this study used the values of Ian's later Fourier scripts (10^(3.65 + 1.9 x), gains ±1); the PhyKANs were then run again with the paper's values.
 
-![The two stages](figures/outputs/process.png)
+![The two stages](figures/figure_process/outputs/process.png)
 
 **The method in short.** A family is all functions with the same smoothness (α); its members differ in their random phases. The full method is in `METHODOLOGY.md`.
 
@@ -41,11 +41,11 @@ The error of each kept network divided by that of the PhyKAN winner (the Q filte
 | Not smooth | Standard, sigmoid, none | 2.26 | 2.21 | 2.17 | 2.12 | 2.06 |
 | Not smooth | Standard, sigmoid, batch (tied) | 1.68 | 1.87 | 2 | 2.11 | 2.1 |
 
-`figures/data/tests.tsv` has the confidence intervals, the corrected p-values, and a Wilcoxon test as a check. The two tests agree on all 170 comparisons.
+`figures/figure_smoothness/extracted_data/tests.tsv` has the confidence intervals, the corrected p-values, and a Wilcoxon test as a check. The two tests agree on all 170 comparisons.
 
 ## Stage one: all 51 architectures
 
-Validation error at 10,000 iterations (geometric mean over the 60 functions for picking). **Bold:** the winner of its kind, and those tied with it. *Italic:* a local winner, the best or tied at a shorter budget (in brackets). Only these go to stage two. `figures/data/candidates.tsv` has the validation errors at every budget.
+Validation error at 10,000 iterations (geometric mean over the 60 functions for picking). **Bold:** the winner of its kind, and those tied with it. *Italic:* a local winner, the best or tied at a shorter budget (in brackets). Only these go to stage two. `figures/figure_smoothness/extracted_data/candidates.tsv` has the validation errors at every budget.
 
 | Architecture | Normalisation | Smooth | Less smooth | Not smooth |
 |---|---|---|---|---|
@@ -103,33 +103,45 @@ Validation error at 10,000 iterations (geometric mean over the 60 functions for 
 
 ## Running it
 
-Needs Python 3.13, PyTorch, NumPy, SciPy and Matplotlib. Run the commands from this folder (`fourier/`); they also use the shared code in `common/` of the repository (the rule's constants, the statistics and figkit).
+Needs Python 3.13, PyTorch, NumPy, SciPy and Matplotlib; the shared code in `common/` of the repository (the rule's
+constants, the statistics and figkit). Every script below runs with VS Code's Run button, or with `python <path>` from
+the top folder of the repository; the settings are at the top of each script.
 
-    python smoothness/run.py choose         stage one: trains the 51 architectures (continues saved files, training only missing rates)
-    python choose.py                        keeps the winners, the tied and the local winners of each kind
-    python smoothness/run.py measure        stage two: trains the kept networks on new functions
-    python compare.py                       the values and the tests
-    python figures/make_figure.py            the figure
+| To get | Press Run on | Time |
+|---|---|---|
+| Stage one: the 51 architectures trained, the kept networks chosen | `fourier/run_stage1_choose.py` | with stage two, about 3 hours on an Apple laptop |
+| Stage two: the kept networks trained on new functions, the values and the tests | `fourier/run_stage2_measure.py` | |
+| The tables of the figure, again from the stored runs (no training) | `fourier/figures/figure_smoothness/extract_data.py` | minutes |
+| The main figure, from the tables | `fourier/figures/figure_smoothness/make_figure.py` | seconds |
+| The two stages, drawn | `fourier/figures/figure_process/make_figure.py` | seconds |
+| One filter's width, analytic (no training) | `fourier/figures/figure_filter_width/make_figure.py` | seconds |
+| Peak shapes of the target functions, illustration | `fourier/figures/figure_peak_shapes/make_figure.py` | seconds |
 
-There are two versions of the training code, and they train the same networks (`python smoothness/checks/engines.py` compares them):
+Each figure folder holds its script and `outputs/` (PNG and PDF); `figure_smoothness/` also holds `figure.toml` (its
+geometry) and `extracted_data/` (the tables it draws). Figure texts live in the manuscript, not here.
 
-- **Apple laptop** (the commands above): uses the graphics card. About 3 hours for everything.
-- **Any computer:** add `--engine generic` to both `run.py` commands. Plain PyTorch, much slower; `--part 2/8` shares the work between computers.
+There are two versions of the training code, and they train the same networks (`python smoothness/checks/engines.py`
+compares them): **Apple laptop** (`ENGINE = "laptop"`, the default) uses the graphics card; **any computer**
+(`ENGINE = "generic"`) is plain PyTorch, much slower, and `smoothness/run.py --part 2/8` shares the work between
+computers. A run can be stopped at any time: running the same script again continues it.
 
-A run can be stopped at any time: the same command continues it. `python figures/make_figure.py` alone draws the figure again from the tables in `figures/data`.
-
-`obsolete/` is kept on disk only and is not in git: the earlier Fourier work (before this study), including an older attempt at fast training written in C (`fast_run`), and the backups made while this study was built. Nothing in this study uses it.
+`obsolete/` is kept on disk only and is not in git: the earlier Fourier work (before this study), including an older
+attempt at fast training written in C (`fast_run`), and the backups made while this study was built. Nothing in this
+study uses it.
 
 ## The files
 
 | File | What it does |
 |---|---|
+| `run_stage1_choose.py`, `run_stage2_measure.py` | The two stages, each with its settings at the top |
 | `smoothness/networks.py`, `models.py` | The formulas of the networks and of both filters; the 51 architectures |
 | `smoothness/functions.py`, `seeds.py` | The functions, their data points, and every random seed |
 | `smoothness/protocol.py`, `run.py` | Tuning, training and testing; the command that trains |
 | `smoothness/training/generic.py`, `laptop.py` | The two versions of the training code |
 | `choose.py`, `compare.py` | Stage one: the kept networks. Stage two: the values and the significance tests |
-| `figures/data/candidates.tsv`, `winners.tsv` | All 51 architectures with their validation errors at every budget; the kept networks and their role |
-| `figures/data/errors.tsv`, `tests.tsv` | Every value of panels e and f, g, h; every test |
+| `figures/phykan_design.py` | The design shared by the study's figures, on top of figkit |
+| `figures/figure_smoothness/extracted_data/candidates.tsv`, `winners.tsv` | All 51 architectures with their validation errors at every budget; the kept networks and their role (stage two trains these) |
+| `figures/figure_smoothness/extracted_data/errors.tsv`, `tests.tsv` | Every value of panels e and f, g, h; every test |
+| `figures/figure_smoothness/extracted_data/functions.tsv` | Panels b to d: function 1 of each family |
 
 `results/` has every training run: 459 files for stage one (`results/choose/`) and 123 for stage two (`results/measure/`). The figure and the tests use 63 of them, for the 21 kept networks of the three families; the other 60 are networks kept in earlier versions of the study. `results/logs/` has the output of the runs. With these files, `choose.py` and `compare.py` run without any training.

@@ -11,7 +11,7 @@ test, Holm correction over the candidates of that kind, p >= 0.05).
 
 All three go to stage two. The list is fixed here, before any test data is used.
 
-    python choose.py [results]          writes figures/data/candidates.tsv (all of them, at every budget) and winners.tsv
+    python choose.py [results]          writes figures/figure_smoothness/extracted_data/candidates.tsv (all of them, at every budget) and winners.tsv
 """
 import sys
 from pathlib import Path
@@ -26,7 +26,7 @@ from smoothness.protocol import BUDGETS, LADDER, RATES
 from smoothness.run import FAMILIES, MEMBERS, RESULTS, path_of
 from smoothness.training import CHECK_EVERY
 
-DATA = Path(__file__).resolve().parent / 'figures/data'
+DATA = Path(__file__).resolve().parent / 'figures/figure_smoothness/extracted_data'
 
 
 def error_at_best_rate(curves, rates, budget):

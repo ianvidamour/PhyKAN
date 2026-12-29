@@ -1,6 +1,6 @@
 """Draws the diagram of the whole process (METHODOLOGY.md, sections 2 to 8).
 
-    python figures/process_diagram.py        writes figures/outputs/process.png and .pdf
+    python fourier/figures/figure_process/make_figure.py        writes outputs/process.png and .pdf
 """
 from pathlib import Path
 

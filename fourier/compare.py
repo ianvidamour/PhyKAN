@@ -5,7 +5,7 @@ winners of stage one. At each budget every kept PhyKAN is compared with every ke
 members on log errors, Holm correction over all comparisons of that budget. The Wilcoxon test is written as a check. A kept network without stage-two runs is named on screen; run `smoothness/run.py measure`.
 The longer run of 20,000 iterations is not tested: the architectures were not chosen for it.
 
-    python compare.py [results]         writes figures/data/errors.tsv and tests.tsv
+    python compare.py [results]         writes figures/figure_smoothness/extracted_data/errors.tsv and tests.tsv
 """
 import sys
 from pathlib import Path
