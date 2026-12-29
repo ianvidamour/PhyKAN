@@ -46,14 +46,22 @@ SETUPS = {
     "PhyKAN fixed 4-1-1 gain 4": ("phykan", "fixed", GAMMA, "4-1-1", "silu"),
     "PhyKAN fixed 4-1-1 gain 8": ("phykan", "fixed", GAMMA, "4-1-1", "silu"),
     "PhyKAN Q fixed 4-1-1 gain 8": ("phykan", "fixed", GAMMA, "4-1-1", "silu"),
+    # The smallest PhyKAN, 13 parameters as SiLU 4-2-1: no hidden layer, so nothing to normalise.
+    "PhyKAN 4-1 gain 32": ("phykan", "none", None, "4-1", "silu"),
+    "PhyKAN Q 4-1 gain 8": ("phykan", "none", None, "4-1", "silu"),
 }
 # Setups whose PhyKAN output edges have a wider gain range than the usual +-1.5 (26 December 2026: with +-1.5 the
 # 4-1-1 network's output gain stops at the limit and the network does not learn; +-4 lets it). The small-network
 # study uses +-8, the limit of the companion study, so that both use one value.
 OUTPUT_GAIN_LIMIT = {"PhyKAN fixed 4-1-1 gain 4": 4.0, "PhyKAN fixed 4-1-1 gain 8": 8.0,
-                     "PhyKAN Q fixed 4-1-1 gain 8": 8.0}
+                     "PhyKAN Q fixed 4-1-1 gain 8": 8.0,
+                     "PhyKAN 4-1 gain 32": 32.0, "PhyKAN Q 4-1 gain 8": 8.0}
+# The 4-1 network has one stage, so each output edge alone must give the slope the task needs at the upright
+# state. Trained controllers of every kind use slopes up to about 20 (angular speed); one edge gives at most
+# 0.66 per unit gain with the corner filter and 13 with the Q filter (Q = 10). So the corner filter needs a gain
+# of about 30 and the Q filter about 1.5: limits of 32 and 8 (worked out 29 December 2026, before any 4-1 run).
 # Setups with the Q filter (centre and sharpness Q, common/phykan.py) instead of the corner filter of the paper.
-Q_FILTER = {"PhyKAN Q fixed", "PhyKAN Q fixed 4-1-1 gain 8"}
+Q_FILTER = {"PhyKAN Q fixed", "PhyKAN Q fixed 4-1-1 gain 8", "PhyKAN Q 4-1 gain 8"}
 
 # The seven setups of the main comparison (protocol 2 runs these by default).
 MAIN = ["PhyKAN fixed", "SiLU none", "SiLU fixed 1", "SiLU BN", "ReLU none", "ReLU fixed 1", "ReLU BN"]
@@ -61,6 +69,8 @@ MAIN = ["PhyKAN fixed", "SiLU none", "SiLU fixed 1", "SiLU BN", "ReLU none", "Re
 SMALL = ["PhyKAN fixed 4-1-1 gain 8", "SiLU none 4-2-1", "SiLU fixed 1 4-2-1", "SiLU BN 4-2-1"]
 # The PhyKAN with the Q filter (run with --setups q); it shares its seeds with "PhyKAN fixed", so the two are paired.
 Q = ["PhyKAN Q fixed", "PhyKAN Q fixed 4-1-1 gain 8"]
+# The smallest PhyKANs, 13 parameters, both filters (run with --setups smallest); paired with the others.
+SMALLEST = ["PhyKAN 4-1 gain 32", "PhyKAN Q 4-1 gain 8"]
 
 
 def make_setup(label, angle_limit=12.0, start_range=STANDARD_START, **extra):

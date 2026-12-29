@@ -29,19 +29,23 @@ SETUPS = [("phykan", "fixed", GAMMA, "4-1-1-1"), ("mlp", "fixed", 2 * GAMMA, "4-
           ("phykan", "none", None, "4-2-1"),
           # the Q filter (fifth entry "q")
           ("phykan", "fixed", GAMMA, "4-1-1-1", "q"), ("phykan", "batchnorm", GAMMA, "4-1-1-1", "q"),
-          ("phykan", "none", None, "4-1-1-1", "q"), ("phykan", "fixed", GAMMA, "4-3-3-3-1", "q")]
+          ("phykan", "none", None, "4-1-1-1", "q"), ("phykan", "fixed", GAMMA, "4-3-3-3-1", "q"),
+          # a wider output gain limit (sixth entry): the small networks and PhyKAN 4-1, which has no hidden layer
+          ("phykan", "fixed", GAMMA, "4-1-1", "", 8.0), ("phykan", "fixed", GAMMA, "4-1-1", "q", 8.0),
+          ("phykan", "none", None, "4-1", "", 32.0), ("phykan", "none", None, "4-1", "q", 8.0)]
 
 
 def main(rate=0.003):
     torch.set_num_threads(1)
     s = seeds.network_seeds((seeds.NETWORK, 0, 0, 0, 0, 42))   # repeat 0: no experiment uses it
     task, ok = Task(), True
-    for width, (net, norm, value, shape, *kind) in ((w, x) for w in (64, 16, 8) for x in SETUPS):
-        kind = kind[0] if kind else ""
+    for width, (net, norm, value, shape, *extra) in ((w, x) for w in (64, 16, 8) for x in SETUPS):
+        kind = extra[0] if extra else ""
+        limit = extra[1] if len(extra) > 1 else 1.5
         for steps in (1024, 848):
-            a = Network(net, shape, norm, value, seed=s["actor"], filter=kind)
+            a = Network(net, shape, norm, value, seed=s["actor"], filter=kind, output_gain_limit=limit)
             r = ppo.train(a, task, rate, s, steps, critic_width=width)
-            b = Network(net, shape, norm, value, seed=s["actor"], filter=kind)
+            b = Network(net, shape, norm, value, seed=s["actor"], filter=kind, output_gain_limit=limit)
             f = bridge.train(b, task, rate, s, steps, critic_width=width)
             err = abs(f["full"] - bridge.pack(a, r["log_std"], r["critic"])).max()
             serr = abs(f["stats"][-1] - a.statistics()).max() if a.normalised else 0.0
