@@ -144,15 +144,8 @@ with the other setups.
 **A smaller critic.** Every network above is trained with the PPO critic 4-64-64-1. `--critic-width 16` (or 8) trains
 with a 4-16-16-1 (or 4-8-8-1) critic instead; the width is part of every results folder's name
 (`standard_12deg_critic64`, `standard_12deg_critic16`, `standard_12deg_critic8`), so the results never mix. The stored
-16-unit results are the five setups of the main figure at 200k, six repeats, run repeat by repeat with
-
-```
-python cartpole/run_budget.py --repeat 1 --critic-width 16 --budgets 200000 --only phykan/fixed_0.197/4-1-1-1 silu/
-python cartpole/run_budget.py --repeat 1 --critic-width 16 --budgets 200000 --setups q --only 4-1-1-1
-```
-
-The stored 8-unit results are the ten setups of both figures at budgets 0, 50k, 150k, 250k and 350k, six repeats, run
-repeat by repeat with
+16-unit and 8-unit results are the ten setups of both figures at budgets 0, 50k, 150k, 250k and 350k, six repeats, run
+repeat by repeat with (shown for the 8-unit critic; `--critic-width 16` for the other)
 
 ```
 python cartpole/run_budget.py --repeat 1 --critic-width 8 --budgets 0 50000 150000 250000 350000 --only phykan/fixed_0.197/4-1-1-1 silu/
@@ -160,6 +153,9 @@ python cartpole/run_budget.py --repeat 1 --critic-width 8 --budgets 0 50000 1500
 python cartpole/run_budget.py --repeat 1 --critic-width 8 --budgets 0 50000 150000 250000 350000 --setups small
 python cartpole/run_budget.py --repeat 1 --critic-width 8 --budgets 0 50000 150000 250000 350000 --setups q --only output_gain8
 ```
+
+The 16-unit critic was also run at 200k for the five setups of the main figure, six repeats, with
+`--budgets 200000` in the first two commands.
 
 The figures:
 
