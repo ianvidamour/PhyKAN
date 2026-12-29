@@ -11,7 +11,8 @@ for checks. Part of the code in this repository is Codex's.
 **Claude (Anthropic).** Claude checked Codex's code, cleaned it up, rewrote it, and brought it together with its own
 code into the shared code of this repository. Claude wrote the rest of the code, including a fast C++ trainer
 checked against PyTorch. It also set up the seeds and the statistical tests, ran all the simulations, and drafted
-the analyses, figures and reports.
+the analyses, figures and reports. Claude also analysed results, and debugged why a PhyKAN without a hidden layer did
+not train on CartPole.
 
 The shared code is in `common/`. Each experiment has its own folder, which holds its code, its results and its report.
 
