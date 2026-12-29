@@ -34,6 +34,10 @@ pack cartpole_phykan_q_16      $(setup phykan_q/fixed_0.197_output_gain8/4-1-1)
 pack cartpole_silu_none_13     $(setup silu/no_normalisation/4-2-1)
 pack cartpole_silu_fixed1_13   $(setup silu/fixed_1/4-2-1)
 pack cartpole_silu_bn_15       $(setup silu/batchnorm_from_1/4-2-1)
+# CartPole, ReLU (the setups of the main comparison with ReLU in place of SiLU)
+pack cartpole_relu_none_19     $(setup relu/no_normalisation/4-2-2-1)
+pack cartpole_relu_fixed1_19   $(setup relu/fixed_1/4-2-2-1)
+pack cartpole_relu_bn_23       $(setup relu/batchnorm_from_1/4-2-2-1)
 # CartPole, the 16-unit critic (the five setups of the main comparison, 200k)
 pack cartpole_critic16_200k    $N/repeat_*/standard_12deg_critic16
 # CartPole, the 8-unit critic (budgets 0 to 350k): the five setups of the main comparison, then the smaller networks
