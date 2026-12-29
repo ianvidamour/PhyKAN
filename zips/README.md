@@ -39,6 +39,8 @@ You need only the zips of what you want to rerun: the figures, tables and statis
 | `cartpole_silu_fixed1_13.zip` | SiLU 13 parameters, fixed scale 1: 25,525 | `…/silu/fixed_1/4-2-1/` |
 | `cartpole_silu_bn_15.zip` | SiLU 15 parameters, batch normalisation: 25,400 | `…/silu/batchnorm_from_1/4-2-1/` |
 | `cartpole_critic16_200k.zip` | The five setups of the main comparison with the 16-unit critic, 200k: 18,525 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/` |
+| `cartpole_critic8_main.zip` | The five setups of the main comparison with the 8-unit critic, budgets 0 to 350k: 86,825 | `cartpole/results/networks/repeat_*/standard_12deg_critic8/` |
+| `cartpole_critic8_small.zip` | The five smaller networks with the 8-unit critic, budgets 0 to 350k: 87,125 | `cartpole/results/networks/repeat_*/standard_12deg_critic8/` |
 | `fourier_choose.zip` | Fourier stage one, every training run: 459 | `fourier/results/choose/` |
 | `fourier_measure.zip` | Fourier stage two, every training run: 123 | `fourier/results/measure/` |
 | `fourier_reparametrization.zip` | The Fourier reparametrization pilot: 6 | `fourier/reparametrization/results/` |
