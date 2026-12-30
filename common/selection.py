@@ -1,6 +1,6 @@
 """Learning-rate selection and the settings of the method (cartpole/methods/methods.tex).
 
-The method (cartpole/run_budget.py). For each training budget, 25 new networks per rate are trained and tested
+The method (cartpole/method.py). For each training budget, 25 new networks per rate are trained and tested
 on the repeat's validation set (SET_STARTS starts, each repeat its own set, common/seeds.py, TEST_MASTER), for
 PICK_TEST_STEPS steps (50 s). The rate is chosen by a lexicographic order of the networks' drop counts
 (choose_lexicographic(), rule of 27 December 2026): the most networks with no drop wins; if tied, the most with

@@ -19,6 +19,7 @@ from common import ppo, seeds                 # noqa: E402
 from common.constants import GAMMA            # noqa: E402
 from common.fast_trainer import bridge        # noqa: E402
 from common.network import Network            # noqa: E402
+from cartpole import setups as su             # noqa: E402
 from cartpole.cartpole import Task            # noqa: E402
 
 SETUPS = [("phykan", "fixed", GAMMA, "4-1-1-1"), ("mlp", "fixed", 2 * GAMMA, "4-2-2-1"),
@@ -37,13 +38,22 @@ SETUPS = [("phykan", "fixed", GAMMA, "4-1-1-1"), ("mlp", "fixed", 2 * GAMMA, "4-
           ("phykan", "fixed", GAMMA, "4-1", "", 32.0), ("phykan", "fixed", GAMMA, "4-1", "q", 8.0),
           ("phykan", "none", None, "4-1", "", 32.0),
           # another activation (seventh entry, "silu" if not given): the sigmoid MLP
-          ("mlp", "fixed", 2 * GAMMA, "4-2-2-1", "", 1.5, "sigmoid"), ("mlp", "none", None, "4-2-2-1", "", 1.5, "sigmoid")]
+          ("mlp", "fixed", 2 * GAMMA, "4-2-2-1", "", 1.5, "sigmoid"), ("mlp", "none", None, "4-2-2-1", "", 1.5, "sigmoid"),
+          ("mlp", "none", None, "4-2-1", "", 1.5, "sigmoid"),
+          # only the mean subtracted
+          ("phykan", "centre", None, "4-1-1-1"), ("phykan", "centre", None, "4-1-1-1", "q"),
+          ("phykan", "centre", None, "4-1-1", "", 8.0), ("phykan", "centre", None, "4-1-1", "q", 8.0),
+          ("mlp", "centre", None, "4-2-2-1"), ("mlp", "centre", None, "4-2-2-1", "", 1.5, "relu"),
+          ("mlp", "centre", None, "4-2-2-1", "", 1.5, "sigmoid"), ("mlp", "centre", None, "4-2-1"),
+          ("mlp", "centre", None, "4-2-1", "", 1.5, "sigmoid"), ("phykan", "centre", None, "4-3-3-3-1")]
 
 
 def main(rate=0.003):
     torch.set_num_threads(1)
     s = seeds.network_seeds((seeds.NETWORK, 0, 0, 0, 0, 42))   # repeat 0: no experiment uses it
     task, ok = Task(), True
+    for label in su.NETWORKS:                                  # the number in each name is its number of parameters
+        assert label.endswith(f" {su.build(su.make_setup(label), 0).parameter_count()}"), label
     for width, (net, norm, value, shape, *extra) in ((w, x) for w in (64, 16, 8) for x in SETUPS):
         kind = extra[0] if extra else ""
         limit = extra[1] if len(extra) > 1 else 1.5

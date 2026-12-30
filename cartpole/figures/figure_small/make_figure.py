@@ -24,8 +24,8 @@ theme = modload.load_module("cartpole_theme", _REPO_ROOT / "figures" / "theme.py
 budget_figure = modload.load_module("budget_figure", _REPO_ROOT / "figures" / "budget_figure.py")
 CONFIG = config.load(FIGURE_DIR)
 style.apply_matplotlib_style()
-PHYKANS = ["PhyKAN fixed 4-1-1 gain 8", "PhyKAN Q fixed 4-1-1 gain 8"]
-OTHERS = ["SiLU none 4-2-1", "SiLU fixed 1 4-2-1", "SiLU BN 4-2-1"]
+PHYKANS = ["PhyKAN fixed 16", "PhyKAN Q fixed 16"]
+OTHERS = ["SiLU none 13", "SiLU fixed 13", "SiLU BN 15"]
 
 
 def main():
@@ -37,7 +37,7 @@ def main():
     gs = layout.grid(fig, CONFIG["layout"])
     ax = fig.add_subplot(gs[0, 0])
     rows = budget_figure.draw(ax, ok, reference, PHYKANS, OTHERS, theme, ylim=(0, 104),
-                              yticks=range(0, 101, 20), match="SiLU none 4-2-1")
+                              yticks=range(0, 101, 20), match="SiLU none 13")
     layout.check_label_gutters(fig)
     for ext in ("pdf", "png"):
         fig.savefig(FIGURE_DIR / "outputs" / f"{FIGURE_DIR.name}.{ext}", facecolor="white")

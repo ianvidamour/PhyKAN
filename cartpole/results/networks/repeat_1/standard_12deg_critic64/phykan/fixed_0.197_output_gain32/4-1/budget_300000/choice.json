@@ -236,5 +236,9 @@
   "test_networks": [
     1,
     450
-  ]
+  ],
+  "test": {
+    "never_drop": 0.92,
+    "n": 450
+  }
 }

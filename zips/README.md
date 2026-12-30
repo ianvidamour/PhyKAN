@@ -41,6 +41,8 @@ You need only the zips of what you want to rerun: the figures, tables and statis
 | `cartpole_relu_none_19.zip` | ReLU 19 parameters, no normalisation: 28,175 | `…/relu/no_normalisation/4-2-2-1/` |
 | `cartpole_relu_fixed1_19.zip` | ReLU 19 parameters, fixed scale 1: 28,000 | `…/relu/fixed_1/4-2-2-1/` |
 | `cartpole_relu_bn_23.zip` | ReLU 23 parameters, batch normalisation: 28,125 | `…/relu/batchnorm_from_1/4-2-2-1/` |
+| `cartpole_sigmoid_none_19.zip` | Sigmoid 19 parameters, no normalisation: 29,725 | `…/sigmoid/no_normalisation/4-2-2-1/` |
+| `cartpole_sigmoid_fixed0394_19.zip` | Sigmoid 19 parameters, fixed scale 0.394: 28,625 | `…/sigmoid/fixed_0.394/4-2-2-1/` |
 | `cartpole_critic16_main.zip` | The five setups of the main comparison with the 16-unit critic, budgets 0 to 350k and 200k: 105,300 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/` |
 | `cartpole_critic16_small.zip` | The five smaller networks with the 16-unit critic, budgets 0 to 350k: 86,675 | `cartpole/results/networks/repeat_*/standard_12deg_critic16/` |
 | `cartpole_critic8_main.zip` | The five setups of the main comparison with the 8-unit critic, budgets 0 to 350k: 86,825 | `cartpole/results/networks/repeat_*/standard_12deg_critic8/` |

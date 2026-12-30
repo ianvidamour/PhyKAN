@@ -16,7 +16,7 @@ import torch
 from common.ppo import SETTINGS, start
 from common.seeds import words
 
-NORM = {"none": 0, "fixed": 1, "batchnorm": 2}
+NORM = {"none": 0, "fixed": 1, "batchnorm": 2, "centre": 3}
 ACTIVATION = {"silu": 0, "relu": 1, "sigmoid": 2}
 POINTER, INT, DOUBLE = ct.c_void_p, ct.c_int, ct.c_double
 
@@ -56,9 +56,9 @@ def spec(actor):
     phykan = s["network"] == "phykan"
     sizes = [int(v) for v in s["shape"].split("-")]
     norm = NORM[s["normalisation"]]
-    # The shift beta is learned with batch norm, and with the fixed scale when the hidden units have a
-    # bias (an MLP), because subtracting mu cancels that bias (common/normalisation.py).
-    learn_shift = norm == 2 or (norm == 1 and not phykan)
+    # The shift beta is learned with batch norm, and with the fixed scale or the mean only when the hidden units
+    # have a bias (an MLP), because subtracting mu cancels that bias (common/normalisation.py).
+    learn_shift = norm == 2 or (norm in (1, 3) and not phykan)
     hidden_bias = not phykan and norm == 0
     output_bias = phykan and s["output_bias"]
     ints = [0 if phykan else 1,                 # spec[0] network
@@ -74,6 +74,8 @@ def spec(actor):
     ints += sizes                               # spec[10 ...] layer sizes
     if norm == 1:
         scale = float(s["value"])
+    elif norm == 3:
+        scale = 1.0                             # the mean only: no scale
     else:
         scale = 0.0
     return np.array(ints, dtype=np.int32), scale

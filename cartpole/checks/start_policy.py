@@ -1,4 +1,4 @@
-"""The untrained controller of every main setup, with the usual start and with protocol 2's smaller start
+"""The untrained controller of the PhyKAN with 19 parameters and the SiLU and ReLU MLPs, with the usual start and with protocol 2's smaller start
 (output layer at OUTPUT_SCALE = 0.01 times its usual start).
 
     python cartpole/checks/start_policy.py
@@ -24,12 +24,13 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from cartpole import setups as su                       # noqa: E402
-from cartpole import run_budget as rb                   # noqa: E402
+from cartpole import method                             # noqa: E402
 from cartpole.cartpole import Task, STANDARD_START      # noqa: E402
 from common import ppo, seeds                           # noqa: E402
 from common.selection import OUTPUT_SCALE               # noqa: E402
 
 BUDGET, REPEATS, NETWORKS = 100_000, range(1, 7), range(1, 451)
+SETUPS = ["PhyKAN fixed 19", "SiLU none 19", "SiLU fixed 19", "SiLU BN 23", "ReLU none 19", "ReLU fixed 19", "ReLU BN 23"]
 
 
 def measure(label, scale):
@@ -38,7 +39,7 @@ def measure(label, scale):
     rows = []
     for repeat in REPEATS:
         for k in NETWORKS:
-            s = seeds.network_seeds(rb.address(repeat, BUDGET, "test", None, k))
+            s = seeds.network_seeds(method.address(repeat, BUDGET, "test", None, k))
             actor = su.build(setup, s["actor"])
             x = ppo.warmup_states(task, s["warmup"], ppo.SETTINGS["warmup"])
             if actor.normalised:
@@ -54,7 +55,7 @@ def main():
     sigma = ppo.SETTINGS["initial_std"]
     out = {}
     print(f"{'setup':14s} {'start':>7s}  median |mean|  median spread  preferred direction  state share of variance")
-    for label in su.MAIN:
+    for label in SETUPS:
         out[label] = {}
         for scale in (1.0, OUTPUT_SCALE):
             a = measure(label, scale)

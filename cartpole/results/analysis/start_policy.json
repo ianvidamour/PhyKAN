@@ -1,5 +1,5 @@
 {
-  "PhyKAN fixed": {
+  "PhyKAN fixed 19": {
     "1.0": {
       "median_abs_mean": 0.10279007999379217,
       "median_spread": 0.02459808831506718,
@@ -15,7 +15,7 @@
       "actors": 2700
     }
   },
-  "SiLU none": {
+  "SiLU none 19": {
     "1.0": {
       "median_abs_mean": 0.002084151049306004,
       "median_spread": 0.029960591196450576,
@@ -31,7 +31,7 @@
       "actors": 2700
     }
   },
-  "SiLU fixed 1": {
+  "SiLU fixed 19": {
     "1.0": {
       "median_abs_mean": 0.18073884301607118,
       "median_spread": 0.5659724810433282,
@@ -47,7 +47,7 @@
       "actors": 2700
     }
   },
-  "SiLU BN": {
+  "SiLU BN 23": {
     "1.0": {
       "median_abs_mean": 0.18073884301607118,
       "median_spread": 0.5659724810433282,
@@ -63,7 +63,7 @@
       "actors": 2700
     }
   },
-  "ReLU none": {
+  "ReLU none 19": {
     "1.0": {
       "median_abs_mean": 0.022790810755149632,
       "median_spread": 0.03849087936847184,
@@ -79,7 +79,7 @@
       "actors": 2700
     }
   },
-  "ReLU fixed 1": {
+  "ReLU fixed 19": {
     "1.0": {
       "median_abs_mean": 0.3655730997081943,
       "median_spread": 0.5834730741308911,
@@ -95,7 +95,7 @@
       "actors": 2700
     }
   },
-  "ReLU BN": {
+  "ReLU BN 23": {
     "1.0": {
       "median_abs_mean": 0.3655730997081943,
       "median_spread": 0.5834730741308911,

@@ -1,0 +1,11 @@
+# Error against the number of hidden layers, six functions, PhyKAN without normalisation and with the fixed rule.
+[canvas]
+width_mm = 183
+height = "auto"
+
+[layout]
+rows = 2
+cols = 3
+
+[data]
+filters = 2          # filters per connection of the networks drawn

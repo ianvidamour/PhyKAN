@@ -5,7 +5,7 @@
 shape: the layer sizes as a string, inputs first and output last, e.g. "4-1-1-1". "4-1" has no hidden layer: the
 inputs go straight to the output edges.
 A network with no hidden layer has no node where the normalisation subtracts the mean of a sum of edges. With
-normalisation "fixed" or "batchnorm" it therefore subtracts the mean of its output sum (no scale: no sigmoid
+normalisation "fixed", "batchnorm" or "centre" it therefore subtracts the mean of its output sum (no scale: no sigmoid
 follows), during training as for a hidden node; common/CENTRING.md gives the reason. After training the stored
 mean is a constant: plain_bias() gives the bias of the same network written without the subtraction.
 The parts that differ between PhyKAN and an MLP come from phykan.py and mlp.py.

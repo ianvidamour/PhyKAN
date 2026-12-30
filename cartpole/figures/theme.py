@@ -7,11 +7,17 @@ Within a family, the second variant is told apart by marker, open fill and dashe
 the second SiLU variant is also drawn in grey.
 """
 from figkit import schematic, style
-from figkit.palettes import COLORS
+from figkit.palettes import COLORS, PALETTES
 
 PHYKAN = COLORS["teal"]
 SILU = COLORS["blue_black"]
 SILU_2 = COLORS["medium_gray"]
+# One colour per type of unit, where all types are drawn in the same panel (figure_final_performance): the kit's
+# palette teal_ochre_plum. Its plum is too close to the blue-black to tell ReLU from SiLU at a glance, so ReLU has a
+# clearer plum. The four were tested together for normal vision and the three common kinds of colour blindness.
+_KINDS = PALETTES["teal_ochre_plum"]
+CLEAR_PLUM = "#673672"
+KIND = {"PhyKAN": _KINDS["teal"], "Sigmoid": _KINDS["ochre"], "SiLU": _KINDS["blue_black"], "ReLU": CLEAR_PLUM}
 
 LINE_KW = dict(lw=1.4, ms=4.2, mew=0.9)
 
@@ -28,30 +34,30 @@ def tidy(ax, axis="y"):
 # PhyKAN teal, the corner filter filled and solid, the Q filter open and dashed; the three SiLU setups told apart
 # by marker, fill and line (black, grey, black dotted). name: how a label above the plot calls the setup.
 BUDGET = {
-    "PhyKAN fixed": dict(label="PhyKAN 19, corner filter", name="PhyKAN (corner filter)", color=PHYKAN,
-                         marker="o", ls="-", filled=True),
-    "PhyKAN Q fixed": dict(label="PhyKAN 19, Q filter", name="PhyKAN (Q filter)", color=PHYKAN,
-                           marker="o", ls="--", filled=False),
-    "SiLU none": dict(label="SiLU 19, none", name="SiLU none", color=SILU, marker="s", ls="-", filled=True),
-    "SiLU fixed 1": dict(label="SiLU 19, fixed scale 1", name="SiLU fixed 1", color=SILU_2, marker="D", ls="--", filled=False),
-    "SiLU BN": dict(label="SiLU 23, batch norm. from 1", name="SiLU BN", color=SILU, marker="^", ls=":", filled=False),
+    "PhyKAN fixed 19": dict(label="PhyKAN 19, corner filter", name="PhyKAN (corner filter)", color=PHYKAN,
+                            marker="o", ls="-", filled=True),
+    "PhyKAN Q fixed 19": dict(label="PhyKAN 19, Q filter", name="PhyKAN (Q filter)", color=PHYKAN,
+                              marker="o", ls="--", filled=False),
+    "SiLU none 19": dict(label="SiLU 19, none", name="SiLU none", color=SILU, marker="s", ls="-", filled=True),
+    "SiLU fixed 19": dict(label="SiLU 19, fixed scale 1", name="SiLU fixed 1", color=SILU_2, marker="D", ls="--", filled=False),
+    "SiLU BN 23": dict(label="SiLU 23, batch norm. from 1", name="SiLU BN", color=SILU, marker="^", ls=":", filled=False),
     # ReLU is drawn in its own figure (PhyKAN against ReLU), with the same look as the matching SiLU setup:
     # black is the multilayer perceptron, as in the paper.
-    "ReLU none": dict(label="ReLU 19, none", color=SILU, marker="s", ls="-", filled=True),
-    "ReLU fixed 1": dict(label="ReLU 19, fixed scale 1", color=SILU_2, marker="D", ls="--", filled=False),
-    "ReLU BN": dict(label="ReLU 23, batch norm. from 1", color=SILU, marker="^", ls=":", filled=False),
+    "ReLU none 19": dict(label="ReLU 19, none", name="ReLU none", color=SILU, marker="s", ls="-", filled=True),
+    "ReLU fixed 19": dict(label="ReLU 19, fixed scale 1", name="ReLU fixed 1", color=SILU_2, marker="D", ls="--", filled=False),
+    "ReLU BN 23": dict(label="ReLU 23, batch norm. from 1", name="ReLU BN", color=SILU, marker="^", ls=":", filled=False),
 }
 # The smaller networks of the size study look like their larger counterparts; only the parameter count differs.
-SMALLER = {"PhyKAN fixed 4-1-1 gain 8": ("PhyKAN fixed", "PhyKAN 16, corner filter"),
-           "PhyKAN Q fixed 4-1-1 gain 8": ("PhyKAN Q fixed", "PhyKAN 16, Q filter"),
-           "SiLU none 4-2-1": ("SiLU none", "SiLU 13, none"),
-           "SiLU fixed 1 4-2-1": ("SiLU fixed 1", "SiLU 13, fixed scale 1"),
-           "SiLU BN 4-2-1": ("SiLU BN", "SiLU 15, batch norm. from 1")}
+SMALLER = {"PhyKAN fixed 16": ("PhyKAN fixed 19", "PhyKAN 16, corner filter"),
+           "PhyKAN Q fixed 16": ("PhyKAN Q fixed 19", "PhyKAN 16, Q filter"),
+           "SiLU none 13": ("SiLU none 19", "SiLU 13, none"),
+           "SiLU fixed 13": ("SiLU fixed 19", "SiLU 13, fixed scale 1"),
+           "SiLU BN 15": ("SiLU BN 23", "SiLU 15, batch norm. from 1")}
 BUDGET.update({small: {**BUDGET[large], "label": label} for small, (large, label) in SMALLER.items()})
 
 # x offsets (k steps), so that the error bars stand apart; the reference PhyKAN of a figure is drawn at 0 and the
 # other PhyKAN at -10 (budget_figure.draw)
-SHIFT_K = {"SiLU none": -5, "SiLU fixed 1": 5, "SiLU BN": 10, "ReLU none": -5, "ReLU fixed 1": 5, "ReLU BN": 10}
+SHIFT_K = {"SiLU none 19": -5, "SiLU fixed 19": 5, "SiLU BN 23": 10, "ReLU none 19": -5, "ReLU fixed 19": 5, "ReLU BN 23": 10}
 SHIFT_K.update({small: SHIFT_K[large] for small, (large, _) in SMALLER.items() if large in SHIFT_K})
 
 
@@ -75,6 +81,7 @@ def better_than(rows, p_key):
 
 def setups_text(names):
     """"SiLU none", "SiLU none and fixed 1" or "all three SiLU" (names: all SiLU or all ReLU)."""
+    names = [BUDGET[n]["name"] for n in names]
     family = names[0].split()[0]
     if len(names) == 3:
         return f"all three {family}"

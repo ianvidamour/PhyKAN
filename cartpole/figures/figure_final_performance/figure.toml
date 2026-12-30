@@ -1,0 +1,16 @@
+# Final performance of every network with the three critics; six repeats pooled, 2700 networks per symbol.
+[canvas]
+width_mm = 183
+height = "auto"
+
+[layout]
+rows = 1
+cols = 1
+row_heights_in = [3.9]
+row_heights_in_reason = "one line per network and one per heading, each high enough to read"
+margin_left_in = 1.75
+margin_left_in_reason = "the names of the networks are written on the left"
+margin_top_in = 0.35
+margin_top_in_reason = "one line above the plot, for the legend of the critics; there is no title"
+margin_bottom_in = 0.42
+margin_bottom_in_reason = "tick labels and the axis label"

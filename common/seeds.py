@@ -29,7 +29,7 @@ NETWORK, TEST_STARTS, NEW_TEST_STARTS = 0, 1, 2      # first entry of an address
 # set, 4 the test set (0-2 were trial sets while the protocol was designed).
 # Each repeat has its own two sets (26 December 2026), address (label, repeat, attempt); before, all repeats
 # shared one validation and one test set, address (label, attempt), kept to reproduce those results. Attempt
-# 0, 1, ... until the set shares no start with any other set (cartpole/run_budget.py, evaluation_sets()).
+# 0, 1, ... until the set shares no start with any other set (cartpole/method.py, repeat_sets()).
 TEST_MASTER = 9214699303945020706432653282207653980
 SET_LABELS = {"validation": 3, "test": 4}
 STREAMS = ("starts", "actor", "critic", "noise", "minibatch", "warmup")

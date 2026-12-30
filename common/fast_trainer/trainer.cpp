@@ -7,7 +7,7 @@
 //   spec[0] network      0 = PhyKAN, 1 = MLP
 //   spec[1] depth        number of hidden layers L
 //   spec[2] filters      PhyKAN filters per edge K
-//   spec[3] normalisation 0 = none, 1 = fixed scale, 2 = learned scale (batch norm)
+//   spec[3] normalisation 0 = none, 1 = fixed scale, 2 = learned scale (batch norm), 3 = the mean only (no scale)
 //   spec[4] learn_shift  beta learned
 //   spec[5] hidden_bias  MLP hidden layers have biases (only without normalisation)
 //   spec[6] output_bias  PhyKAN scalar added to the output
@@ -15,7 +15,7 @@
 //   spec[8]              PhyKAN output edges' gain limit, in thousandths (1500: +-1.5, as every other edge)
 //   spec[9]              PhyKAN filter: 0 = corner filter (paper), 1 = Q filter (common/phykan.py)
 //   spec[10 ...]         layer sizes: inputs, L hidden widths, outputs (1)
-//   scale                the fixed scale (normalisation 1)
+//   scale                the fixed scale (normalisation 1); 1 with the mean only (normalisation 3)
 // A network with no hidden layer (depth 0) and a normalisation subtracts the mean of its output sum instead
 // (common/network.py, common/CENTRING.md); its one stored moment follows those of the hidden units.
 // Parameter order, as PyTorch lists network.py's parameters: PhyKAN output bias (if any), hidden
@@ -123,6 +123,8 @@ struct Spec {
     bool phykan() const { return network == 0; }
     // No hidden layer: the output sum is centred (its mean subtracted, no scale).
     bool centred_output() const { return depth == 0 && norm != 0; }
+    // The mean only: the sum is not divided by its spread.
+    bool mean_only() const { return norm == 3; }
     // Does the layer from sizes[l] to sizes[l+1] have biases? Hidden layers: spec[5]; the output layer: MLP only.
     bool has_bias(int l) const { return l < depth ? hidden_bias != 0 : !phykan(); }
     // Number of raw values of the layer from sizes[l] to sizes[l+1].
@@ -152,7 +154,7 @@ struct Actor {
     vector<vector<Filter>> f;             // PhyKAN filters per layer, [in][out][K]
     vector<vector<QFilter>> fq;           // the same with the Q filter (spec[9] = 1)
     // Workspace per hidden layer, [state][unit]; a[0] holds the conditioned inputs.
-    // a: activities, z: sums, standardised: (z - mu) / sqrt(var + eps), slope: d activity / d u,
+    // a: activities, z: sums, standardised: (z - mu) / sqrt(var + eps) (the mean only: z - mu), slope: d activity / d u,
     // d: gradients during backward.
     vector<vector<double>> a, z, standardised, slope, d;
     vector<vector<Stats>> batch;          // batch moments per hidden layer
@@ -222,7 +224,7 @@ struct Actor {
                     batch[l][j] = st;
                     if (store) store[unit] = st;
                 }
-                const double inv = 1. / sqrt(st.var + eps);
+                const double inv = sp.mean_only() ? 1. : 1. / sqrt(st.var + eps);
                 for (int s = 0; s < n; s++) {
                     const int q = s * w + j;
                     double u = z[l][q];
@@ -269,7 +271,7 @@ struct Actor {
             if (l < L) {                                        // through normalisation and activation
                 double *dz = d[l + 1].data();                   // reused: d[l+1] held d/d activity
                 for (int j = 0; j < w; j++) {
-                    const double inv = 1. / sqrt(batch[l][j].var + eps);
+                    const double inv = sp.mean_only() ? 1. : 1. / sqrt(batch[l][j].var + eps);
                     double avg = 0, inner = 0;
                     for (int s = 0; s < n; s++) {
                         const int q = s * w + j;
@@ -284,6 +286,7 @@ struct Actor {
                     }
                     if (sp.norm) {
                         if (!batch_moments) avg = inner = 0.;
+                        if (sp.mean_only()) inner = 0.;         // no division by the spread, so no gradient through it
                         for (int s = 0; s < n; s++) {
                             const int q = s * w + j;
                             dz[q] = inv * (dz[q] - avg / n - standardised[l][q] * (inner / n));

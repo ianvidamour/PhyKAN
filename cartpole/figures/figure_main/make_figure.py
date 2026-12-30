@@ -25,8 +25,8 @@ theme = modload.load_module("cartpole_theme", _REPO_ROOT / "figures" / "theme.py
 budget_figure = modload.load_module("budget_figure", _REPO_ROOT / "figures" / "budget_figure.py")
 CONFIG = config.load(FIGURE_DIR)
 style.apply_matplotlib_style()
-PHYKANS = ["PhyKAN fixed", "PhyKAN Q fixed"]
-OTHERS = ["SiLU none", "SiLU fixed 1", "SiLU BN"]
+PHYKANS = ["PhyKAN fixed 19", "PhyKAN Q fixed 19"]
+OTHERS = ["SiLU none 19", "SiLU fixed 19", "SiLU BN 23"]
 
 
 def main():

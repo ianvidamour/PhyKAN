@@ -16,27 +16,29 @@ import json
 import numpy as np
 from figkit import style, tables
 
-from cartpole import run_budget as rb, setups as su
-from common.selection import BUDGETS, FINAL_TEST_STEPS, PICK_TEST_STEPS, SET_STARTS, TEST_NETWORKS
+from cartpole import method, setups as su
+from common.selection import BUDGETS, FINAL_TEST_STEPS, SET_STARTS, TEST_NETWORKS
 from common.stats import holm, paired_repeats, wilson
 
 REPEATS = range(1, 7)
 COLUMNS = ("setup", "budget_k", "repeat", "rate", "network", "drops")
 
 
-def extract(setups, out):
-    """Budget 0 (the untrained networks) is included for the setups that have it."""
+def extract(setups, out, only=None, critic_width=64):
+    """Budget 0 (the untrained networks) is included for the setups that have it. only: a list of budgets, to write
+    just these. critic_width: of the PPO critic the networks were trained with."""
     rows = []
     for name in setups:
-        setup = su.make_setup(name, pick_test_steps=PICK_TEST_STEPS, final_test_steps=FINAL_TEST_STEPS)
-        budgets = ([0] if rb.folder(REPEATS[0], setup, 0).is_dir() else []) + BUDGETS
+        budgets = ([0] if su.folder(name, critic_width, REPEATS[0], 0).is_dir() else []) + BUDGETS
+        if only is not None:
+            budgets = only
         for b in budgets:
             for r in REPEATS:
-                where = rb.folder(r, setup, b)
+                where = su.folder(name, critic_width, r, b)
                 rate = json.loads((where / "choice.json").read_text())["chosen"]
                 for k in range(1, TEST_NETWORKS + 1):
                     with np.load(su.run_file(where, "test", rate, k)) as z:
-                        assert tuple(z["address"]) == rb.address(r, b, "test", None, k) and int(z["protocol"]) == 2
+                        assert tuple(z["address"]) == method.address(r, b, "test", None, k) and int(z["protocol"]) == 2
                         lengths = z["lengths"][-1]
                         assert len(lengths) == SET_STARTS and int(z["test_steps"]) == FINAL_TEST_STEPS
                     rows.append((name, b // 1000, r, repr(float(rate)), k, int((lengths < FINAL_TEST_STEPS).sum())))

@@ -46,9 +46,8 @@ PhyKAN 4-1 (13 parameters, no hidden layer; output gain limits 32 for the corner
 the slope the task needs at the upright state) did not learn CartPole as first tried on 29 December 2026, without
 normalisation and with the fixed rule on its inputs: at most about 10% of its networks never drop. It learns when
 the mean of its output sum is subtracted during training, as the fixed rule does at every hidden node
-([common/CENTRING.md](common/CENTRING.md)); the trained network is the plain 4-1. Its runs under the protocol
-(`--setups smallest`) are in progress: in repeat 1, at 250k steps, 88% of the corner-filter networks and 73% of the
-Q-filter networks never drop.
+([common/CENTRING.md](common/CENTRING.md)); the trained network is the plain 4-1. Its runs under the protocol are in progress:
+in repeat 1, at 250k steps, 88% of the corner-filter networks and 73% of the Q-filter networks never drop.
 
 Each point: 450 new networks per repeat, six repeats (2700 networks), each network tested from 500 starts for
 100 s. Paired t-test over the six repeats on the percentage of reliable networks of each repeat, Holm's
@@ -73,17 +72,20 @@ PhyKAN_normalisation/
 │   ├── ppo.py                   PPO in plain PyTorch (reference)
 │   ├── fast_trainer/            the same PPO compiled in C++ (trainer.cpp, bridge.py, build.sh)
 │   └── figkit/                  figure kit, copied unchanged (see SOURCE.txt)
-├── cartpole/                    experiment: CartPole with PPO, PhyKAN against SiLU
+├── cartpole/                    experiment: CartPole with PPO, PhyKAN against standard networks
 │   ├── cartpole.py, cartpole.hpp    the task (Python, and C++ for the fast trainer)
-│   ├── setups.py                the named setups, results folders, building and saving a network
-│   ├── run_budget.py            the method: per budget, choose the learning rate, then train and test new networks
+│   ├── setups.py                the table of networks, by number of parameters
+│   ├── method.py                the method: per budget, choose the learning rate, then train and test new networks
+│   ├── run_cartpole.py          the script that runs it: choose the networks and critics, press Run
+│   ├── arrange_results.py       moves results stored before 30 December 2026 into the present folders
 │   ├── methods/                 methods.tex and methods.pdf, the protocol diagram, references
 │   ├── checks/                  agreement.py (C++ = PyTorch), drift/ (rounding over long training),
 │   │                            start_policy.py (the untrained policies)
-│   ├── figures/                 figure_main (the main comparison), figure_small (the smaller networks),
-│   │                            budget_figure.py (their shared code), theme.py (colours per setup)
+│   ├── figures/                 figure_main (19 and 23 parameters), figure_small (13 to 16),
+│   │                            figure_final_performance (every network and critic, after the longest training),
+│   │                            budget_figure.py (shared code), theme.py (colours)
 │   ├── results/
-│   │   ├── networks/repeat_1 … repeat_6/standard_12deg_critic<width>/<network>/<normalisation>/<shape>/budget_<steps>/
+│   │   ├── networks/parameters_<count>/<network>/critic_<width>/repeat_<n>/budget_<steps>/
 │   │   │       (each rate choice in choice.json; the trained networks, .npz, are not in git)
 │   │   └── analysis/start_policy.json   the untrained policies (checks/start_policy.py)
 │   └── obsolete/                on disk only: budget/ (protocol 1, its code in commit 34e284f) and budget_protocol2/
@@ -108,8 +110,9 @@ holds the figures, `results/` everything the runs produced, and `obsolete/` earl
 and never in git, and nothing reads it. The large files of `results/` (the trained networks, `.npz`) are not in git either.
 
 **One standard for the PhyKAN.** `common/phykan.py` holds the values of the paper (arXiv:2606.23742, section 4.2):
-inputs encoded as 10^(3.65 + 1.5 x), corners 10^(3.65 + 1.9 σ), gains in [−1.5, 1.5]. All three studies use it, with a wider limit on the output edges in two places, marked where
-they occur: ±8 in the smaller CartPole PhyKAN (4-1-1) and ±30 in the Fourier study.
+inputs encoded as 10^(3.65 + 1.5 x), corners 10^(3.65 + 1.9 σ), gains in [−1.5, 1.5]. All three studies use it,
+with a wider limit on the output edges in three places, marked where they occur: ±8 in the CartPole PhyKAN with 16
+parameters (4-1-1), ±32 (corner filter) and ±8 (Q filter) in the one with 13 (4-1), and ±30 in the Fourier study.
 
 ## Running
 
@@ -121,54 +124,26 @@ sh common/fast_trainer/build.sh
 
 Python packages used: numpy, scipy, torch, matplotlib.
 
-The stored results, repeat by repeat (`--repeat 1` to `6`): the main comparison, then the smaller networks.
+Every CartPole network has one line in the table of `cartpole/setups.py`. Its name gives the unit, the normalisation
+and the number of parameters, for example "PhyKAN fixed 19" or "Sigmoid none 13". Networks are compared at the same
+number of parameters, within 5%.
+
+`cartpole/run_cartpole.py` runs them. Choose the networks and critics at the top of the file and press Run, or name
+them on the command line:
 
 ```
-python cartpole/run_budget.py --repeat 1 --budgets 0 50000 100000 150000 200000 250000 300000 350000 --only phykan/fixed_0.197/4-1-1-1 silu/no_normalisation/4-2-2-1 silu/fixed_1/4-2-2-1 silu/batchnorm_from_1/4-2-2-1
-python cartpole/run_budget.py --repeat 1 --setups small
+python cartpole/run_cartpole.py --networks "PhyKAN fixed 19" "SiLU none 19" --critics 64 --workers 12
 ```
 
-**Using more of your computer.** `--workers n` trains n networks at the same time, one per processor core (default 4).
-Results do not depend on it; only the time does. Use about as many as your fast cores: on a Mac,
-`sysctl -n hw.perflevel0.physicalcpu` prints that number (12 on an M3 Max); on Linux, `nproc` prints all cores. For example:
+`--networks` also takes a part of a name: "mean only" runs every network with only the mean subtracted. `--critics` is
+the width of the two hidden layers of the PPO critic: 64, 16 or 8. `--workers` is the number of networks trained at the
+same time, about the number of fast processor cores; the results do not depend on it.
 
-```
-python cartpole/run_budget.py --repeat 1 --workers 12
-```
+Each network runs with six repeats. The training budgets are 0 to 350k steps, every 50k, with the 64-unit critic, and
+0, 50k, 150k, 250k and 350k with the smaller ones. An interrupted run continues where it stopped. Run again over stored
+networks, it repeats every rate choice and trains nothing.
 
-An interrupted run resumes. Run again over stored results, it recomputes every rate choice from the stored
-networks and trains nothing. Every network is stored as a `.npz` file; these files are not in git.
-
-**The PhyKAN with the Q filter.** The same networks as "PhyKAN fixed" (19 parameters) and "PhyKAN fixed 4-1-1 gain 8"
-(16 parameters), with the Q filter of `common/phykan.py` on every edge: a centre and a trained sharpness Q instead of two
-corners. Each starts as the same function as its corner-filter counterpart, shares its seeds (so the two are paired),
-and `cartpole/checks/agreement.py` checks it like the other setups. To run all six repeats of the 19-parameter network
-on a machine with many cores, for example in the cloud, give the number of networks to train at once:
-
-```
-sh cartpole/run_cloud.sh 32
-```
-
-It builds the trainer, runs the agreement check, then `run_budget.py --setups q --only 4-1-1-1` for every budget and
-repeat; it can be stopped and started again. The 16-parameter network was run with
-`python cartpole/run_budget.py --repeat <r> --workers 4 --setups q --only output_gain8` for repeats 1 to 6. Copy `cartpole/results/networks/` back to combine its networks
-with the other setups.
-
-**A smaller critic.** Every network above is trained with the PPO critic 4-64-64-1. `--critic-width 16` (or 8) trains
-with a 4-16-16-1 (or 4-8-8-1) critic instead; the width is part of every results folder's name
-(`standard_12deg_critic64`, `standard_12deg_critic16`, `standard_12deg_critic8`), so the results never mix. The stored
-16-unit and 8-unit results are the ten setups of both figures at budgets 0, 50k, 150k, 250k and 350k, six repeats, run
-repeat by repeat with (shown for the 8-unit critic; `--critic-width 16` for the other)
-
-```
-python cartpole/run_budget.py --repeat 1 --critic-width 8 --budgets 0 50000 150000 250000 350000 --only phykan/fixed_0.197/4-1-1-1 silu/
-python cartpole/run_budget.py --repeat 1 --critic-width 8 --budgets 0 50000 150000 250000 350000 --setups q --only 4-1-1-1
-python cartpole/run_budget.py --repeat 1 --critic-width 8 --budgets 0 50000 150000 250000 350000 --setups small
-python cartpole/run_budget.py --repeat 1 --critic-width 8 --budgets 0 50000 150000 250000 350000 --setups q --only output_gain8
-```
-
-The 16-unit critic was also run at 200k for the five setups of the main figure, six repeats, with
-`--budgets 200000` in the first two commands.
+To add a network, add a line to the table.
 
 The figures:
 
@@ -177,6 +152,8 @@ python cartpole/figures/figure_main/extract_data.py
 python cartpole/figures/figure_main/make_figure.py
 python cartpole/figures/figure_small/extract_data.py
 python cartpole/figures/figure_small/make_figure.py
+python cartpole/figures/figure_final_performance/extract_data.py
+python cartpole/figures/figure_final_performance/make_figure.py
 ```
 
 Check of the trainer:

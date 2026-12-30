@@ -21,7 +21,7 @@ sys.path.insert(0, str(_REPO_ROOT.parent))    # the project
 from figkit import modload  # noqa: E402
 
 budget_figure = modload.load_module("budget_figure", _REPO_ROOT / "figures" / "budget_figure.py")
-SETUPS = ["PhyKAN fixed 4-1-1 gain 8", "PhyKAN Q fixed 4-1-1 gain 8", "SiLU none 4-2-1", "SiLU fixed 1 4-2-1", "SiLU BN 4-2-1"]
+SETUPS = ["PhyKAN fixed 16", "PhyKAN Q fixed 16", "SiLU none 13", "SiLU fixed 13", "SiLU BN 15"]
 
 if __name__ == "__main__":
     budget_figure.extract(SETUPS, FIGURE_DIR / "extracted_data" / "final_networks.tsv")
