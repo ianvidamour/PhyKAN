@@ -61,8 +61,9 @@ star if it is significantly lower than the best.
   SiLU with a fixed scale and both ReLU networks are significantly lower than the best with every critic.
 - **15–16 parameters:** PhyKAN with the Q filter has the highest percentage with every critic, significantly so with
   the two smaller ones.
-- **13 parameters:** SiLU without normalisation is significantly better than both PhyKANs with the 64-unit critic. With
-  the smaller critics they do not differ significantly.
+- **13 parameters:** with the two smaller critics, the sigmoid without normalisation is significantly better than every
+  other network. With the 64-unit critic, SiLU without normalisation is significantly better than both PhyKANs; the
+  sigmoid has not been measured there yet.
 
 Each point: 450 new networks per repeat, six repeats (2700 networks), each network tested from 500 starts for
 100 s. Paired t-test over the six repeats on the percentage of reliable networks of each repeat, Holm's
@@ -79,6 +80,8 @@ PhyKAN_normalisation/
 ├── common/                      shared by every experiment
 │   ├── phykan.py                PhyKAN: band-pass filter edges, sigmoid node
 │   ├── FILTER_PARAMETERISATION.md    Derivation of the Q filter and the original sharpness bound
+│   ├── CENTRING.md              Why the mean of a sum of PhyKAN edges is subtracted
+│   ├── figures/                 the figure of FILTER_PARAMETERISATION.md
 │   ├── mlp.py                   MLP: linear layers, activation silu, relu or sigmoid
 │   ├── network.py               the network frame for both (shape, normalisation, output)
 │   ├── normalisation.py         fixed / batchnorm / none, one class
@@ -110,16 +113,19 @@ PhyKAN_normalisation/
 ├── fourier/                     experiment: small PhyKANs (61 parameters) on smooth, less smooth and not smooth
 │   │                            functions, against additive and standard networks; its own README.md and METHODOLOGY.md
 │   ├── smoothness/, choose.py, compare.py    the code
-│   ├── figures/                 the figure, its data tables (data/) and its outputs (outputs/)
+│   ├── figures/                 one folder per figure: its script, its geometry (figure.toml) and its outputs
+│   │                            (outputs/); the main figure also has its data tables (extracted_data/)
 │   ├── results/                 choose/ and measure/ (every training run, .npz, not in git), logs/
 │   ├── reparametrization/       a pilot with its own README.md, figures/ and results/
 │   └── obsolete/                on disk only: the earlier Fourier work
-└── regression/                  experiment: does a PhyKAN with many layers learn; its own README.md
-    ├── run_regression.py        the script that runs it: press Run
-    ├── functions.py             the six functions
-    ├── figures/figure_depth/    error against the number of hidden layers
-    ├── results/networks/        each rate choice in choice.json; the trained networks, .npz, are not in git
-    └── obsolete/                on disk only: the earlier study, its code in commit 299d832c
+├── regression/                  experiment: does a PhyKAN with many layers learn; its own README.md
+│   ├── run_regression.py        the script that runs it: press Run
+│   ├── functions.py             the six functions
+│   ├── figures/figure_depth/    error against the number of hidden layers
+│   ├── results/networks/        each rate choice in choice.json; the trained networks, .npz, are not in git
+│   └── obsolete/                on disk only: the earlier study, its code in commit 299d832c
+└── zips/                        the trained networks as zip files (not in git), with their checksums and the script
+                                 that makes them; its own README.md
 ```
 
 **The same layout in every experiment.** The code sits at the top of the experiment's folder. Under it, `figures/`

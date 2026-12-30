@@ -1,8 +1,9 @@
 # CartPole methods
 
-The [comparison protocol](methods.pdf) describes the main CartPole study with the original PhyKAN filter.
-It trains the gain and the two cutoff frequencies of each filter.
+The [comparison protocol](methods.pdf) describes the CartPole study: the method, the task, the training and every
+network compared, with the three critics.
 
-The networks called "PhyKAN Q" in the [table of networks](../setups.py) train signed peak amplitude,
-centre frequency and sharpness instead. The [shared derivation](../../common/FILTER_PARAMETERISATION.md)
+PhyKAN is used with two filters. The corner filter, the original one, trains the gain and the two cutoff frequencies.
+The Q filter ("PhyKAN Q" in the [table of networks](../setups.py)) trains the signed peak amplitude, the centre
+frequency and the sharpness. The [shared derivation](../../common/FILTER_PARAMETERISATION.md)
 explains the relation between the filters and why the original cascade is limited to $Q\leq 0.5$.
