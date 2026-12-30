@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cartpole import setups as su      # noqa: E402
 
-LEAVE = ["PhyKAN fixed 13", "PhyKAN Q fixed 13"]     # still running, so not moved; empty the list when they finish
+LEAVE = []            # names of networks that are still running, so that they are not moved
 
 # name in cartpole/setups.py: old folder
 OLD = {

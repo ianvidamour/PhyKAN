@@ -42,16 +42,33 @@ differ significantly from it afterwards. It is better than SiLU with a fixed sca
 normalisation at almost every budget, and does not differ from SiLU without normalisation except at 100k (SiLU
 ahead) and 200k (PhyKAN ahead); from 250k on the two match.
 
-PhyKAN 4-1 (13 parameters, no hidden layer; output gain limits 32 for the corner filter and 8 for the Q filter, from
-the slope the task needs at the upright state) did not learn CartPole as first tried on 29 December 2026, without
-normalisation and with the fixed rule on its inputs: at most about 10% of its networks never drop. It learns when
-the mean of its output sum is subtracted during training, as the fixed rule does at every hidden node
-([common/CENTRING.md](common/CENTRING.md)); the trained network is the plain 4-1. Its runs under the protocol are in progress:
-in repeat 1, at 250k steps, 88% of the corner-filter networks and 73% of the Q-filter networks never drop.
+PhyKAN 4-1 (13 parameters) has no hidden layer. It learns when the mean of its output sum is subtracted during
+training, as the fixed rule does at every hidden node ([common/CENTRING.md](common/CENTRING.md)); the trained network
+is the plain 4-1. Without this it did not learn: at most about 10% of its networks never dropped the pole. Its output
+gain limits are ±32 for the corner filter and ±8 for the Q filter, from the slope the task needs at the upright state.
+
+### Every network, with three critics
+
+![Final performance of every network](cartpole/figures/figure_final_performance/outputs/figure_final_performance.png)
+
+The percentage of networks that never drop the pole after the longest training (350k steps), grouped by number of
+parameters. The critic is the network that judges the actions during training. We make it smaller (64, 16 or 8 units
+per layer) to make the feedback less reliable. On the right, "best" is the highest percentage of the group: with a
+star if it is significantly higher than every other network of the group, with n.s. if not. Each other network has a
+star if it is significantly lower than the best.
+
+- **19 parameters:** the two PhyKANs and the sigmoid without normalisation do not differ significantly with any critic.
+  SiLU with a fixed scale and both ReLU networks are significantly lower than the best with every critic.
+- **15–16 parameters:** PhyKAN with the Q filter has the highest percentage with every critic, significantly so with
+  the two smaller ones.
+- **13 parameters:** SiLU without normalisation is significantly better than both PhyKANs with the 64-unit critic. With
+  the smaller critics they do not differ significantly.
 
 Each point: 450 new networks per repeat, six repeats (2700 networks), each network tested from 500 starts for
 100 s. Paired t-test over the six repeats on the percentage of reliable networks of each repeat, Holm's
-correction within each budget.
+correction within each budget. The first two figures compare PhyKAN with three SiLU networks, and the last one compares
+the best network with every other of its size. More comparisons need a stricter correction, so a difference can be
+significant in the first figures and not in the last.
 
 The method, with its diagram: [`cartpole/methods/methods.pdf`](cartpole/methods/methods.pdf).
 
@@ -62,7 +79,7 @@ PhyKAN_normalisation/
 ├── common/                      shared by every experiment
 │   ├── phykan.py                PhyKAN: band-pass filter edges, sigmoid node
 │   ├── FILTER_PARAMETERISATION.md    Derivation of the Q filter and the original sharpness bound
-│   ├── mlp.py                   MLP: linear layers, activation silu or relu
+│   ├── mlp.py                   MLP: linear layers, activation silu, relu or sigmoid
 │   ├── network.py               the network frame for both (shape, normalisation, output)
 │   ├── normalisation.py         fixed / batchnorm / none, one class
 │   ├── constants.py             the rule's constants (scale 0.19708...)
@@ -79,7 +96,7 @@ PhyKAN_normalisation/
 │   ├── run_cartpole.py          the script that runs it: choose the networks and critics, press Run
 │   ├── arrange_results.py       moves results stored before 30 December 2026 into the present folders
 │   ├── methods/                 methods.tex and methods.pdf, the protocol diagram, references
-│   ├── checks/                  agreement.py (C++ = PyTorch), drift/ (rounding over long training),
+│   ├── checks/                  agreement.py (C++ = PyTorch), drift.py (rounding over long training),
 │   │                            start_policy.py (the untrained policies)
 │   ├── figures/                 figure_main (19 and 23 parameters), figure_small (13 to 16),
 │   │                            figure_final_performance (every network and critic, after the longest training),
@@ -97,12 +114,12 @@ PhyKAN_normalisation/
 │   ├── results/                 choose/ and measure/ (every training run, .npz, not in git), logs/
 │   ├── reparametrization/       a pilot with its own README.md, figures/ and results/
 │   └── obsolete/                on disk only: the earlier Fourier work
-└── regression/                  experiment: training a deep PhyKAN with the normalisation rule; its own README.md
-    ├── phykan.py, results.py, compare.py, figures.py, node_plot.py    the code
-    ├── data/                    the measurements
-    ├── results/                 the comparisons computed from them (compare.py), the example's output
-    ├── figures/                 the figures of the report
-    └── report/                  PhyKAN_short.tex and PhyKAN_short.pdf
+└── regression/                  experiment: does a PhyKAN with many layers learn; its own README.md
+    ├── run_regression.py        the script that runs it: press Run
+    ├── functions.py             the six functions
+    ├── figures/figure_depth/    error against the number of hidden layers
+    ├── results/networks/        each rate choice in choice.json; the trained networks, .npz, are not in git
+    └── obsolete/                on disk only: the earlier study, its code in commit 299d832c
 ```
 
 **The same layout in every experiment.** The code sits at the top of the experiment's folder. Under it, `figures/`

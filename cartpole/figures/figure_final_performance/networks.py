@@ -4,7 +4,6 @@ BUDGET = 350_000          # the final performance: after the longest training
 CRITICS = [64, 16, 8]     # width of the PPO critic's two hidden layers
 
 # number of parameters: {network (cartpole/setups.py): the name written in the figure}
-# Not drawn: "Sigmoid fixed 19", whose result lies outside the axis.
 GROUPS = {
     "13": {"PhyKAN fixed 13": "PhyKAN, corner filter",
            "PhyKAN Q fixed 13": "PhyKAN, Q filter",
@@ -24,6 +23,7 @@ GROUPS = {
            "PhyKAN Q mean only 19": "PhyKAN, Q, mean only",
            "Sigmoid none 19": "Sigmoid, no normalisation",
            "Sigmoid mean only 19": "Sigmoid, mean only",
+           "Sigmoid fixed 19": "Sigmoid, fixed scale",
            "SiLU none 19": "SiLU, no normalisation",
            "SiLU mean only 19": "SiLU, mean only",
            "SiLU fixed 19": "SiLU, fixed scale",

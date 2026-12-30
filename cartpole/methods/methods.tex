@@ -215,37 +215,45 @@ Optimiser of the value network & Adam, rate 0.001 \\
 \begin{table}[h]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}l X l X r@{}}
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
 \toprule
-Type & Units & Shape & Normalisation of the hidden layers & Parameters \\
+Parameters & Type & Shape & Normalisation \\
 \midrule
-PhyKAN fixed & band-pass edges, sigmoid nodes & 4-1-1-1 & fixed, scale 0.197 & 19 \\
-SiLU none & SiLU & 4-2-2-1 & none (hidden biases instead) & 19 \\
-SiLU fixed & SiLU & 4-2-2-1 & fixed, scale 1 & 19 \\
-SiLU BN & SiLU & 4-2-2-1 & batch normalisation, scale learned from 1 & 23 \\
-ReLU none & ReLU & 4-2-2-1 & none (hidden biases instead) & 19 \\
-ReLU fixed & ReLU & 4-2-2-1 & fixed, scale 1 & 19 \\
-ReLU BN & ReLU & 4-2-2-1 & batch normalisation, scale learned from 1 & 23 \\
+13 & PhyKAN, PhyKAN Q & 4-1 & mean of the output sum subtracted \\
+13 & SiLU & 4-2-1 & none; mean only; fixed, scale 1 \\
+13 & Sigmoid & 4-2-1 & none; mean only \\
+15 & SiLU & 4-2-1 & batch normalisation, scale learned from 1 \\
+16 & PhyKAN, PhyKAN Q & 4-1-1 & fixed, scale 0.197 \\
+19 & PhyKAN, PhyKAN Q & 4-1-1-1 & fixed, scale 0.197 \\
+19 & SiLU, ReLU & 4-2-2-1 & none; mean only; fixed, scale 1 \\
+19 & Sigmoid & 4-2-2-1 & none; mean only; fixed, scale 0.394 \\
+23 & SiLU, ReLU & 4-2-2-1 & batch normalisation, scale learned from 1 \\
 \bottomrule
 \end{tabularx}
-\caption{The network types compared. The shape lists the layer sizes from the input to the output; the last column counts trainable parameters.}
+\caption{The network types compared, by number of trainable parameters. The shape lists the layer sizes from the input to the output.}
 \label{tab:networks}
 \end{table}
 
 \paragraph{PhyKAN.}
 Each edge of a PhyKAN is a band-pass filter made of a first-order high-pass stage, a first-order low-pass stage and a gain, as in Methods~4.2--4.4 of \citet{phykan2026}: three parameters per edge, with the gain in $[-1.5, 1.5]$ and corner frequencies $10^{3.65 + 1.9\,g(c)}$~Hz, where $c$ is the trained parameter of the corner and $g(c) = 1/(1+e^{-c/s})$ with $s = 0.5$. Activities are encoded as frequencies, including the clock warp of the analogue hardware. Each node applies the sigmoid $h = 1/(1 + e^{-u/s})$ with $s = 0.5$; hidden nodes have no bias, and the inputs pass through the same sigmoid first. The smaller start of the output layer scales the physical gains of the output edges by $\alpha$, leaving the corner frequencies unchanged.
 
-\paragraph{Smaller networks.}
-A second comparison uses the smallest networks of each kind: PhyKAN 4-1-1 with fixed normalisation (16 parameters), and SiLU 4-2-1 with no normalisation, fixed scale 1 and batch normalisation from 1 (13, 13 and 15 parameters). A normalised node computes $u = \gamma (z - \mu)/\sqrt{v + \varepsilon}$ from the sum $z$ of its incoming edges, where $v$ is the variance of $z$. The gains of these edges therefore scale the signal only when $v$ is small compared with $\varepsilon$; when $v$ is large, their common size cancels. PhyKAN 4-1-1 has one normalised node, and one output edge after it. With the gain of that edge in $[-1.5, 1.5]$ the network did not learn, so we let this one gain range over $[-8, 8]$, the value used in our function-approximation study; all its other edges keep $[-1.5, 1.5]$. This departure applies to this network only, and it is marked in the figures.
+\paragraph{The Q filter.}
+PhyKAN Q uses the same band-pass response, written in terms of its signed peak amplitude, its centre frequency and its sharpness $Q$, and trains these three quantities. The original filter cannot be sharper than $Q = 0.5$; the Q filter ranges from 0.1 to 10. Both have three parameters per edge, and both start from nearly the same response.
 
-\paragraph{SiLU and ReLU networks.}
-The standard networks are multilayer perceptrons with orthogonal starting weights and zero biases. The smaller start scales the weights of the output layer by $\alpha$.
+\paragraph{Smaller networks.}
+A normalised node divides the sum of its incoming edges by its standard deviation, so the common size of their gains largely cancels, and the size of the output is set by the output edges. In PhyKAN 4-1-1 a single edge does this. With its gain in $[-1.5, 1.5]$ the network did not learn, so we let this gain range over $[-8, 8]$. PhyKAN 4-1 has no hidden node. We subtract the mean of its output sum during training, as at a hidden node, without rescaling; after training this mean is a constant, which goes into the output bias. Its output gains range over $[-32, 32]$ with the original filter and $[-8, 8]$ with the Q filter, because each edge alone must provide the slope the task needs near the upright state. All other edges keep $[-1.5, 1.5]$.
+
+\paragraph{Standard networks.}
+The standard networks are multilayer perceptrons with orthogonal starting weights and zero biases. The smaller start scales the weights of the output layer by $\alpha$. The sigmoid networks use the logistic function $1/(1+e^{-u})$. It is twice as wide as the sigmoid of the PhyKAN node, so the same rule gives twice the scale, 0.394. In the networks called ``mean only'', the mean of the sum is subtracted and nothing is rescaled.
 
 \paragraph{Normalisation.}
 A normalised hidden unit computes $u = \gamma (z - \mu)/\sqrt{v + \varepsilon} + \beta$ from its summed input $z$, with $\varepsilon = 10^{-5}$. We call $\gamma$ the scale of the rule. The standard deviation of $u$ is $\gamma/\sqrt{1 + \varepsilon/v}$: it equals $\gamma$ when the variance $v$ of the summed input is large compared with $\varepsilon$, and is smaller otherwise. During the updates of PPO, $\mu$ and $v$ are the mean and variance of $z$ over the minibatch, with gradients through them, as in standard batch normalisation~\citep{ioffe2015bn}; when the network acts, one state at a time, it uses stored values, which are set on the states of each rollout after the update. With fixed normalisation $\gamma$ is held at its value; with batch normalisation $\gamma$ starts at its value and is learned. The shift $\beta$ starts at zero and is learned in batch normalisation and in the multilayer perceptrons, where it replaces the bias that subtracting $\mu$ cancels. The scale of PhyKAN's fixed normalisation, $\gamma_0 = T\sqrt{\delta} = 0.197$, is derived from the shape of its sigmoid: it keeps at least 95\% of the units' inputs ($\delta = 0.05$) in the interval $[-T, T]$, $T = 0.881$, where the sigmoid retains at least half of its maximum slope.
 
 \paragraph{The starting policies.}
 We measured the untrained policies on the seeds of their final networks (six repeats of 450 networks), each on its own 1024 states visited with random actions. With the usual start, networks with a scale-1 normalisation prefer one direction: their median absolute mean action is 0.18 for SiLU and 0.37 for ReLU, and the state explains about half of the variance of their first action. With $\alpha = 0.01$ the median absolute mean action is at most 0.004 for every type, and the state explains at most 0.01\% of the variance of the first action. Untrained, none of the PhyKAN and SiLU networks balances the pole from any start of the test set.
+
+\paragraph{Final performance with three critics.}
+With critics of 16 and 8 units we use the budgets 50k, 150k, 250k and 350k. For each critic and number of parameters, we take the network with the highest percentage at 350k and compare it with every other network of its group, with the paired $t$-test over the six repeats and Holm's correction within the group. The reference is chosen from the same data, so these tests show which networks cannot be told apart from the best; they are not a test planned in advance.
 
 \subsection*{Where we depart from the literature, and why}
 
