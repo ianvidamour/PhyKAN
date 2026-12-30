@@ -23,6 +23,8 @@ pack() {    # pack <name> <folder>...: every .npz under the folders, in a fixed 
 for network in "$N"/parameters_*/*; do
     pack "cartpole_$(basename "$(dirname "$network")")_$(basename "$network")" "$network"
 done
+# Regression
+pack regression                regression/results
 # Fourier
 pack fourier_choose            fourier/results/choose
 pack fourier_measure           fourier/results/measure
