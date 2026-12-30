@@ -84,7 +84,6 @@ which sweeps every filter and returns how far its real values are from the setti
 | `example_settings.py`, `example_settings.tsv` | one network: trained values, board values, capacitors, corrections |
 | `summary.py` | prints the numbers of the table above from `results/` |
 | `board_settings/` | the two lists of corner frequencies of the submission |
-
 | `make_zip.sh` | packs the trained networks that the scripts read |
 
 ## Running it
