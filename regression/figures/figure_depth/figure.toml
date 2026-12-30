@@ -1,4 +1,5 @@
-# Error against the number of hidden layers, six functions, PhyKAN without normalisation and with the fixed rule.
+# Error against the number of hidden layers, six functions, PhyKAN without normalisation, with only the mean
+# subtracted, and with the fixed rule (mean subtracted and rescaled).
 [canvas]
 width_mm = 183
 height = "auto"
@@ -8,4 +9,4 @@ rows = 2
 cols = 3
 
 [data]
-filters = 2          # filters per connection of the networks drawn
+filters = [2, 6]     # filters per connection: one figure for each
