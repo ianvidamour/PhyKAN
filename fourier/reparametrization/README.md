@@ -10,9 +10,9 @@ In this exploratory Fourier pilot, the reparameterized filter with the original 
 
 ## What changed?
 
-- **Original filter, blue.** We train the gain $G$ and the two cutoff frequencies $L,H$. They determine the sharpness $Q=\sqrt{LH}/(L+H)\leq 0.5$.
-- **Restricted Q filter, orange.** We train the signed peak amplitude $A$, centre frequency $f_c$ and sharpness $Q$, with $0.1<Q\leq 0.5$.
-- **Full Q filter, teal.** We train the same three parameters over the [standard Fourier range](../METHODOLOGY.md), $0.1<Q<10$.
+- **Original filter, light teal, circles.** We train the gain $G$ and the two cutoff frequencies $L,H$. They determine the sharpness $Q=\sqrt{LH}/(L+H)\leq 0.5$.
+- **Restricted Q filter, medium teal, squares.** We train the signed peak amplitude $A$, centre frequency $f_c$ and sharpness $Q$, with $0.1<Q\leq 0.5$.
+- **Full Q filter, dark teal, diamonds.** We train the same three parameters over the [standard Fourier range](../METHODOLOGY.md), $0.1<Q<10$.
 
 The [shared derivation](../../common/FILTER_PARAMETERISATION.md) explains the bound. The first comparison also changes how the gain and frequency limits constrain the response. It cannot isolate the effect of optimization alone. The second comparison keeps the Q filter's parameterization and initialization fixed. The restricted run caps the raw weight for $Q$ after every Adam update during tuning and final training. Both Q filters start at $Q=0.5$.
 
