@@ -55,15 +55,19 @@ The percentage of networks that never drop the pole after the longest training (
 parameters. The critic is the network that judges the actions during training. We make it smaller (64, 16 or 8 units
 per layer) to make the feedback less reliable. On the right, "best" is the highest percentage of the group: with a
 star if it is significantly higher than every other network of the group, with n.s. if not. Each other network has a
-star if it is significantly lower than the best.
+star if it is significantly lower than the best. "Mean only" means that the mean is subtracted at the hidden units,
+without rescaling; these networks were trained with the two smaller critics only.
 
-- **19 parameters:** the two PhyKANs and the sigmoid without normalisation do not differ significantly with any critic.
-  SiLU with a fixed scale and both ReLU networks are significantly lower than the best with every critic.
+- **19 parameters:** with the critics of 64 and 16 units, the two PhyKANs and the sigmoid without normalisation do not
+  differ significantly from the best. With the critic of 8 units, the sigmoid with mean only is significantly better
+  than every other network. SiLU with a fixed scale, and ReLU without normalisation or with a fixed scale, are
+  significantly lower than the best with every critic.
 - **15–16 parameters:** PhyKAN with the Q filter has the highest percentage with every critic, significantly so with
   the two smaller ones.
-- **13 parameters:** with the two smaller critics, the sigmoid without normalisation is significantly better than every
-  other network. With the 64-unit critic, SiLU without normalisation is significantly better than both PhyKANs; the
-  sigmoid has not been measured there yet.
+- **13 parameters:** with the two smaller critics, the sigmoid without normalisation has the highest percentage. It does
+  not differ significantly from the sigmoid with mean only, and it is significantly better than every other network.
+  With the 64-unit critic, SiLU without normalisation is significantly better than both PhyKANs; the sigmoid has not
+  been measured there yet.
 
 Each point: 450 new networks per repeat, six repeats (2700 networks), each network tested from 500 starts for
 100 s. Paired t-test over the six repeats on the percentage of reliable networks of each repeat, Holm's
