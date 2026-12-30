@@ -19,7 +19,7 @@ never the zips themselves (see `.gitignore`).
 
 Every path inside a zip starts at the top folder of the repository, so each file lands in its place.
 `-n` never overwrites a file that is already there, so unpacking twice does no harm.
-Then the figures rebuild from the networks, for example `python cartpole/figures/figure_main/extract_data.py`.
+Then the figures rebuild from the networks, for example `python cartpole/figures/figure_budgets/extract_data.py`.
 That script stops with the name of the first missing file if anything is missing.
 
 You need only the zips of what you want to rerun: the figures, tables and statistics in git do not need any of them.

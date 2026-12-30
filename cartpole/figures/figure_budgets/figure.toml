@@ -1,0 +1,12 @@
+# No-drop networks per training budget, one panel per number of parameters; six repeats pooled, 2700 networks per point.
+[canvas]
+width_mm = 183
+height = "auto"
+
+[layout]
+rows = 1
+cols = 3
+row_heights_in = [2.7]
+row_heights_in_reason = "tall panels: the percentages go from 0 to 100, and most lines end close together near the top"
+margin_top_in = 0.78
+margin_top_in_reason = "above the panels their titles and the key, shared by the three"

@@ -24,23 +24,23 @@ The figure shows why the original cascade is limited to $Q\leq 0.5$ and how the 
 
 ## CartPole: reliability per training budget
 
-![PhyKAN against SiLU, six repeats pooled](cartpole/figures/figure_main/outputs/figure_main.png)
+![Networks with no drop after each training budget](cartpole/figures/figure_budgets/outputs/figure_budgets.png)
 
-PhyKAN (19 parameters) is compared with SiLU networks of 19 weights and biases without normalisation, with a fixed
-scale and with batch normalisation (which adds a scale and a shift per hidden unit: 23 parameters). PhyKAN is drawn with two filters: the corner filter of the paper, and the Q
-filter, which also learns the sharpness of its peak. The corner filter learns faster (better than the Q filter at
-50k and 100k steps) and does not differ significantly from it afterwards. From 250k steps on, it has significantly
-more networks that never drop the pole than all three SiLU setups; at 350k, 99.4% of its networks, against
-91.7–94.6%. The narrowest margin is against SiLU without normalisation (Holm p 0.03 to 0.045 from 250k on); at 350k
-PhyKAN is ahead in all six repeats.
+The percentage of networks that never drop the pole, after each training budget. Each panel compares networks with the
+same number of parameters. PhyKAN is drawn with two filters: the corner filter of the paper, and the Q filter, which
+also learns the sharpness of its peak. The standard networks have sigmoid, SiLU or ReLU units, without normalisation,
+with a fixed scale or with batch normalisation. A star marks a budget where the highest network is significantly higher
+than every other network of its panel; the star has the colour of that network.
 
-![The smaller networks, six repeats pooled](cartpole/figures/figure_small/outputs/figure_small.png)
+- **13 parameters:** SiLU without normalisation is significantly the highest at every budget except 150k and 200k, where
+  no network is. The sigmoid has not been measured at every budget yet.
+- **15–16 parameters:** PhyKAN with the Q filter is significantly the highest at 50k and 100k. From 250k on, the two
+  filters do not differ significantly, and both are significantly higher than SiLU with batch normalisation.
+- **19 parameters:** no network is significantly the highest at any budget. At 350k, PhyKAN with the corner filter has
+  the highest percentage (99.4%). It does not differ significantly from PhyKAN with the Q filter, or from the sigmoid
+  and SiLU without normalisation. It is significantly higher than the other four.
 
-The smaller networks: PhyKAN 16 against SiLU 13 and 15. The PhyKAN's output edge has the gain limit ±8 (all its
-other edges ±1.5). Here the Q filter learns faster (better than the corner filter at 50k and 100k steps) and does not
-differ significantly from it afterwards. It is better than SiLU with a fixed scale and with batch
-normalisation at almost every budget, and does not differ from SiLU without normalisation except at 100k (SiLU
-ahead) and 200k (PhyKAN ahead); from 250k on the two match.
+The output edge of PhyKAN with 16 parameters has the gain limit ±8 (all its other edges ±1.5).
 
 PhyKAN 4-1 (13 parameters) has no hidden layer. It learns when the mean of its output sum is subtracted during
 training, as the fixed rule does at every hidden node ([common/CENTRING.md](common/CENTRING.md)); the trained network
@@ -67,9 +67,7 @@ star if it is significantly lower than the best.
 
 Each point: 450 new networks per repeat, six repeats (2700 networks), each network tested from 500 starts for
 100 s. Paired t-test over the six repeats on the percentage of reliable networks of each repeat, Holm's
-correction within each budget. The first two figures compare PhyKAN with three SiLU networks, and the last one compares
-the best network with every other of its size. More comparisons need a stricter correction, so a difference can be
-significant in the first figures and not in the last.
+correction within each budget. In both figures, the best network is compared with every other network of its size.
 
 The method, with its diagram: [`cartpole/methods/methods.pdf`](cartpole/methods/methods.pdf).
 
@@ -101,7 +99,7 @@ PhyKAN_normalisation/
 │   ├── methods/                 methods.tex and methods.pdf, the protocol diagram, references
 │   ├── checks/                  agreement.py (C++ = PyTorch), drift.py (rounding over long training),
 │   │                            start_policy.py (the untrained policies)
-│   ├── figures/                 figure_main (19 and 23 parameters), figure_small (13 to 16),
+│   ├── figures/                 figure_budgets (every training budget, one panel per number of parameters),
 │   │                            figure_final_performance (every network and critic, after the longest training),
 │   │                            budget_figure.py (shared code), theme.py (colours)
 │   ├── results/
@@ -171,10 +169,8 @@ To add a network, add a line to the table.
 The figures:
 
 ```
-python cartpole/figures/figure_main/extract_data.py
-python cartpole/figures/figure_main/make_figure.py
-python cartpole/figures/figure_small/extract_data.py
-python cartpole/figures/figure_small/make_figure.py
+python cartpole/figures/figure_budgets/extract_data.py
+python cartpole/figures/figure_budgets/make_figure.py
 python cartpole/figures/figure_final_performance/extract_data.py
 python cartpole/figures/figure_final_performance/make_figure.py
 ```

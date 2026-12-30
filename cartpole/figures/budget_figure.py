@@ -1,24 +1,19 @@
-"""Shared by the budget figures (figure_main: the networks of the main comparison; figure_small: the smaller
-networks of the size study). Each figure compares the two PhyKAN filters, takes the better one as its reference,
-and tests the reference against the three SiLU setups.
+"""Shared by the CartPole figures (figure_budgets, figure_final_performance).
 
 extract      writes the drops of every final network of the given setups (one row per network) to a TSV file
 read         reads that file: {setup: {budget_k: no-drop outcome, one row per repeat, one column per network}}
-reference    the better of the two PhyKAN: the one with more no-drop networks over all trained budgets
-comparisons  the reference against each other setup, per budget: paired t-test over the repeats on the percentage
-             of no-drop networks of each repeat; Holm over the comparisons within each budget
-draw         the panel: no-drop percentage per budget (95% Wilson intervals), with the budgets where the reference
-             is significantly better than every other setup marked; if there are none and a setup is given in
-             match, the budgets where the reference and that setup do not differ significantly are marked instead
+trained      the training budgets of a setup, without budget 0
+comparisons  one setup, the reference, against each other setup, per budget: paired t-test over the repeats on the
+             percentage of no-drop networks of each repeat; Holm over the comparisons within each budget
 """
 import json
 
 import numpy as np
-from figkit import style, tables
+from figkit import tables
 
 from cartpole import method, setups as su
 from common.selection import BUDGETS, FINAL_TEST_STEPS, SET_STARTS, TEST_NETWORKS
-from common.stats import holm, paired_repeats, wilson
+from common.stats import holm, paired_repeats
 
 REPEATS = range(1, 7)
 COLUMNS = ("setup", "budget_k", "repeat", "rate", "network", "drops")
@@ -86,44 +81,3 @@ def comparisons(ok, reference, others):
             r["p_holm"] = q
         rows += found
     return rows
-
-
-def reference(ok, phykans):
-    """The PhyKAN with more no-drop networks over all trained budgets, and the comparison of the two."""
-    total = {s: sum(int(ok[s][b].sum()) for b in trained(ok, s)) for s in phykans}
-    best = max(phykans, key=total.get)
-    return best, comparisons(ok, best, [s for s in phykans if s != best])
-
-
-def draw(ax, ok, ref, phykans, others, theme, ylim, yticks, match=None, legend_loc="lower right"):
-    budgets = trained(ok, ref)
-    n = ok[ref][budgets[0]].size
-    shift = {**theme.SHIFT_K, **{s: (0 if s == ref else -10) for s in phykans}}
-    for s in phykans + others:
-        if 0 in ok[s]:
-            assert ok[s][0].sum() == 0 and ok[s][0].size == n, "an untrained network never dropped"
-        k = np.array([ok[s][b].sum() for b in budgets])
-        lo, hi = wilson(k, n)
-        ax.errorbar(np.array(budgets) + shift[s], 100 * k / n, yerr=[100 * (k / n - lo), 100 * (hi - k / n)],
-                    label=theme.BUDGET[s]["label"], capsize=0, elinewidth=0.8, zorder=3 if s == ref else 2,
-                    **theme.budget_kw(s))
-    ax.set_xticks(budgets)
-    ax.set_xticklabels([f"{b}k" for b in budgets])
-    ax.set_xlim(22, budgets[-1] + 20)
-    ax.set_xlabel("Training budget (steps)")
-    ax.set_ylim(*ylim); ax.set_yticks(yticks); ax.set_ylabel("Networks with no drop (%)")
-    rows = comparisons(ok, ref, others)
-    y = {b: 100 * ok[ref][b].mean() for b in budgets}
-    if not theme.mark_better(ax, rows, "p_holm", ref, y, others) and match:
-        theme.mark_match(ax, rows, "p_holm", ref, y, match)
-    theme.tidy(ax)
-    ax.legend(**{**style.LEGEND, "loc": legend_loc})
-    return rows
-
-
-def report(rows):
-    for r in rows:
-        lo, hi = r["ci95"]
-        print(f"{r['budget'] // 1000:4d}k  {r['other']:28s} no drop {r['nodrop']}"
-              f"  difference {r['mean_difference']:+.1f} [{lo:+.1f}, {hi:+.1f}] points"
-              f"  ahead in {r['repeats_ahead']} of {r['repeats']}  Holm p {r['p_holm']:.2g}")
