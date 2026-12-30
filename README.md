@@ -131,6 +131,8 @@ PhyKAN_normalisation/
 │   ├── figures/figure_depth/    error against the number of hidden layers
 │   ├── results/networks/        each rate choice in choice.json; the trained networks, .npz, are not in git
 │   └── obsolete/                on disk only: the earlier study, its code in commit 299d832c
+├── motors/                      experiment: cancelling the vibration of rotating machines; its own README.md
+├── hardware_transfer/           moving trained PhyKANs onto the FPAA (simulated board); its own README.md
 └── zips/                        the trained networks as zip files (not in git), with their checksums and the script
                                  that makes them; its own README.md
 ```
