@@ -37,10 +37,10 @@ def join(results):
 
 def get_engine(name):
     """The train function of an engine, and the PyTorch device it uses."""
-    if name == 'laptop':
+    if name == "laptop":
         from smoothness.training import laptop
-        return laptop.train, 'mps'
-    if name == 'generic':
+        return laptop.train, "mps"
+    if name == "generic":
         from smoothness.training import generic
-        return generic.train, 'cpu'
-    raise ValueError(f'Unknown engine {name}')
+        return generic.train, "cpu"
+    raise ValueError(f"Unknown engine {name}")

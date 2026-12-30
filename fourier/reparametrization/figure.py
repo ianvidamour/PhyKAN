@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT.parent / "figures"), str(ROOT.parents[1] / "common/figkit")]   # the study's design, and figkit
 
 import numpy as np
-from figkit import layout, legos, schematic, style
+from figkit import layout, legos, style
 from matplotlib.lines import Line2D
 from matplotlib.ticker import NullLocator
 
@@ -91,11 +91,13 @@ def panel(ax, alpha, curves):
 def draw():
     curves = summarise()
     style.apply_matplotlib_style()
-    lay = dict(CONFIG["layout"], row_heights_in=[legos.LANDSCAPE_H_IN], row_heights_in_reason="landscape panels of the kit")
+    lay = dict(CONFIG["layout"], row_heights_in=[legos.LANDSCAPE_H_IN],
+               row_heights_in_reason="landscape panels of the kit")
     fig = layout.new_figure({**CONFIG, "layout": lay})
     row = layout.free_row_shape(design.GRID["row_span_in"], (1, 1, 1), legos.TWO_FIGURES_GAP_IN, legos.LANDSCAPE_H_IN,
                                 letters=3)
-    axes = layout.free_row_axes(fig, layout.grid(fig, lay)[0, :], row, reason="one panel for each of the three families")
+    slot = layout.grid(fig, lay)[0, :]
+    axes = layout.free_row_axes(fig, slot, row, reason="one panel for each of the three families")
     for ax, alpha in zip(axes, run.FAMILIES):
         panel(ax, alpha, curves)
     axes[0].set_ylabel("Test NRMSE (%)")

@@ -1,6 +1,7 @@
 """Score matched runs from portable CSVs. Use --export to refresh them from local NPZ files."""
 import argparse
 import csv
+import itertools
 
 import numpy as np
 
@@ -27,7 +28,7 @@ def extract(alpha, variant):
             if not np.all(np.isfinite(raw_q) & (raw_q <= np.float32(run.RAW_LIMIT))):
                 raise ValueError("A checkpoint violates the Q limit")
         rates = data["rates"][data["chosen"][:, :n]]
-        test, validation = (data[k][:, :n, :] for k in ("test", "validation"))
+        test, validation = data["test"][:, :n, :], data["validation"][:, :n, :]
         shape = (len(run.NUMBERS), n, run.STARTS)
         if test.shape != shape or validation.shape != shape:
             raise ValueError("Unexpected number of functions, budgets or starts")
@@ -39,7 +40,11 @@ def extract(alpha, variant):
 
 def export():
     # Read all three conditions before changing any CSVs.
-    rows = {v: [row for a in run.FAMILIES for row in extract(a, v)] for v in run.FILTERS}
+    rows = {}
+    for variant in run.FILTERS:
+        rows[variant] = []
+        for alpha in run.FAMILIES:
+            rows[variant] += extract(alpha, variant)
     for variant, scores in rows.items():
         with scores_path(variant).open("w", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
@@ -50,13 +55,12 @@ def export():
 def load(variant):
     """Validate identities as well as counts, so comparisons always pair the same functions."""
     data = np.loadtxt(scores_path(variant), delimiter=",", skiprows=1)
-    expected = np.array([(a, m, b, s) for a in run.FAMILIES for m in run.NUMBERS
-                         for b in run.BUDGETS for s in range(run.STARTS)])
+    expected = list(itertools.product(run.FAMILIES, run.NUMBERS, run.BUDGETS, range(run.STARTS)))
     np.testing.assert_array_equal(data[:, :4], expected)
     if not np.isfinite(data).all() or (data[:, 4:] <= 0).any():
         raise ValueError(f"Invalid rate or error in {variant}")
     data = data.reshape(len(run.FAMILIES), len(run.NUMBERS), len(run.BUDGETS), run.STARTS, -1)
-    rate, validation, test = (data[..., i] for i in (4, 5, 6))
+    rate, validation, test = data[..., 4], data[..., 5], data[..., 6]
     if (np.ptp(rate, axis=-1) != 0).any():
         raise ValueError("Expect one tuned rate per function and budget")
     pick = validation.argmin(axis=-1)

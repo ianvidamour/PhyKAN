@@ -11,6 +11,6 @@ ENGINE = "laptop"        # "laptop": the graphics card of an Apple computer; "ge
 UNTIL = 24               # hour of the day after which no new training starts, for example 21.5
 
 HERE = Path(__file__).resolve().parent
-subprocess.run([sys.executable, str(HERE / "smoothness" / "run.py"), "measure", "--engine", ENGINE, "--until", str(UNTIL)],
-               check=True)
+command = [sys.executable, str(HERE / "smoothness" / "run.py"), "measure", "--engine", ENGINE, "--until", str(UNTIL)]
+subprocess.run(command, check=True)
 subprocess.run([sys.executable, str(HERE / "compare.py")], check=True)
