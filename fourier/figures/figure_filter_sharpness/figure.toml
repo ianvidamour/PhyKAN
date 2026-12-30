@@ -1,0 +1,10 @@
+# The sharpness of one filter: what the two corners allow, and what a larger Q does. Two landscape panels of the kit.
+
+[canvas]
+height = "auto"
+
+[layout]
+rows = 1
+cols = 2
+margin_top_in = 0.45
+margin_top_in_reason = "above each plot a title, and under it one line: the maximum of Q, or the key of the curves"

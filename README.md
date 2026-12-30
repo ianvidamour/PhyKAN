@@ -79,7 +79,6 @@ PhyKAN_normalisation/
 │   ├── phykan.py                PhyKAN: band-pass filter edges, sigmoid node
 │   ├── FILTER_PARAMETERISATION.md    Derivation of the Q filter and the original sharpness bound
 │   ├── CENTRING.md              Why the mean of a sum of PhyKAN edges is subtracted
-│   ├── figures/                 the figure of FILTER_PARAMETERISATION.md
 │   ├── mlp.py                   MLP: linear layers, activation silu, relu or sigmoid
 │   ├── network.py               the network frame for both (shape, normalisation, output)
 │   ├── normalisation.py         fixed / batchnorm / none, one class

@@ -133,7 +133,7 @@ Both formulations retain **three trainable parameters per filter**.
 
 The original and extended formulations are compared experimentally. Differences in performance may arise from both the parameterization of the optimization problem and the range of attainable filter responses. The present comparison does not isolate their individual contributions.
 
-![The original filter reaches a maximum Q of 0.5 at equal cutoffs. Responses with Q of 0.5, 1 and 4 share a peak and become progressively narrower.](figures/filter_parameterisation.png)
+![The original filter reaches a maximum Q of 0.5 at equal cutoffs. Responses with Q of 0.5, 1 and 4 share a peak and become progressively narrower.](../fourier/figures/figure_filter_sharpness/outputs/filter_sharpness.png)
 
 **Figure 1. Sharpness of a single filter.** **a,** Equation (4) as a function of the cutoff ratio $L/H$. **b,** Equation (3) with the same $A$ and $f_c$ for each curve. At $f=f_c$ the response is $A$ for every $Q$. The dots mark the two half-power frequencies, where the amplitude is $|A|/\sqrt{2}$. Their separation in Hz is $f_c/Q$. Both horizontal axes are logarithmic.
 
@@ -161,4 +161,4 @@ Frequencies are in Hz. In the original filter the gain limit applies to $G$, and
 
 **Initialization.** For equal cutoffs $H=L$, Equation (2) gives $f_c=L$, $A=G/2$ and $Q=0.5$. The code uses these values at initialization. The original cutoffs receive small independent perturbations, so the two initial responses agree approximately when the cutoffs differ.
 
-[Figure source](figures/filter_parameterisation.py)
+[Figure source](../fourier/figures/figure_filter_sharpness/make_figure.py)

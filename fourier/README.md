@@ -115,6 +115,7 @@ the top folder of the repository; the settings are at the top of each script.
 | The main figure, from the tables | `fourier/figures/figure_smoothness/make_figure.py` | seconds |
 | The two stages, drawn | `fourier/figures/figure_process/make_figure.py` | seconds |
 | One filter's width, analytic (no training) | `fourier/figures/figure_filter_width/make_figure.py` | seconds |
+| Sharpness of the original and the Q filter, analytic (no training) | `fourier/figures/figure_filter_sharpness/make_figure.py` | seconds |
 | Peak shapes of the target functions, illustration | `fourier/figures/figure_peak_shapes/make_figure.py` | seconds |
 
 Each figure folder holds its script, `figure.toml` (its geometry) and `outputs/` (PNG and PDF); `figure_smoothness/`
