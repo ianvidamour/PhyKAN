@@ -1,0 +1,6 @@
+repeat	network	falls_trained	falls_0mV	falls_0.3mV	falls_1mV	falls_3mV	falls_10mV	falls_30mV
+4	6	0	0	0	0	0	0	500
+4	7	0	0	0	0	0	0	500
+4	8	0	0	0	0	0	2	500
+4	9	500	500	500	500	500	500	500
+4	10	0	0	0	0	0	0	500

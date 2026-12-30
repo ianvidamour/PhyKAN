@@ -1,0 +1,6 @@
+repeat	network	falls_trained	falls_loaded	falls_reread	falls_measured	error_loaded	error_reread	error_measured
+1	6	0	0	0	0	45.283	0.137583	0.0142527
+1	7	0	0	0	0	1.26545	0.0795948	0.0263003
+1	8	0	117	0	0	81.191	0.247358	0.0287367
+1	9	0	0	0	0	11.8844	0.032008	0.024726
+1	10	0	0	0	0	6.73195	0.0779265	0.0194989
