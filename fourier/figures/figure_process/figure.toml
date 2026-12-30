@@ -1,0 +1,17 @@
+# The two stages of the study, drawn as boxes from the top of the page downwards. One drawing area fills the whole page.
+
+[canvas]
+height = 8.46
+height_reason = "a drawing: the height of all the boxes together"
+
+[layout]
+rows = 1
+cols = 1
+margin_left_in = 0.0
+margin_left_in_reason = "a drawing without axes: the boxes keep their own distance from the edge"
+margin_right_in = 0.0
+margin_right_in_reason = "as on the left"
+margin_top_in = 0.0
+margin_top_in_reason = "as on the left"
+margin_bottom_in = 0.0
+margin_bottom_in_reason = "as on the left"

@@ -182,7 +182,7 @@ def function_panel(ax, alpha, first):
     ax.set_xlabel('Input')
     if first:
         ax.set_ylabel('Contribution')
-    tidy(ax)
+    design.tidy(ax)
 
 
 # ---- f, g, h: how well it is learned ------------------------------------------------------------------------------------------------
@@ -235,13 +235,6 @@ def mark_significant(ax, errors, alpha):
             continue
         ax.annotate('*', (budget, y), xytext=(0, -0.9 * design.STAR_SIZE), textcoords='offset points', ha='center', va='center', fontsize=design.STAR_SIZE, weight='bold',
                     color=color, zorder=7)
-
-
-def tidy(ax):
-    look = style.PLOT_STYLE
-    ax.grid(True, axis='y', color=look['grid_color'], lw=look['grid_lw'], alpha=look['grid_alpha'])
-    ax.spines[['top', 'right']].set_visible(False)
-    ax.tick_params(colors=look['tick_color'], pad=look['tick_pad'])
 
 
 def share_limits(axes):

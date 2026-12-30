@@ -6,6 +6,7 @@ the y-axis labels, from which the whole grid is solved, and the colour of each n
 from figkit import config, layout, legos
 from figkit.palettes import COLORS
 from figkit.style import PANEL_LABEL, PLOT_STYLE
+from matplotlib.colors import to_rgb
 
 CANVAS = {'width_in': legos.NATURE_DOUBLE_COLUMN, 'height': 'auto'}
 LABEL_STACK_IN = 0.441          # the paper's value, so that a panel here has exactly the size of a panel there
@@ -28,18 +29,33 @@ LAYOUT = {'rows': 1, 'cols': 2, 'panel_aspect': 1.33, 'col_ratios': None, 'row_r
 TEAL, SLATE, TAUPE, GREY = COLORS['teal'], COLORS['dark_slate'], COLORS['soft_taupe'], COLORS['light_gray']
 MUTED = COLORS['muted_blue_gray']
 PLUM = COLORS['ink_plum']                      # the functions to learn, which belong to no network
+IVORY = COLORS['warm_ivory']
 
 
 def load_config(folder):
     return config.load(folder, canvas_defaults=CANVAS, layout_defaults=LAYOUT)
 
 
-def check(fig):
-    """The kit's proofs: labels fit in their gutters, rows sit on the shared grid, and the page is a legal journal size."""
+def check(fig, rows=ROWS):
+    """The kit's proofs: labels fit in their gutters, rows sit on the shared grid, and the page is a legal journal size.
+    rows: the margins above and below the rows, for a figure whose figure.toml declares its own."""
     layout.check_label_gutters(fig)
     layout.check_row_spans(fig, margin_left_in=GRID['margin_left_in'], margin_right_in=GRID['margin_right_in'])
-    layout.check_row_gutters(fig, **{knob: ROWS[knob] for knob in ('margin_top_in', 'margin_bottom_in', 'hspace_in')})
+    layout.check_row_gutters(fig, **{knob: rows[knob] for knob in ('margin_top_in', 'margin_bottom_in', 'hspace_in')})
     layout.check_nature_dimensions(fig)
+
+
+def pale(color, white):
+    """The colour mixed with white. white: 0 leaves it as it is, 1 gives white."""
+    return tuple(white + (1 - white) * part for part in to_rgb(color))
+
+
+def tidy(ax):
+    """The look of every plot: light horizontal lines, no frame above and on the right."""
+    ax.grid(True, axis='y', color=PLOT_STYLE['grid_color'], lw=PLOT_STYLE['grid_lw'], alpha=PLOT_STYLE['grid_alpha'])
+    ax.set_axisbelow(True)
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.tick_params(colors=PLOT_STYLE['tick_color'], pad=PLOT_STYLE['tick_pad'])
 
 
 # ---- Sizes. Everything comes from figkit; these name the few marks figkit has no entry for, in figkit's own numbers. -------------------

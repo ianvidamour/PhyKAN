@@ -117,8 +117,8 @@ the top folder of the repository; the settings are at the top of each script.
 | One filter's width, analytic (no training) | `fourier/figures/figure_filter_width/make_figure.py` | seconds |
 | Peak shapes of the target functions, illustration | `fourier/figures/figure_peak_shapes/make_figure.py` | seconds |
 
-Each figure folder holds its script and `outputs/` (PNG and PDF); `figure_smoothness/` also holds `figure.toml` (its
-geometry) and `extracted_data/` (the tables it draws). Figure texts live in the manuscript, not here.
+Each figure folder holds its script, `figure.toml` (its geometry) and `outputs/` (PNG and PDF); `figure_smoothness/`
+also holds `extracted_data/` (the tables it draws). Figure texts live in the manuscript, not here.
 
 There are two versions of the training code, and they train the same networks (`python smoothness/checks/engines.py`
 compares them): **Apple laptop** (`ENGINE = "laptop"`, the default) uses the graphics card; **any computer**

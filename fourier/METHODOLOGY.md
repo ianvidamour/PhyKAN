@@ -162,7 +162,7 @@ A band-pass filter falls away on either side of its peak. Inverted SiLU has one 
 
 Compare one filter with one SiLU unit on the same targets, with the same freedom to shift and scale the output. H3a predicts lower approximation error for PhyKAN. H3b predicts lower error for SiLU, averaged over both the original and reflected orientations. A smaller PhyKAN lead on asymmetric peaks alone would fall short of H3b.
 
-The [illustrations](figures/peak_shapes.py) use polynomials independent of either model. They show two examples, not a benchmark. A fair test should include intermediate shapes, asymmetric peaks that flatten on both sides, and peaks with different widths and positions. Specify these cases before fitting. Assess single-unit approximation separately from performance after a fixed number of Adam updates.
+The [illustrations](figures/figure_peak_shapes/make_figure.py) use polynomials independent of either model. They show two examples, not a benchmark. A fair test should include intermediate shapes, asymmetric peaks that flatten on both sides, and peaks with different widths and positions. Specify these cases before fitting. Assess single-unit approximation separately from performance after a fixed number of Adam updates.
 
 ### What could explain a change of leader during training?
 

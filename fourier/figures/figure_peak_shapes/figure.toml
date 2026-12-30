@@ -1,0 +1,10 @@
+# The two example targets of the hypotheses H3a and H3b: two panels on the shared two-column grid.
+
+[canvas]
+height = "auto"
+
+[layout]
+rows = 1
+cols = 2
+margin_top_in = 0.38
+margin_top_in_reason = "a second line under each title: which unit is predicted to have the advantage"

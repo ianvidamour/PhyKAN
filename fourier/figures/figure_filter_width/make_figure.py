@@ -2,16 +2,25 @@
 import sys
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from scipy.optimize import brentq
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1]), str(HERE.parents[2])]            # the study, and the repository
+# the study's design, the study, the repository, and figkit
+sys.path[:0] = [str(HERE.parent), str(HERE.parents[1]), str(HERE.parents[2]), str(HERE.parents[2] / 'common/figkit')]
+from figkit import layout, legos, schematic, style
+from matplotlib.lines import Line2D
+
+import phykan_design as design
 from smoothness.networks import encode, filter_layer, LOG_F0, LOG_SPAN, WIDTH
+
+CONFIG = design.load_config(HERE)
+HALF_POWER = 1 / np.sqrt(2)
+# Q: line and name. All three are filters of a PhyKAN, so all are teal; the sharper the filter, the paler its line.
+FILTERS = {0.5: dict(color=design.TEAL, ls='-', name='Current limit'),
+           1: dict(color=design.pale(design.TEAL, 0.25), ls='--', name='Proposed biquad'),
+           2: dict(color=design.pale(design.TEAL, 0.45), ls='-.', name='Proposed biquad')}
 
 
 def profile(f, f0, q):
@@ -26,7 +35,7 @@ def frequency(x):
 def interval(x0, q):
     f0 = frequency(x0)
     def crossing(x):
-        return profile(frequency(x), f0, q) - 1 / np.sqrt(2)
+        return profile(frequency(x), f0, q) - HALF_POWER
     return brentq(crossing, 0, x0), brentq(crossing, x0, 1)
 
 
@@ -70,41 +79,52 @@ def check_starts():
     assert len(q) == 30000 and min(q) > .49997 and max(q) <= .5
 
 
-def draw():
-    plt.rcParams.update({'font.family': ['Helvetica Neue', 'Arial', 'DejaVu Sans'],
-                         'pdf.fonttype': 42, 'font.size': 10})
-    fig, ax = plt.subplots(figsize=(8.6, 3.1))
-    fig.subplots_adjust(left=.09, right=.65, bottom=.21, top=.8)
+def curves(ax):
     x = np.linspace(0, 1, 1001)
-    f0 = frequency(.5)
-    print('Centre (Hz)', f0)
-    ink, grey = '#18212B', '#526071'
-    fig.text(.09,.895,'How narrow can one filter make a peak?',size=14,weight='bold',color=ink)
-    ax.set(xlim=(0,1),ylim=(0,1.05),xlabel='Input',ylabel='Relative amplitude')
-    ax.set_xticks([0,.25,.5,.75,1], ['0','0.25','0.5','0.75','1'])
-    ax.set_yticks([0,.5,1/np.sqrt(2),1], ['0','0.5','0.707','1'])
-    ax.tick_params(colors=grey,length=0,pad=5,labelsize=9)
-    ax.spines[:].set_visible(False)
-    ax.grid(axis='y', color='#DFE4E9', linewidth=.8)
-    ax.axhline(1/np.sqrt(2),c=grey,lw=.9,ls=(0,(2,2)))
-    p = fig.transFigure
-    fig.text(.697,.792,'Filter',weight='bold',color=ink)
-    fig.text(.96,.792,'Width',ha='right',weight='bold',color=ink)
-    for j,(q,color,style) in enumerate([(.5,'#007979','-'),(1,'#74518A','--'),(2,'#AC5A20','-.')]):
-        a,b=interval(.5,q)
-        print('Q, lower, upper, width',q,a,b,b-a)
-        ax.plot(x,profile(frequency(x),f0,q),color=color,lw=2.1,ls=style)
-        ax.scatter([a,b],[1/np.sqrt(2)]*2,color=color,s=23,zorder=4)
-        y=.704-j*.145
-        fig.add_artist(plt.Line2D([.697,.737],[y,y],lw=2,ls=style,color=color,transform=p))
-        fig.text(.748,y,f'Q = {q:g}',color=color,weight='bold',va='center')
-        fig.text(.96,y,f'{b-a:.3f}',ha='right',color=ink,va='center')
-        fig.text(.697,y-.067,'Current limit' if not j else 'Proposed biquad',color=grey,size=9)
-    fig.text(.697,.19,'Width at half power',color=grey,size=9)
-    fig.text(.697,.125,'Dots mark the two crossings',color=grey,size=9)
-    for ext in ('png','pdf'):
-        fig.savefig(HERE/'outputs'/f'filter_width.{ext}',dpi=180)
-    plt.close(fig)
+    centre = frequency(0.5)
+    print('Centre (Hz)', centre)
+    ax.axhline(HALF_POWER, **design.REFERENCE)
+    for q, look in FILTERS.items():
+        left, right = interval(0.5, q)
+        print('Q, lower, upper, width', q, left, right, right - left)
+        ax.plot(x, profile(frequency(x), centre, q), color=look['color'], ls=look['ls'],
+                lw=style.PLOT_STYLE['continuous_trace_lw'])
+        ax.plot([left, right], [HALF_POWER, HALF_POWER], ls='', marker='o', color=look['color'], **design.MARKER, zorder=4)
+    ax.set(xlim=(0, 1), ylim=(0, 1.05), xlabel='Input', ylabel='Relative amplitude')
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ['0', '0.25', '0.5', '0.75', '1'])
+    ax.set_yticks([0, 0.5, HALF_POWER, 1], ['0', '0.5', '0.707', '1'])
+    ax.set_title('How narrow can one filter make a peak?', loc='left', pad=4, weight='semibold')
+    design.tidy(ax)
+
+
+def widths(ax):
+    """The key of the curves, with the width of each."""
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.axis('off')
+    size = style.DEFAULT_MPL_STYLE['font.size']
+    small = style.SCHEMATIC_STYLE['legend_text_size']
+    schematic.text(ax, 0, 0.95, 'Filter', size, weight='bold', ha='left')
+    schematic.text(ax, 0.75, 0.95, 'Width', size, weight='bold', ha='right')
+    for y, (q, look) in zip((0.79, 0.58, 0.37), FILTERS.items()):
+        left, right = interval(0.5, q)
+        ax.add_line(Line2D([0, 0.13], [y, y], color=look['color'], ls=look['ls'], lw=style.PLOT_STYLE['continuous_trace_lw']))
+        schematic.text(ax, 0.17, y, f'Q = {q:g}', size, weight='bold', color=design.TEAL, ha='left')
+        schematic.text(ax, 0.17, y - 0.08, look['name'], small, color=design.MUTED, ha='left')
+        schematic.text(ax, 0.75, y, f'{right - left:.3f}', size, ha='right')
+    schematic.text(ax, 0, 0.13, 'Width at half power', small, color=design.MUTED, ha='left')
+    schematic.text(ax, 0, 0.05, 'Dots mark the two crossings', small, color=design.MUTED, ha='left')
+
+
+def draw():
+    style.apply_matplotlib_style()
+    lay = dict(CONFIG['layout'], row_heights_in=[legos.LANDSCAPE_H_IN], row_heights_in_reason='one landscape panel of the kit')
+    fig = layout.new_figure({**CONFIG, 'layout': lay})
+    cells = layout.grid(fig, lay)
+    curves(fig.add_subplot(cells[0, 0]))
+    widths(fig.add_subplot(cells[0, 1]))
+    design.check(fig)
+    for ending in ('png', 'pdf'):
+        fig.savefig(HERE / 'outputs' / f'filter_width.{ending}', facecolor='white')
 
 
 if __name__ == '__main__':

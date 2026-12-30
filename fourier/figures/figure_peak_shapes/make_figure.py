@@ -1,10 +1,19 @@
 """Draw the two H3 target shapes. No model predictions or training data."""
+import sys
 from pathlib import Path
 
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE.parent), str(HERE.parents[2] / 'common/figkit')]    # the study's design, and figkit
+
 import numpy as np
+from figkit import layout, legos, style
+
+import phykan_design as design
+
+CONFIG = design.load_config(HERE)
+# skew of the peak, title, the unit with the predicted advantage, and its colour
+SHAPES = [(0, 'H3a   Both sides level off', 'PhyKAN', design.TEAL),
+          (0.4, 'H3b   One side keeps falling', 'SiLU', design.TAUPE)]
 
 
 def peak(x, skew):
@@ -20,40 +29,38 @@ def peak(x, skew):
     return 1 - drop/(1/2 + skew/3 - (1-skew)/4)
 
 
-def draw():
-    plt.rcParams.update({'font.family': ['Helvetica Neue', 'Arial', 'DejaVu Sans'],
-                         'pdf.fonttype': 42, 'font.size': 10})
-    fig, axes = plt.subplots(1, 2, figsize=(9.0, 3.15))
-    fig.subplots_adjust(left=.078, right=.98, bottom=.24, top=.74, wspace=.20)
+def shape_panel(ax, skew, title, unit, color):
+    """The function in plum; its two ends, where the shapes differ, in the colour of the unit."""
     x = np.linspace(0, 1, 801)
-    ink, grey, plum = '#18212B', '#526071', '#54495E'
-    configs = [
-        (0, 'H3a   Both sides level off', 'PhyKAN', '#007979'),
-        (.4, 'H3b   One side keeps falling', 'SiLU', '#795939'),
-    ]
-    for ax, (skew, title, unit, color) in zip(axes, configs):
-        y = peak(x, skew)
-        assert x[y.argmax()] == .5 and y.max() == 1 and abs(y.min()) < 1e-12
-        ax.set_title(title, loc='left', fontsize=13, fontweight='bold', color=ink, pad=30)
-        ax.text(0, 1.083, 'Predicted advantage for ' + unit, transform=ax.transAxes,
-                fontsize=10.5, color=color, fontweight='medium')
-        ax.set(xlim=(-.025, 1.025), ylim=(-.07, 1.06))
-        ax.set_xticks([0, .5, 1], ['0', '0.5', '1'])
-        ax.set_yticks([0, .5, 1], ['0', '0.5', '1'])
-        ax.tick_params(colors=grey, length=0, pad=5, labelsize=9)
-        ax.set_xlabel('Input', color=ink, labelpad=4)
-        ax.spines[:].set_visible(False)
-        ax.grid(axis='y', color='#DFE4E9', linewidth=.8)
-        ax.axvline(.5, color='#CCD3D9', ls=(0, (3, 3)), lw=.9)
-        ax.plot(x, y, color=plum, lw=2.5, solid_capstyle='round')
-        for part in [x < .11, x > .89]:
-            ax.plot(x[part], y[part], color=color, lw=3.4, solid_capstyle='round')
-        ax.scatter([0, 1], [y[0], y[-1]], s=27, color=color, zorder=4)
-    axes[0].set_ylabel('Target value', color=ink, labelpad=6)
-    out = Path(__file__).resolve().parent / 'outputs'
-    for suffix in ['png', 'pdf']:
-        fig.savefig(out / ('peak_shapes.' + suffix), dpi=180, facecolor='white')
-    plt.close(fig)
+    y = peak(x, skew)
+    assert x[y.argmax()] == 0.5 and y.max() == 1 and abs(y.min()) < 1e-12
+    line = style.PLOT_STYLE['continuous_trace_lw']
+    ax.axvline(0.5, **design.REFERENCE)
+    ax.plot(x, y, color=design.PLUM, lw=line)
+    for end in (x < 0.11, x > 0.89):
+        ax.plot(x[end], y[end], color=color, lw=2 * line, solid_capstyle='round')
+    ax.plot([0, 1], [y[0], y[-1]], ls='', marker='o', color=color, **design.MARKER, zorder=4)
+    ax.set(xlim=(-0.025, 1.025), ylim=(-0.07, 1.06), xlabel='Input')
+    ax.set_xticks([0, 0.5, 1], ['0', '0.5', '1'])
+    ax.set_yticks([0, 0.5, 1], ['0', '0.5', '1'])
+    ax.set_title(title, loc='left', pad=13, weight='semibold')
+    ax.annotate(f'Predicted advantage for {unit}', (0, 1), xycoords='axes fraction', xytext=(0, 4),
+                textcoords='offset points', color=color, weight='semibold')
+    design.tidy(ax)
+
+
+def draw():
+    style.apply_matplotlib_style()
+    lay = dict(CONFIG['layout'], row_heights_in=[legos.LANDSCAPE_H_IN], row_heights_in_reason='landscape panels of the kit')
+    fig = layout.new_figure({**CONFIG, 'layout': lay})
+    cells = layout.grid(fig, lay)
+    axes = [fig.add_subplot(cells[0, column]) for column in (0, 1)]
+    for ax, shape in zip(axes, SHAPES):
+        shape_panel(ax, *shape)
+    axes[0].set_ylabel('Target value')
+    design.check(fig, rows=lay)
+    for ending in ('png', 'pdf'):
+        fig.savefig(HERE / 'outputs' / f'peak_shapes.{ending}', facecolor='white')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,8 @@
+# How narrow a peak one filter can make. Left: the plot, one column of the shared grid. Right: the width of each curve.
+
+[canvas]
+height = "auto"
+
+[layout]
+rows = 1
+cols = 2
