@@ -75,6 +75,12 @@ correction within each budget. In both figures, the best network is compared wit
 
 The method, with its diagram: [`cartpole/methods/methods.pdf`](cartpole/methods/methods.pdf).
 
+## Motors: cancelling the vibration of rotating machines
+
+Four machines shake a shared base, and a small network learns from reward the command that cancels the vibration. The
+best command is a sum of one curve per machine. At 37, 73 and 109 parameters, PhyKAN with the Q filter leaves
+significantly less vibration than standard networks of the same size. Report: [motors/README.md](motors/README.md).
+
 ## Map
 
 ```

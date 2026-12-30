@@ -1,0 +1,4 @@
+# Files of other authors, fetched by each user and never committed: the model of the rig (no licence is stated) and
+# the recordings of the motors (large). motors/README.md says where they come from.
+model_sec.mat
+recordings/
