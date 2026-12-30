@@ -38,8 +38,8 @@ SETUPS = [("phykan", "fixed", GAMMA, "4-1-1-1"), ("mlp", "fixed", 2 * GAMMA, "4-
           ("phykan", "fixed", GAMMA, "4-1", "", 32.0), ("phykan", "fixed", GAMMA, "4-1", "q", 8.0),
           ("phykan", "none", None, "4-1", "", 32.0),
           # another activation (seventh entry, "silu" if not given): the sigmoid MLP
-          ("mlp", "fixed", 2 * GAMMA, "4-2-2-1", "", 1.5, "sigmoid"), ("mlp", "none", None, "4-2-2-1", "", 1.5, "sigmoid"),
-          ("mlp", "none", None, "4-2-1", "", 1.5, "sigmoid"),
+          ("mlp", "fixed", 2 * GAMMA, "4-2-2-1", "", 1.5, "sigmoid"),
+          ("mlp", "none", None, "4-2-2-1", "", 1.5, "sigmoid"), ("mlp", "none", None, "4-2-1", "", 1.5, "sigmoid"),
           # only the mean subtracted
           ("phykan", "centre", None, "4-1-1-1"), ("phykan", "centre", None, "4-1-1-1", "q"),
           ("phykan", "centre", None, "4-1-1", "", 8.0), ("phykan", "centre", None, "4-1-1", "q", 8.0),
@@ -71,8 +71,9 @@ def main(rate=0.003):
             same = np.array_equal(r["episode_length"], f["episodes"])
             good = err < 1e-10 and serr < 1e-10 and same
             ok &= good
-            print(f"critic {width:2d}  {name:12}{norm:10}{shape:10}{steps:5} steps  parameters {err:.0e}  statistics {serr:.0e}  "
-                  f"episodes {'identical' if same else 'DIFFER'}  {'pass' if good else 'FAIL'}", flush=True)
+            print(f"critic {width:2d}  {name:12}{norm:10}{shape:10}{steps:5} steps  parameters {err:.0e}  "
+                  f"statistics {serr:.0e}  episodes {'identical' if same else 'DIFFER'}  {'pass' if good else 'FAIL'}",
+                  flush=True)
     return ok
 
 

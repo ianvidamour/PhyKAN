@@ -18,7 +18,7 @@ from cartpole import method, setups as su      # noqa: E402
 # The runs, in this order: (networks, critic widths)
 RUNS = [(["Sigmoid none 19"], [8]),
         (["Sigmoid none 13"], [64, 16, 8]),
-        (["mean only"], [64, 16, 8])]
+        (["SiLU mean only", "ReLU mean only", "Sigmoid mean only"], [64, 16, 8])]
 REPEATS = [1, 2, 3, 4, 5, 6]
 WORKERS = 8                                    # networks trained at the same time, about the number of processor cores
 # critic width: training budgets (0: the untrained networks)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes the drops of every protocol-2 final network (one row per network) to extracted_data/: the two PhyKAN
-filters and the three SiLU setups of the main comparison, budget 0 (untrained) and the seven training budgets, six repeats."""
+filters and the three SiLU setups of the main comparison, budget 0 (untrained) and the seven training budgets, six
+repeats."""
 
 from __future__ import annotations
 

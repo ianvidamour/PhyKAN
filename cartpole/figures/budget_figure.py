@@ -38,13 +38,16 @@ def extract(setups, out, only=None, critic_width=64):
                 rate = json.loads((where / "choice.json").read_text())["chosen"]
                 for k in range(1, TEST_NETWORKS + 1):
                     with np.load(su.run_file(where, "test", rate, k)) as z:
-                        assert tuple(z["address"]) == method.address(r, b, "test", None, k) and int(z["protocol"]) == 2
+                        assert tuple(z["address"]) == method.address(r, b, "test", None, k)
+                        assert int(z["protocol"]) == 2
                         lengths = z["lengths"][-1]
                         assert len(lengths) == SET_STARTS and int(z["test_steps"]) == FINAL_TEST_STEPS
-                    rows.append((name, b // 1000, r, repr(float(rate)), k, int((lengths < FINAL_TEST_STEPS).sum())))
+                    drops = int((lengths < FINAL_TEST_STEPS).sum())
+                    rows.append((name, b // 1000, r, repr(float(rate)), k, drops))
     out.parent.mkdir(parents=True, exist_ok=True)
     head = (f"# protocol 2, one row per final network: {len(setups)} setups x the training budgets (0 = untrained, "
-            f"where present) x {len(REPEATS)} repeats x {TEST_NETWORKS} networks; drops = test starts (of {SET_STARTS}) "
+            f"where present) x {len(REPEATS)} repeats x {TEST_NETWORKS} networks; "
+            f"drops = test starts (of {SET_STARTS}) "
             f"where the pole fell before {FINAL_TEST_STEPS} steps (100 s); rate 0.0 = untrained; source "
             f"cartpole/results/networks (each repeat its own validation and test sets)")
     out.write_text("\n".join([head, "\t".join(COLUMNS)] + ["\t".join(map(str, row)) for row in rows]) + "\n")
@@ -59,8 +62,11 @@ def read(path):
     out = {}
     for s, d in found.items():
         for b, v in d.items():
-            repeats = sorted({r for r, _ in v})
-            out.setdefault(s, {})[b] = np.array([[v[(r, k)] for k in sorted(k for q, k in v if q == r)] for r in repeats])
+            table = []                              # one row per repeat, one column per network
+            for repeat in sorted({r for r, _ in v}):
+                numbers = sorted(k for r, k in v if r == repeat)
+                table.append([v[(repeat, k)] for k in numbers])
+            out.setdefault(s, {})[b] = np.array(table)
     return out
 
 
@@ -101,7 +107,9 @@ def draw(ax, ok, ref, phykans, others, theme, ylim, yticks, match=None, legend_l
         ax.errorbar(np.array(budgets) + shift[s], 100 * k / n, yerr=[100 * (k / n - lo), 100 * (hi - k / n)],
                     label=theme.BUDGET[s]["label"], capsize=0, elinewidth=0.8, zorder=3 if s == ref else 2,
                     **theme.budget_kw(s))
-    ax.set_xticks(budgets); ax.set_xticklabels([f"{b}k" for b in budgets]); ax.set_xlim(22, budgets[-1] + 20)
+    ax.set_xticks(budgets)
+    ax.set_xticklabels([f"{b}k" for b in budgets])
+    ax.set_xlim(22, budgets[-1] + 20)
     ax.set_xlabel("Training budget (steps)")
     ax.set_ylim(*ylim); ax.set_yticks(yticks); ax.set_ylabel("Networks with no drop (%)")
     rows = comparisons(ok, ref, others)
@@ -116,6 +124,6 @@ def draw(ax, ok, ref, phykans, others, theme, ylim, yticks, match=None, legend_l
 def report(rows):
     for r in rows:
         lo, hi = r["ci95"]
-        print(f"{r['budget'] // 1000:4d}k  {r['other']:28s} no drop {r['nodrop']}  difference {r['mean_difference']:+.1f}"
-              f" [{lo:+.1f}, {hi:+.1f}] points  ahead in {r['repeats_ahead']} of {r['repeats']}"
-              f"  Holm p {r['p_holm']:.2g}")
+        print(f"{r['budget'] // 1000:4d}k  {r['other']:28s} no drop {r['nodrop']}"
+              f"  difference {r['mean_difference']:+.1f} [{lo:+.1f}, {hi:+.1f}] points"
+              f"  ahead in {r['repeats_ahead']} of {r['repeats']}  Holm p {r['p_holm']:.2g}")

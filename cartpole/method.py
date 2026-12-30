@@ -218,124 +218,145 @@ def choose_rate(pool, setup, where, rates, repeat):
     return chosen, report, tie
 
 
+def read_choice(where):
+    return json.loads((where / "choice.json").read_text())
+
+
+def write_choice(where, info):
+    where.mkdir(parents=True, exist_ok=True)
+    (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
+
+
+def describe(setup, budget, repeat):
+    """The first part of every choice.json: the setup and the settings of the method."""
+    sets = repeat_sets(repeat, setup["angle_limit"], setup["start_range"])
+    return dict(protocol=2, setup=setup, budget=budget, repeat=repeat, root=str(seeds.ROOT),
+                test_master=str(seeds.TEST_MASTER), sets="per repeat", set_labels=seeds.SET_LABELS,
+                set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
+                pick_test_steps=PICK_TEST_STEPS, final_test_steps=FINAL_TEST_STEPS,
+                start_range=setup["start_range"], angle_limit=setup["angle_limit"])
+
+
+def report_line(where, budget, text):
+    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS_DIR)}  {text}", flush=True)
+
+
+# The steps of the method for one budget. places: a list of (setup, its results folder for this budget).
+
+def mark_untrained(places, repeat):
+    """Budget 0: there is no rate to pick, and the final networks are tested as they start. They are stored under
+    rate 0, which the trainer never uses when it takes no step. Returns {folder: 0}."""
+    chosen = {}
+    for setup, where in places:
+        chosen[where] = 0.0
+        write_choice(where, dict(**describe(setup, 0, repeat), untrained=True, chosen=0.0,
+                                 test_networks=[1, TEST_NETWORKS]))
+    return chosen
+
+
+def train_picking(pool, places, new_rates, budget, repeat):
+    """Step 1. Trains and tests the picking networks. new_rates: {folder: the rates to train there}."""
+    jobs = []
+    for setup, where in places:
+        for rate in new_rates.get(where, []):
+            for k in range(1, TUNING_NETWORKS + 1):
+                jobs.append((setup, where, "tuning", rate, k, budget, repeat))
+    pool.map(train_one, jobs, chunksize=1)
+
+
+def learned_something(where):
+    """True if at least one picking network, at any rate of RATES, balances the pole from at least one start."""
+    for drop_counts in tuning_drops(where, RATES, PICK_TEST_STEPS).values():
+        if min(drop_counts) < SET_STARTS:
+            return True
+    return False
+
+
+def keep_learners(places, budget, repeat):
+    """Step 2. The places where the setup learned something. Where it learned nothing, every rate has the same drop
+    counts and no rate can be chosen: choice.json says learned_nothing, and no final networks are trained."""
+    learners = []
+    for setup, where in places:
+        if learned_something(where):
+            learners.append((setup, where))
+        else:
+            write_choice(where, dict(**describe(setup, budget, repeat), tuning_networks=[1, TUNING_NETWORKS],
+                                     rates_tried=list(RATES), learned_nothing=True, chosen=None))
+            report_line(where, budget, "learned nothing at any rate")
+    return learners
+
+
+def extend_rates(pool, places, budget, repeat):
+    """Step 3. While the chosen rate is the highest tried, the next rate above is tried too; while it is the lowest,
+    the next rate below (common/selection.py, neighbour()). Returns {folder: every rate tried}."""
+    tried = {where: list(RATES) for _, where in places}
+    while True:
+        new_rates = {}
+        for setup, where in places:
+            best = choose_rate(pool, setup, where, tried[where], repeat)[0]
+            if best == max(tried[where]):
+                new_rates[where] = [neighbour(best, 1)]
+            elif best == min(tried[where]):
+                new_rates[where] = [neighbour(best, -1)]
+        if not new_rates:
+            return tried
+        train_picking(pool, places, new_rates, budget, repeat)
+        for where in new_rates:
+            tried[where] += new_rates[where]
+
+
+def write_choices(pool, places, tried, budget, repeat):
+    """Step 4. Chooses the rate among all the rates tried and writes choice.json. Returns {folder: chosen rate}."""
+    chosen = {}
+    for setup, where in places:
+        first = choose_rate(pool, setup, where, RATES, repeat)[0]       # the choice before any further rate was tried
+        rate, report, tie = choose_rate(pool, setup, where, tried[where], repeat)
+        chosen[where] = rate
+        write_choice(where, dict(**describe(setup, budget, repeat), tuning_networks=[1, TUNING_NETWORKS],
+                                 rates_tried=tried[where], extensions=tried[where][len(RATES):],
+                                 rule="lexicographic", tuning=report, tie_test=tie, first_choice=first, chosen=rate,
+                                 test_networks=[1, TEST_NETWORKS]))
+        text = f"chosen {rate}"
+        if tie:
+            text += f"  (tie {tie['tied']} -> 100 s test -> {tie['still_tied']})"
+        for r in report:
+            text += f"  {r:g}: {report[r]['never_drop']:.0%} never drop"
+        report_line(where, budget, text)
+    return chosen
+
+
+def measure(pool, places, chosen, budget, repeat):
+    """Step 5. Trains and tests the final networks at the chosen rate, and adds their result to choice.json."""
+    final_networks = range(1, TEST_NETWORKS + 1)
+    jobs = []
+    for setup, where in places:
+        for k in final_networks:
+            jobs.append((setup, where, "test", chosen[where], k, budget, repeat))
+    pool.map(train_one, jobs, chunksize=1)
+    for _, where in places:
+        drop_counts = np.array(network_drops(where, "test", chosen[where], final_networks, FINAL_TEST_STEPS))
+        never_drop = float(np.mean(drop_counts == 0))
+        info = read_choice(where)
+        info["test"] = dict(never_drop=never_drop, n=len(drop_counts))
+        write_choice(where, info)
+        report_line(where, budget, f"test at {chosen[where]}  {never_drop:.1%} never drop")
+
+
 def main(names, critic_width, repeat, budgets, workers):
     """Runs the method for the networks called `names` (cartpole/setups.py), `workers` networks at a time."""
     torch.set_num_threads(1)
-    setups = [su.make_setup(name, critic_width) for name in names]
-    pick, final, test_networks = PICK_TEST_STEPS, FINAL_TEST_STEPS, TEST_NETWORKS
-    angle_limit, start_range = setups[0]["angle_limit"], setups[0]["start_range"]
-    tuning_networks = range(1, TUNING_NETWORKS + 1)
-    final_networks = range(1, test_networks + 1)
-    # A setup that learns nothing at a budget is marked there (step 1b) and goes on to the next budget, until it
-    # learns (rule of 26 December 2026). A setup that learns nothing at any budget lacks the computational power to
-    # learn the task at the budgets tried.
     with mp.get_context("fork").Pool(workers) as pool:
         for budget in budgets:
-            places = []                                 # (setup, its results folder for this budget)
-            for name, s in zip(names, setups):
-                places.append((s, su.folder(name, critic_width, repeat, budget)))
-
+            places = []
+            for name in names:
+                places.append((su.make_setup(name, critic_width), su.folder(name, critic_width, repeat, budget)))
             if budget == 0:
-                # Untrained networks: no rate to pick; the final networks are tested as they start
-                # (stored under rate 0, which the trainer never uses when it takes no step).
-                chosen = {}
-                sets = repeat_sets(repeat, angle_limit, start_range)
-                for s, where in places:
-                    chosen[where] = 0.0
-                    info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
-                                test_master=str(seeds.TEST_MASTER), sets="per repeat", set_labels=seeds.SET_LABELS,
-                                set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
-                                pick_test_steps=pick, final_test_steps=final,
-                                start_range=start_range, angle_limit=angle_limit,
-                                untrained=True, chosen=0.0, test_networks=[1, test_networks])
-                    where.mkdir(parents=True, exist_ok=True)
-                    (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
+                chosen = mark_untrained(places, repeat)
             else:
-                # 1. Picking networks at every rate of RATES.
-                jobs = []
-                for s, where in places:
-                    for r in RATES:
-                        for n in tuning_networks:
-                            jobs.append((s, where, "tuning", r, n, budget, repeat))
-                pool.map(train_one, jobs, chunksize=1)
-
-                # 1b. A setup none of whose picking networks, at any rate of RATES, balances the pole from even one
-                #     validation start has learned nothing at this budget: every rate has the same drop counts, so no
-                #     rate can be chosen. It is marked (choice.json: learned_nothing) and gets no extension and no
-                #     final networks.
-                sets = repeat_sets(repeat, angle_limit, start_range)
-                learning = []
-                for s, where in places:
-                    if min(min(v) for v in tuning_drops(where, RATES, pick).values()) < SET_STARTS:
-                        learning.append((s, where))
-                        continue
-                    info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
-                                test_master=str(seeds.TEST_MASTER), sets="per repeat", set_labels=seeds.SET_LABELS,
-                                set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
-                                pick_test_steps=pick, final_test_steps=final,
-                                start_range=start_range, angle_limit=angle_limit,
-                                tuning_networks=[1, TUNING_NETWORKS], rates_tried=list(RATES),
-                                learned_nothing=True, chosen=None)
-                    (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS_DIR)}  learned nothing at any rate",
-                          flush=True)
-                places = learning
-
-                # 2. While a setup's choice is the highest rate tried, it also tries the next rate above; while it is the
-                #    lowest, the next rate below (common/selection.py, neighbour()). All setups that need it, in parallel.
-                tried = {where: list(RATES) for s, where in places}
-                first = {where: choose_rate(pool, s, where, RATES, repeat)[0] for s, where in places}
-                while True:
-                    extra = {}
-                    for s, where in places:
-                        best = choose_rate(pool, s, where, tried[where], repeat)[0]
-                        if best == max(tried[where]):
-                            extra[where] = neighbour(best, 1)
-                        elif best == min(tried[where]):
-                            extra[where] = neighbour(best, -1)
-                    if not extra:
-                        break
-                    jobs = []
-                    for s, where in places:
-                        if where in extra:
-                            tried[where].append(extra[where])
-                            for n in tuning_networks:
-                                jobs.append((s, where, "tuning", extra[where], n, budget, repeat))
-                    pool.map(train_one, jobs, chunksize=1)
-
-                # 3. The choice, over every rate tried, written to choice.json.
-                chosen = {}
-                for s, where in places:
-                    rate, report, tie = choose_rate(pool, s, where, tried[where], repeat)
-                    chosen[where] = rate
-                    info = dict(protocol=2, setup=s, budget=budget, repeat=repeat, root=str(seeds.ROOT),
-                                test_master=str(seeds.TEST_MASTER), sets="per repeat", set_labels=seeds.SET_LABELS,
-                                set_attempts=sets["attempts"], set_starts=SET_STARTS, output_scale=OUTPUT_SCALE,
-                                pick_test_steps=pick, final_test_steps=final,
-                                start_range=start_range, angle_limit=angle_limit,
-                                tuning_networks=[1, TUNING_NETWORKS], rates_tried=tried[where],
-                                extensions=tried[where][len(RATES):], rule="lexicographic", tuning=report,
-                                tie_test=tie, first_choice=first[where], chosen=rate,
-                                test_networks=[1, test_networks])
-                    (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                    shares = []
-                    for r in report:
-                        shares.append(f"{r:g}: {report[r]['never_drop']:.0%} never drop")
-                    told = f"  (tie {tie['tied']} -> 100 s test -> {tie['still_tied']})" if tie else ""
-                    print(f"budget {budget} {where.parent.relative_to(su.NETWORKS_DIR)}  chosen {rate}{told}  "
-                          + "  ".join(shares), flush=True)
-
-            # 4. The final networks at the chosen rate, and their summary added to choice.json.
-            jobs = []
-            for s, where in places:
-                for n in final_networks:
-                    jobs.append((s, where, "test", chosen[where], n, budget, repeat))
-            pool.map(train_one, jobs, chunksize=1)
-            for s, where in places:
-                info = json.loads((where / "choice.json").read_text())
-                d = network_drops(where, "test", chosen[where], final_networks, final)
-                info["test"] = dict(never_drop=float(np.mean([x == 0 for x in d])), n=len(d))
-                (where / "choice.json").write_text(json.dumps(info, indent=2) + "\n")
-                print(f"budget {budget} {where.parent.relative_to(su.NETWORKS_DIR)}  test at {chosen[where]}  "
-                      f"{info['test']['never_drop']:.1%} never drop", flush=True)
+                all_rates = {where: RATES for _, where in places}
+                train_picking(pool, places, all_rates, budget, repeat)
+                places = keep_learners(places, budget, repeat)
+                tried = extend_rates(pool, places, budget, repeat)
+                chosen = write_choices(pool, places, tried, budget, repeat)
+            measure(pool, places, chosen, budget, repeat)
     print("done", flush=True)

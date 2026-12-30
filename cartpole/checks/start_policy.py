@@ -1,5 +1,5 @@
-"""The untrained controller of the PhyKAN with 19 parameters and the SiLU and ReLU MLPs, with the usual start and with protocol 2's smaller start
-(output layer at OUTPUT_SCALE = 0.01 times its usual start).
+"""The untrained controller of the PhyKAN with 19 parameters and the SiLU and ReLU MLPs, with the usual start and with
+protocol 2's smaller start (output layer at OUTPUT_SCALE = 0.01 times its usual start).
 
     python cartpole/checks/start_policy.py
 
@@ -30,7 +30,8 @@ from common import ppo, seeds                           # noqa: E402
 from common.selection import OUTPUT_SCALE               # noqa: E402
 
 BUDGET, REPEATS, NETWORKS = 100_000, range(1, 7), range(1, 451)
-SETUPS = ["PhyKAN fixed 19", "SiLU none 19", "SiLU fixed 19", "SiLU BN 23", "ReLU none 19", "ReLU fixed 19", "ReLU BN 23"]
+SETUPS = ["PhyKAN fixed 19", "SiLU none 19", "SiLU fixed 19", "SiLU BN 23",
+          "ReLU none 19", "ReLU fixed 19", "ReLU BN 23"]
 
 
 def measure(label, scale):

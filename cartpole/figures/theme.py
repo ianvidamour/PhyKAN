@@ -39,13 +39,17 @@ BUDGET = {
     "PhyKAN Q fixed 19": dict(label="PhyKAN 19, Q filter", name="PhyKAN (Q filter)", color=PHYKAN,
                               marker="o", ls="--", filled=False),
     "SiLU none 19": dict(label="SiLU 19, none", name="SiLU none", color=SILU, marker="s", ls="-", filled=True),
-    "SiLU fixed 19": dict(label="SiLU 19, fixed scale 1", name="SiLU fixed 1", color=SILU_2, marker="D", ls="--", filled=False),
-    "SiLU BN 23": dict(label="SiLU 23, batch norm. from 1", name="SiLU BN", color=SILU, marker="^", ls=":", filled=False),
+    "SiLU fixed 19": dict(label="SiLU 19, fixed scale 1", name="SiLU fixed 1", color=SILU_2, marker="D", ls="--",
+                          filled=False),
+    "SiLU BN 23": dict(label="SiLU 23, batch norm. from 1", name="SiLU BN", color=SILU, marker="^", ls=":",
+                       filled=False),
     # ReLU is drawn in its own figure (PhyKAN against ReLU), with the same look as the matching SiLU setup:
     # black is the multilayer perceptron, as in the paper.
     "ReLU none 19": dict(label="ReLU 19, none", name="ReLU none", color=SILU, marker="s", ls="-", filled=True),
-    "ReLU fixed 19": dict(label="ReLU 19, fixed scale 1", name="ReLU fixed 1", color=SILU_2, marker="D", ls="--", filled=False),
-    "ReLU BN 23": dict(label="ReLU 23, batch norm. from 1", name="ReLU BN", color=SILU, marker="^", ls=":", filled=False),
+    "ReLU fixed 19": dict(label="ReLU 19, fixed scale 1", name="ReLU fixed 1", color=SILU_2, marker="D", ls="--",
+                          filled=False),
+    "ReLU BN 23": dict(label="ReLU 23, batch norm. from 1", name="ReLU BN", color=SILU, marker="^", ls=":",
+                       filled=False),
 }
 # The smaller networks of the size study look like their larger counterparts; only the parameter count differs.
 SMALLER = {"PhyKAN fixed 16": ("PhyKAN fixed 19", "PhyKAN 16, corner filter"),
@@ -57,7 +61,8 @@ BUDGET.update({small: {**BUDGET[large], "label": label} for small, (large, label
 
 # x offsets (k steps), so that the error bars stand apart; the reference PhyKAN of a figure is drawn at 0 and the
 # other PhyKAN at -10 (budget_figure.draw)
-SHIFT_K = {"SiLU none 19": -5, "SiLU fixed 19": 5, "SiLU BN 23": 10, "ReLU none 19": -5, "ReLU fixed 19": 5, "ReLU BN 23": 10}
+SHIFT_K = {"SiLU none 19": -5, "SiLU fixed 19": 5, "SiLU BN 23": 10,
+           "ReLU none 19": -5, "ReLU fixed 19": 5, "ReLU BN 23": 10}
 SHIFT_K.update({small: SHIFT_K[large] for small, (large, _) in SMALLER.items() if large in SHIFT_K})
 
 
@@ -69,7 +74,8 @@ def budget_kw(name):
 
 def better_than(rows, p_key):
     """{budget in k: [(setup, corrected p), ...]} where the reference has significantly more no-drop networks.
-    rows: the comparisons of an analysis (budget, other, nodrop = [reference, other], and the corrected p under p_key)."""
+    rows: the comparisons of an analysis (budget, other, nodrop = [reference, other], and the corrected p under
+    p_key)."""
     found = {}
     for row in rows:
         budget_k = row["budget"] // 1000
