@@ -147,7 +147,48 @@ We use the continuous version of the cart--pole balancing task~\citep{barto1983c
 
 \subsection*{Training}
 
-All networks are trained with proximal policy optimisation (PPO) with the clipped objective~\citep{schulman2017ppo}, in double precision. The policy is Gaussian on a pre-squashing action whose mean is the network's output; the action sent to the environment is the hyperbolic tangent of the sample, so that it lies in $[-1, 1]$. The standard deviation $\sigma$ is a single learned parameter, independent of the state, stored as $\log\sigma$, started at $\sigma = 0.6$ and kept in $[0.1, e]$. The value function is a separate network, a multilayer perceptron with two hidden layers of 64 SiLU units, identical for every type. Advantages are computed with generalised advantage estimation~\citep{schulman2016gae} and normalised over each rollout. The remaining settings are in Table~\ref{tab:ppo}; those shared with the continuous-control experiments of \citet{schulman2017ppo} take the same values. A failure ends an episode without bootstrapping; reaching the cap of $\Ttrain$ steps bootstraps from the value of the last state, and advantages never cross the end of an episode. Before the first rollout, normalised networks set their stored normalisation statistics on 1024 states visited with uniformly random actions.
+\paragraph{Purpose.}
+We train the controllers with proximal policy optimisation (PPO)~\citep{schulman2017ppo}. No correct force is ever given. The network must discover from the reward which forces keep the pole upright.
+
+\paragraph{Actor and critic.}
+Two networks take part. The \emph{actor} is the network under study: it receives the state and sets the force. The \emph{critic} is a separate network, used only in training, which predicts the total future reward from a state. It is needed because the reward alone is a poor teacher: it is close to 1 at almost every step while the pole is up, and the consequence of a bad force appears only later. The critic's prediction is the reference against which each action is judged.
+
+\paragraph{Exploration.}
+The actor's output $m(o)$ is the centre of a Gaussian from which the action is drawn:
+\[
+y = m(o) + \sigma\xi, \qquad \xi \sim \mathcal{N}(0, 1), \qquad a = \tanh(y).
+\]
+The noise lets the actor try forces other than its present choice, and the $\tanh$ keeps $a$ in $[-1, 1]$. $\sigma$ is a single trained parameter, the same in all states. It starts at 0.6, stays in $[0.1, e]$, and is trained at the actor's learning rate.
+
+\paragraph{The critic's judgement.}
+After each step we compare what happened with what the critic predicted:
+\[
+e_t = r_t + \rho V(o_{t+1}) - V(o_t), \qquad \rho = 0.99.
+\]
+A positive $e_t$ means that the step went better than expected. After a failure, $V(o_{t+1})$ is replaced by 0, because no reward follows. At the 500-step cap it is kept, because the pole is still up. An action also affects later steps, so its \emph{advantage} adds the later errors of the same episode with decreasing weight~\citep{schulman2016gae}:
+\[
+A_t = e_t + \rho\lambda\, e_{t+1} + (\rho\lambda)^2 e_{t+2} + \dots, \qquad \lambda = 0.95.
+\]
+The weights fade over about 17 steps (1.7~s). The advantages are computed once per rollout and normalised to zero mean and unit variance, giving $\hat A_t$.
+
+\paragraph{The actor's update.}
+Let $q_t$ be the probability density of the action taken under the present actor, divided by its density under the actor that collected the data. The update maximises the mean over a minibatch of
+\[
+\min\bigl(q_t \hat A_t,\; \mathrm{clip}(q_t, 0.8, 1.2)\, \hat A_t\bigr).
+\]
+Actions with positive advantage become more probable, and those with negative advantage less. The advantages describe the actor that collected the data, so they become unreliable once the actor has changed much. The clipping therefore removes the incentive to move $q_t$ more than 20\% in the favoured direction.
+
+\paragraph{The critic's update.}
+The critic is trained to reduce the mean squared error between $V(o_t)$ and $G_t = V_{\mathrm{old}}(o_t) + A_t$, where $V_{\mathrm{old}}$ is its prediction before the update and $A_t$ is not normalised.
+
+\paragraph{One training cycle.}
+The actor acts for 1024 steps, across as many episodes as fit. Both networks are then updated in 10 passes over these steps, in minibatches of 64, reshuffled at every pass. The data are discarded and the new actor collects the next 1024 steps, until the training budget is spent. Networks with normalisation set their stored statistics on 1024 states visited with random actions before the first cycle, and on the states of each rollout after its update. The settings of PPO are listed in Table~\ref{tab:ppo}.
+
+\paragraph{What differs between comparisons.}
+Within a comparison, every actor learns from a critic of the same architecture: a multilayer perceptron with two hidden layers of $W$ SiLU units and learning rate 0.001. Only the actor and its learning rate differ. Across comparisons we set $W$ to 64, 16 or 8 to vary the quality of the feedback. The critic's targets are not rescaled, so a narrower critic also learns more slowly. This is part of the manipulation.
+
+\paragraph{Testing.}
+The critic and the noise are removed, and the force is $5\tanh(m(o))$~N. The test measures the trained actor alone.
 
 \begin{table}[h]
 \centering
@@ -158,7 +199,7 @@ Setting & Value \\
 \midrule
 Steps per rollout & 1024 \\
 Passes over each rollout & 10, in minibatches of 64 transitions, reshuffled each pass \\
-Discount $\gamma$, GAE parameter $\lambda$ & 0.99, 0.95 \\
+Discount $\rho$, GAE parameter $\lambda$ & 0.99, 0.95 \\
 Clipping threshold of the PPO objective & 0.2 \\
 Gradient clipping & global norm 0.5 \\
 Optimiser of the policy network & Adam~\citep{kingma2015adam}, at the rate chosen by the protocol \\
@@ -223,7 +264,7 @@ Every departure below applies identically to all network types, so none of them 
 \citet{andrychowicz2021matters} recommend a softplus transform for the standard deviation and a small initial value. They found no clear difference between a standard deviation learned per state and one learned globally, and little difference between softplus and exponentiation. We learn one global $\log\sigma$, exponentiate it with a bound, and start from $\sigma = 0.6$, the value of the repository of \citet{phykan2026}.
 
 \paragraph{Untuned settings.}
-\citet{andrychowicz2021matters} recommend tuning the discount factor per environment, and linear decay of the learning rate may help slightly. We keep $\gamma = 0.99$ and a constant learning rate, and we do not tune the rate of the value network. The value network is identical for every type, so the only difference between the types is the policy network, and its learning rate is the one quantity we tune.
+\citet{andrychowicz2021matters} recommend tuning the discount factor per environment, and linear decay of the learning rate may help slightly. We keep $\rho = 0.99$ and a constant learning rate, and we do not tune the rate of the value network. The value network is identical for every type, so the only difference between the types is the policy network, and its learning rate is the one quantity we tune.
 
 \paragraph{Normalisation statistics during training and acting.}
 Batch normalisation uses minibatch statistics during the updates and stored statistics when acting~\citep{ioffe2015bn}. In PPO this means that the policy evaluated in an update differs slightly from the policy that collected the data, even before any parameter changes. \citet{liu2021regularization} found that batch normalisation helps off-policy algorithms but brings no comparable benefit to on-policy ones such as PPO, and attribute this to the fast-changing distribution of on-policy data; \citet{mohamad2026mdr} report that in PPO the mismatch can lead to drift and collapse of the reward. Remedies include batch renormalisation, which makes training and acting use consistent statistics~\citep{ioffe2017renorm}, and a correction phase after each update~\citep{mohamad2026mdr}. In our networks the mismatch affects every normalised type alike, PhyKAN included, because fixed and learned normalisation compute $\mu$ and $v$ in the same way. We use the standard form.
