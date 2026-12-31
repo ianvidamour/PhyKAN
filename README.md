@@ -2,17 +2,20 @@
 
 Experiments on normalising PhyKAN networks (arXiv:2606.23742), compared with standard networks (MLP).
 
-Eleni Vasilaki designed the method of the comparison study.
+Eleni Vasilaki directed the work, designed the method of the comparison study, decided what each study compares, and
+is responsible for everything in this repository.
 
 **Codex (OpenAI).** The normalisation study for deep networks was developed with Codex: the deep network, the fix
 for σ, and the proposed architecture and test. Codex was also used for pilot studies across all the simulations, and
 for checks. Part of the code in this repository is Codex's.
 
 **Claude (Anthropic).** Claude checked Codex's code, cleaned it up, rewrote it, and brought it together with its own
-code into the shared code of this repository. Claude wrote the rest of the code, including a fast C++ trainer
-checked against PyTorch. It also set up the seeds and the statistical tests, ran all the simulations, and drafted
-the analyses, figures and reports. Claude also analysed results, and debugged why a PhyKAN without a hidden layer did
-not train on CartPole.
+code into the shared code of this repository. Claude wrote the rest of the code, including a fast C++ trainer checked
+against PyTorch. It rewrote the regression study from the beginning. It also wrote the study of the vibration of
+rotating machines (`motors/`) and the method that moves trained PhyKANs onto the FPAA, so far tested only on a
+simulated board (`hardware_transfer/`). It also set up the seeds and the statistical tests, ran all the simulations,
+and drafted the analyses, figures and reports. Claude also analysed results, and debugged why a PhyKAN without a
+hidden layer did not train on CartPole.
 
 The shared code is in `common/`. Each experiment has its own folder, which holds its code, its results and its report.
 
