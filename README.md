@@ -120,7 +120,8 @@ PhyKAN_normalisation/
 │   ├── figures/                 one folder per figure: its script, its geometry (figure.toml) and its outputs
 │   │                            (outputs/); the main figure also has its data tables (extracted_data/)
 │   ├── results/                 choose/ and measure/ (every training run, .npz, not in git), logs/
-│   ├── reparametrization/       a pilot with its own README.md, figures/ and results/
+│   ├── reparametrization/       the original, restricted and full Q filters compared, on 20 of the 60 functions so far;
+│   │                            its own README.md, figures/ and results/
 │   └── obsolete/                on disk only: the earlier Fourier work
 ├── regression/                  experiment: does a PhyKAN with many layers learn; its own README.md
 │   ├── run_regression.py        the script that runs it: press Run

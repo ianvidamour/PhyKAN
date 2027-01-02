@@ -62,7 +62,7 @@ def restrict_q():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--train", action="store_true", help="train missing pilot files only")
+    parser.add_argument("--train", action="store_true", help="train the missing files of the comparison only")
     args = parser.parse_args()
     for alpha in FAMILIES:
         for variant in FILTERS:

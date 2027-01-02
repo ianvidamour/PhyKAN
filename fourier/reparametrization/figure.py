@@ -1,4 +1,4 @@
-"""Recreate the pilot figure from the paired per-function scores, without training."""
+"""Recreate the figure of the comparison from the paired per-function scores, without training."""
 import csv
 import sys
 from pathlib import Path

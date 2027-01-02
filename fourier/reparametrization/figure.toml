@@ -1,4 +1,4 @@
-# The pilot of the Q filter: test error against training budget, one panel for each family of functions.
+# The Q filter against the original filter: test error against training budget, one panel for each family of functions.
 
 [canvas]
 height = "auto"

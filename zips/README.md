@@ -32,7 +32,7 @@ You need only the zips of what you want to rerun: the figures, tables and statis
 | `regression.zip` | Regression: every training run | `regression/results/networks/` |
 | `fourier_choose.zip` | Fourier, stage one: every training run | `fourier/results/choose/` |
 | `fourier_measure.zip` | Fourier, stage two: every training run | `fourier/results/measure/` |
-| `fourier_reparametrization.zip` | Fourier: the pilot study of the Q filter | `fourier/reparametrization/results/` |
+| `fourier_reparametrization.zip` | Fourier: the comparison of the original, restricted and full Q filters | `fourier/reparametrization/results/` |
 | `hardware_transfer.zip` | The 720 CartPole networks that `hardware_transfer/` reads (made by `hardware_transfer/make_zip.sh`) | `cartpole/results/networks/` |
 | `memristor.zip` | Memristor study, under development: every training run | `development/memristor/` |
 | `theory_compatible_problems.zip` | Microscope focus, a pilot: its stored networks and data | `development/theory_compatible_problems/` |
