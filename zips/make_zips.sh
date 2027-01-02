@@ -29,6 +29,9 @@ pack regression                regression/results
 pack fourier_choose            fourier/results/choose
 pack fourier_measure           fourier/results/measure
 pack fourier_reparametrization fourier/reparametrization/results
+# Under development
+pack memristor                 development/memristor
+pack theory_compatible_problems development/theory_compatible_problems
 
 cd zips
 shasum -a 256 *.zip > SHA256SUMS
