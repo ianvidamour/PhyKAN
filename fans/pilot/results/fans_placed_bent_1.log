@@ -1,0 +1,11 @@
+damping 1%
+bent structures, 55 parameters, placed; median of sets 4 to 9
+                            PhyKAN Q      PhyKAN sharp  Additive sigmoid
+  ideal   0                     2.2%              1.7%             27.3%
+  own     0.02                  3.3%              3.3%             28.0%
+  shared  0.02                  4.4%              4.7%             29.6%
+  own     0.08                  4.5%              4.3%             20.8%
+  shared  0.08                  8.0%              8.0%             27.5%
+  tones   0.8                   6.7%              6.5%             40.8%
+83 s
+finished

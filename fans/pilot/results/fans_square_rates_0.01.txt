@@ -1,0 +1,5 @@
+PhyKAN Q	0.01
+PhyKAN sharp	0.01
+Additive sigmoid	0.3
+Sigmoid	0.3
+SiLU	0.1

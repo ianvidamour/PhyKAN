@@ -1,0 +1,11 @@
+# The fans pilot: what each network misses before the drift of the resonances and after it. Two landscape panels of
+# the kit, one for each damping, on the grid of the Fourier figures (fourier/figures/phykan_design.py).
+
+[canvas]
+height = "auto"
+
+[layout]
+rows = 1
+cols = 2
+margin_top_in = 0.62
+margin_top_in_reason = "above the panels their titles, and above those the key of all lines in one row"

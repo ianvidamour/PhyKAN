@@ -1,0 +1,14 @@
+fans_start.py:13: RuntimeWarning: divide by zero encountered in log
+  unsquash = lambda s: S * np.log(s / (1 - s))
+damping 1%, 55 parameters, squared units, share missed, sets 4 to 9
+  PhyKAN Q          start: usual          rate 0.01   median  21.5%   sets  24.2%  18.7%  34.8%  25.9%  17.5%  11.1%
+  PhyKAN Q          start: true places    rate 0.01   median   1.3%   sets   2.1%   0.5%   1.4%   1.2%   1.1%   1.6%
+  PhyKAN Q          start: table's peaks  rate 0.01   median   2.0%   sets   2.0%   0.6%   2.2%   2.1%   1.1%   3.9%
+  PhyKAN sharp      start: usual          rate 0.01   median  22.2%   sets  25.8%  18.7%  34.8%  25.8%  14.9%  16.5%
+  PhyKAN sharp      start: true places    rate 0.01   median   0.9%   sets   1.7%   0.4%   0.8%   1.0%   0.8%   1.2%
+  PhyKAN sharp      start: table's peaks  rate 0.003  median   1.6%   sets   1.5%   0.5%   1.7%   2.1%   0.9%   3.5%
+  Additive sigmoid  start: usual          rate 0.1    median  39.0%   sets  50.2%  30.4%  48.9%  31.2%  19.7%  46.8%
+  Additive sigmoid  start: true places    rate 0.1    median  34.7%   sets  38.8%  29.0%  44.4%  30.7%  18.2%  48.2%
+  Additive sigmoid  start: table's peaks  rate 0.1    median  32.1%   sets  33.1%  29.8%  41.2%  31.1%  25.4%  70.1%
+142 s
+finished

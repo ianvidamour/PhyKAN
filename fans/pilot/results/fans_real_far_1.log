@@ -1,0 +1,24 @@
+readings made, 14 s
+fans_real.py:88: RuntimeWarning: overflow encountered in exp
+  def curves(q): return [np.abs(modes(speed(g)[:, None], c[:3], c[3:6], D * np.exp(c[6:])).sum(-1)) ** 2 for c in q.reshape(N, 9)]
+fans_real.py:34: RuntimeWarning: invalid value encountered in multiply
+  return size * 2 * D * f ** 2 / (own ** 2 - f ** 2 + 2j * damping * own * f)
+fans_real.py:34: RuntimeWarning: invalid value encountered in divide
+  return size * 2 * D * f ** 2 / (own ** 2 - f ** 2 + 2j * damping * own * f)
+fans_real.py:88: RuntimeWarning: overflow encountered in exp
+  def curves(q): return [np.abs(modes(speed(g)[:, None], c[:3], c[3:6], D * np.exp(c[6:])).sum(-1)) ** 2 for c in q.reshape(N, 9)]
+fans_real.py:34: RuntimeWarning: invalid value encountered in multiply
+  return size * 2 * D * f ** 2 / (own ** 2 - f ** 2 + 2j * damping * own * f)
+fans_real.py:34: RuntimeWarning: invalid value encountered in divide
+  return size * 2 * D * f ** 2 / (own ** 2 - f ** 2 + 2j * damping * own * f)
+table and formula, 39 s
+
+damping 1%: share of the total missed, median of 6 sets; in brackets: sets in which it beats the formula that finds the places
+  world                formula, finds places    formula, true places                PhyKAN Q        Additive sigmoid                 Sigmoid                    SiLU   table, 109 parameters   table, 235 parameters
+  own     0.04                   1.2% (0/6)              1.2% (2/6)              3.1% (1/6)             11.4% (0/6)             23.4% (0/6)             38.8% (0/6)              4.6% (0/6)              0.7% (5/6) 
+  own     0.08                   1.4% (0/6)              1.7% (1/6)              2.3% (1/6)             10.4% (0/6)             17.8% (0/6)             30.9% (0/6)              4.9% (0/6)              0.4% (6/6) 
+  shared  0.04                   4.3% (0/6)              4.5% (2/6)              7.9% (0/6)             12.6% (0/6)             23.2% (0/6)             35.5% (0/6)              7.9% (0/6)              4.3% (5/6) 
+  shared  0.08                   5.9% (0/6)              7.2% (1/6)              7.4% (0/6)             10.5% (0/6)             21.7% (0/6)             31.2% (0/6)              6.9% (0/6)              5.8% (4/6) 
+  tones   0.8                    7.2% (0/6)             15.3% (0/6)             14.2% (0/6)             25.4% (0/6)             35.2% (0/6)             68.7% (0/6)             22.1% (0/6)              3.5% (6/6) 
+72 s
+finished

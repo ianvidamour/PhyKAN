@@ -1,0 +1,23 @@
+readings made, 56 s
+fans_real.py:88: RuntimeWarning: overflow encountered in exp
+  def curves(q): return [np.abs(modes(speed(g)[:, None], c[:3], c[3:6], D * np.exp(c[6:])).sum(-1)) ** 2 for c in q.reshape(N, 9)]
+fans_real.py:34: RuntimeWarning: invalid value encountered in multiply
+  return size * 2 * D * f ** 2 / (own ** 2 - f ** 2 + 2j * damping * own * f)
+fans_real.py:34: RuntimeWarning: invalid value encountered in divide
+  return size * 2 * D * f ** 2 / (own ** 2 - f ** 2 + 2j * damping * own * f)
+table and formula, 173 s
+
+damping 1%: share of the total missed, median of 6 sets; in brackets: sets in which it beats the formula that finds the places
+  world                formula, finds places    formula, true places   table, 109 parameters   table, 235 parameters
+  ideal   0                      0.5% (0/6)              0.0% (6/6)             21.6% (0/6)              2.9% (0/6) 
+  own     0.005                  0.4% (0/6)              0.1% (6/6)             16.6% (0/6)              2.7% (0/6) 
+  own     0.01                   0.6% (0/6)              0.3% (4/6)             14.6% (0/6)              1.9% (0/6) 
+  own     0.02                   0.8% (0/6)              0.6% (3/6)              8.9% (0/6)              0.6% (4/6) 
+  shared  0.005                  1.1% (0/6)              0.7% (5/6)             17.4% (0/6)              3.1% (0/6) 
+  shared  0.01                   1.7% (0/6)              1.5% (6/6)             12.0% (0/6)              2.3% (1/6) 
+  shared  0.02                   2.9% (0/6)              2.9% (4/6)              7.5% (0/6)              3.1% (2/6) 
+  tones   0.1                    0.5% (0/6)              0.0% (6/6)             21.6% (0/6)              2.9% (0/6) 
+  tones   0.2                    0.7% (0/6)              0.1% (6/6)             21.5% (0/6)              2.9% (0/6) 
+  tones   0.4                    1.8% (0/6)              1.4% (5/6)             21.1% (0/6)              2.9% (1/6) 
+173 s
+finished

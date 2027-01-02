@@ -1,0 +1,20 @@
+
+damping 1%, share of the total missed, sets 4 to 9
+55 parameters
+  PhyKAN Q, rate 0.003               median  27.0%   sets  30.4%  28.4%  26.4%  27.7%  25.3%  24.0%
+  PhyKAN sharp, rate 0.003           median  25.8%   sets  29.5%  25.9%  25.6%  28.3%  21.6%  18.5%
+  Additive sigmoid, rate 0.3         median  33.2%   sets  67.2%  23.3%  31.4%  31.6%  34.8%  35.6%
+  Sigmoid, rate 0.3                  median  48.5%   sets  51.8%  32.2%  52.5%  45.1%  32.1%  56.2%
+  SiLU, rate 0.1                     median  75.0%   sets  71.6%  53.4%  67.9%  82.4%  78.4%  79.2%
+  table, 55 parameters               median  45.2%   sets  50.6%  39.7%  37.2%  53.1%  36.3%  53.3%
+109 parameters
+  PhyKAN Q, rate 0.003               median  10.2%   sets  11.4%   9.2%  16.8%   8.0%  11.2%   6.4%
+  PhyKAN sharp, rate 0.003           median   9.5%   sets  10.1%   9.2%  12.4%   5.4%   9.8%   4.4%
+  Additive sigmoid, rate 0.3         median  21.3%   sets  20.8%  21.9%  26.5%  20.6%  15.3%  33.1%
+  Sigmoid, rate 0.3                  median  30.2%   sets  48.2%  27.8%  29.1%  31.4%  19.6%  38.8%
+  SiLU, rate 0.3                     median  64.8%   sets  63.2%  50.8%  50.5%  78.5%  66.3%  72.4%
+  table, 109 parameters              median  21.1%   sets  23.3%  21.3%  18.7%  24.9%  20.5%  21.0%
+  table, 235 parameters              median   2.9%   sets   2.9%   2.7%   4.8%   2.5%   3.3%   2.9%
+  exact formula, 55 parameters       median  17.9%   sets  18.0%  46.9%  17.8%  26.4%  15.4%  14.3%
+225 networks, 95 s
+finished

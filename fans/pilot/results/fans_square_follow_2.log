@@ -1,0 +1,14 @@
+damping 2%
+after the drift, squared units, median of sets 4 to 9; new readings: none      50     100     200     400
+  PhyKAN Q, all                  12.9%   10.9%    8.3%    5.7%    4.8%
+  PhyKAN Q, places               12.9%    7.7%    7.2%    6.2%    5.3%
+  PhyKAN sharp, all              12.7%    9.6%    8.2%    5.9%    4.7%
+  PhyKAN sharp, places           12.7%    9.1%    7.7%    6.0%    7.2%
+  Additive sigmoid, all          16.1%   16.6%   16.4%   12.3%   10.3%
+  Additive sigmoid, places       16.1%   15.9%   15.5%   14.6%   13.7%
+  Sigmoid, all                   23.5%   24.0%   24.4%   23.3%   22.8%
+  Sigmoid, places                23.5%   24.0%   22.3%   21.6%   20.9%
+  SiLU, all                      53.6%   57.1%   56.4%   55.3%   53.9%
+  SiLU, places                   53.6%   54.2%   54.2%   54.0%   53.6%
+109 s
+finished

@@ -1,0 +1,12 @@
+readings made, 14 s
+table and formula, 41 s
+
+damping 2%: share of the total missed, median of 6 sets; in brackets: sets in which it beats the formula that finds the places
+  world                formula, finds places    formula, true places                PhyKAN Q        Additive sigmoid                 Sigmoid                    SiLU   table, 109 parameters   table, 235 parameters
+  own     0.04                   0.3% (0/6)              0.2% (5/6)              1.5% (0/6)              2.3% (0/6)             10.0% (0/6)             22.8% (0/6)              0.7% (0/6)              0.0% (6/6) 
+  own     0.08                   0.3% (0/6)              0.2% (6/6)              0.9% (1/6)              1.9% (0/6)              7.3% (0/6)             15.6% (0/6)              0.2% (4/6)              0.0% (6/6) 
+  shared  0.04                   2.1% (0/6)              2.0% (6/6)              2.6% (1/6)              3.7% (0/6)              8.5% (0/6)             16.4% (0/6)              2.1% (2/6)              2.0% (4/6) 
+  shared  0.08                   2.6% (0/6)              2.2% (5/6)              2.5% (3/6)              2.7% (2/6)              5.1% (1/6)              9.1% (0/6)              2.3% (6/6)              2.3% (6/6) 
+  tones   0.8                    3.9% (0/6)              5.1% (1/6)              4.4% (2/6)             10.7% (0/6)             24.0% (0/6)             38.2% (0/6)              5.5% (0/6)              0.3% (6/6) 
+74 s
+finished

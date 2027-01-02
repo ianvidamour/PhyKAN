@@ -1,0 +1,16 @@
+damping 2%
+55 parameters, squared units
+  PhyKAN Q, rate 0.01            median  10.6%   sets  12.3%  10.5%  10.0%  20.6%   8.5%  10.6%
+  PhyKAN sharp, rate 0.01        median  10.5%   sets  12.6%  10.5%   9.9%  22.6%   8.4%  10.5%
+  Additive sigmoid, rate 0.03    median  25.1%   sets  29.2%  22.6%  24.6%  25.6%  11.8%  44.6%
+  Sigmoid, rate 0.3              median  33.6%   sets  33.2%  23.7%  31.6%  37.8%  34.1%  45.7%
+  SiLU, rate 0.1                 median  58.5%   sets  51.0%  48.9%  56.2%  67.5%  61.5%  60.8%
+109 parameters, squared units
+  PhyKAN Q, rate 0.01            median   3.3%   sets   4.6%   4.2%   3.5%   2.4%   2.0%   3.1%
+  PhyKAN sharp, rate 0.01        median   2.9%   sets   4.6%   2.8%   5.0%   2.3%   1.9%   3.0%
+  Additive sigmoid, rate 0.1     median   9.5%   sets   5.1%   9.0%  11.4%  10.0%   6.7%  10.5%
+  Sigmoid, rate 0.3              median  17.0%   sets  21.6%  15.5%  15.8%  18.3%  10.0%  27.1%
+  SiLU, rate 0.1                 median  53.4%   sets  40.0%  46.4%  44.3%  62.4%  61.5%  60.3%
+201 networks
+74 s
+finished

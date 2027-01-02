@@ -1,0 +1,11 @@
+damping 2%
+drift, 55 parameters, placed; share missed, median of sets 4 to 9
+                                before   after      50     100     200     400   sets at 100
+  PhyKAN Q, all                   1.8%   11.9%   11.6%    3.4%    2.4%    2.0%   6.9% 1.7% 2.5% 3.8% 3.0% 6.7%
+  PhyKAN Q, places                1.8%   11.9%    6.1%    4.4%    3.9%    3.6%   4.1% 1.6% 5.3% 4.8% 2.4% 10.9%
+  PhyKAN sharp, all               1.7%   11.9%   13.1%    3.3%    2.6%    2.0%   8.7% 1.8% 2.7% 3.9% 2.4% 6.1%
+  PhyKAN sharp, places            1.7%   11.9%    6.0%    4.5%    3.9%    3.5%   4.1% 1.7% 5.3% 4.9% 2.4% 10.9%
+  Additive sigmoid, all          28.0%   33.2%   34.1%   33.9%   35.2%   31.1%   29.5% 58.7% 30.3% 37.6% 26.8% 66.6%
+  Additive sigmoid, places       28.0%   33.2%   32.6%   32.1%   31.9%   30.8%   27.3% 59.3% 27.6% 36.6% 26.7% 64.3%
+77 s
+finished

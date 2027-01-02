@@ -1,0 +1,41 @@
+damping_percent	network	parameters	units	learning_rate	readings_after_drift	relearned	relearning_rate	relearning_steps
+2	PhyKAN	55	squared	0.003	50	only the places	0.01	30
+2	PhyKAN	55	squared	0.003	100	every parameter	0.01	100
+2	PhyKAN	55	squared	0.003	200	every parameter	0.001	600
+2	PhyKAN	55	squared	0.003	400	every parameter	0.01	600
+2	PhyKAN	109	squared	0.003	50	every parameter	0.003	100
+2	PhyKAN	109	squared	0.003	100	every parameter	0.01	100
+2	PhyKAN	109	squared	0.003	200	every parameter	0.003	600
+2	PhyKAN	109	squared	0.003	400	every parameter	0.01	600
+2	Additive sigmoid	109	squared	0.1	50	only the places	0.03	100
+2	Additive sigmoid	109	squared	0.1	100	only the places	0.1	100
+2	Additive sigmoid	109	squared	0.1	200	every parameter	0.1	600
+2	Additive sigmoid	109	squared	0.1	400	every parameter	0.03	600
+2	Standard sigmoid	105	squared	0.1	50	only the places	0.001	300
+2	Standard sigmoid	105	squared	0.1	100	only the places	0.03	100
+2	Standard sigmoid	105	squared	0.1	200	only the places	0.01	300
+2	Standard sigmoid	105	squared	0.1	400	only the places	0.03	100
+2	Standard SiLU	105	plain	0.01	50	only the places	0.1	300
+2	Standard SiLU	105	plain	0.01	100	only the places	0.1	600
+2	Standard SiLU	105	plain	0.01	200	only the places	0.1	600
+2	Standard SiLU	105	plain	0.01	400	only the places	0.1	600
+1	PhyKAN	55	squared	0.01	50	only the places	0.003	600
+1	PhyKAN	55	squared	0.01	100	every parameter	0.001	300
+1	PhyKAN	55	squared	0.01	200	every parameter	0.01	100
+1	PhyKAN	55	squared	0.01	400	every parameter	0.01	600
+1	PhyKAN	109	squared	0.01	50	only the places	0.001	300
+1	PhyKAN	109	squared	0.01	100	every parameter	0.003	300
+1	PhyKAN	109	squared	0.01	200	every parameter	0.003	600
+1	PhyKAN	109	squared	0.01	400	every parameter	0.01	600
+1	Additive sigmoid	109	squared	0.1	50	only the places	0.001	600
+1	Additive sigmoid	109	squared	0.1	100	only the places	0.03	600
+1	Additive sigmoid	109	squared	0.1	200	only the places	0.03	300
+1	Additive sigmoid	109	squared	0.1	400	every parameter	0.01	600
+1	Standard sigmoid	105	squared	0.1	50	only the places	0.001	600
+1	Standard sigmoid	105	squared	0.1	100	only the places	0.01	300
+1	Standard sigmoid	105	squared	0.1	200	only the places	0.01	300
+1	Standard sigmoid	105	squared	0.1	400	only the places	0.1	600
+1	Standard SiLU	105	plain	0.01	50	only the places	0.1	600
+1	Standard SiLU	105	plain	0.01	100	only the places	0.1	600
+1	Standard SiLU	105	plain	0.01	200	only the places	0.1	600
+1	Standard SiLU	105	plain	0.01	400	only the places	0.1	600
