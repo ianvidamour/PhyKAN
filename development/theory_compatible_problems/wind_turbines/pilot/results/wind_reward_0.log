@@ -1,0 +1,14 @@
+
+reward, noise 0, 61 parameters: pulsation left, sets 4 to 9
+  PhyKAN Q          rate 0.003  median 15.58%  sets 14.04% 12.52% 10.74% 20.17% 21.98% 17.11%  divided by the PhyKAN [1. 1. 1. 1. 1. 1.]
+  Additive sigmoid  rate 0.1    median  4.40%  sets 22.81% 3.34% 5.47% 9.60% 1.44% 1.39%  divided by the PhyKAN [1.6 0.3 0.5 0.5 0.1 0.1]
+  Standard sigmoid  rate 0.3    median 65.53%  sets 67.19% 60.12% 59.30% 65.53% 65.53% 68.33%  divided by the PhyKAN [4.8 4.8 5.5 3.2 3.  4. ]
+  Standard SiLU     rate 0.03   median 65.28%  sets 71.57% 62.70% 59.99% 67.71% 65.15% 65.41%  divided by the PhyKAN [5.1 5.  5.6 3.4 3.  3.8]
+
+reward, noise 0, 121 parameters: pulsation left, sets 4 to 9
+  PhyKAN Q          rate 0.01   median  0.80%  sets 0.52% 0.81% 0.30% 2.98% 0.84% 0.79%  divided by the PhyKAN [1. 1. 1. 1. 1. 1.]
+  Additive sigmoid  rate 0.1    median  0.83%  sets 1.03% 0.89% 1.29% 0.71% 0.77% 0.58%  divided by the PhyKAN [2.  1.1 4.3 0.2 0.9 0.7]
+  Standard sigmoid  rate 0.1    median 46.56%  sets 46.88% 47.32% 37.64% 44.52% 46.23% 49.92%  divided by the PhyKAN [ 89.8  58.3 124.3  14.9  55.1  63.4]
+  Standard SiLU     rate 0.1    median 45.27%  sets 55.01% 47.86% 45.34% 44.72% 45.20% 44.24%  divided by the PhyKAN [105.4  58.9 149.8  15.   53.8  56.2]
+150 networks, 728 s
+finished

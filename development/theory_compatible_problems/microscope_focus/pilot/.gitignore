@@ -1,0 +1,5 @@
+# The three large tables of single trials (12 MB together): kept on disk and in the data zip, never committed.
+# The tables made from them (summary.txt, adaptive.txt, tuned.txt) are in git.
+results.csv
+feedback.csv
+tuned.csv

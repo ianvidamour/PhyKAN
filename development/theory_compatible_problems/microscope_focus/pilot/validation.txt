@@ -1,0 +1,43 @@
+Unique complete scores, identical initial 12 probes for fixed vs iterative learned update, orthonormal fields, global phase symmetry, single-focus harmonic reconstruction and high-count phase stepping passed.
+1 Q0 median predicted contrast NMSE 0.130
+1 Q1 median predicted contrast NMSE 0.065
+1 Q2 median predicted contrast NMSE 0.035
+1 SiLU median predicted contrast NMSE 0.234
+1 sigmoid median predicted contrast NMSE 0.219
+1 interference median predicted contrast NMSE 0.009
+3 Q0 median predicted contrast NMSE 0.345
+3 Q1 median predicted contrast NMSE 0.265
+3 Q2 median predicted contrast NMSE 0.295
+3 SiLU median predicted contrast NMSE 0.469
+3 sigmoid median predicted contrast NMSE 0.498
+3 interference median predicted contrast NMSE 0.087
+3 spots 30 12 Q2 - gradient -0.93 [-1.46,-0.46], 2 wins
+3 spots 30 12 Q2 - interference -0.02 [-0.42,0.48], 6 wins
+3 spots 30 12 Q2 - sequential 11.13 [9.35,13.14], 12 wins
+3 spots 30 12 Q2 - DASH 6.78 [4.97,8.78], 12 wins
+3 spots 30 12 Q2 - SiLU 1.95 [1.12,2.93], 11 wins
+3 spots 30 24 Q2 - gradient -2.25 [-3.19,-1.42], 0 wins
+3 spots 30 24 Q2 - interference 0.86 [-0.19,1.89], 10 wins
+3 spots 30 24 Q2 - sequential 11.70 [9.23,14.12], 12 wins
+3 spots 30 24 Q2 - DASH 1.94 [0.48,3.32], 9 wins
+3 spots 30 24 Q2 - SiLU 4.04 [2.63,5.63], 12 wins
+3 spots 30 48 Q2 - gradient -3.42 [-4.54,-2.29], 0 wins
+3 spots 30 48 Q2 - interference 1.47 [-0.14,3.58], 9 wins
+3 spots 30 48 Q2 - sequential 19.29 [16.54,21.69], 12 wins
+3 spots 30 48 Q2 - DASH -1.18 [-4.54,1.79], 6 wins
+3 spots 30 48 Q2 - SiLU 5.10 [3.23,7.40], 12 wins
+3 spots 300 12 Q2 - gradient -0.32 [-1.08,0.46], 4 wins
+3 spots 300 12 Q2 - interference 0.48 [-0.11,1.12], 9 wins
+3 spots 300 12 Q2 - sequential 3.78 [2.11,5.60], 12 wins
+3 spots 300 12 Q2 - DASH 11.11 [9.72,12.64], 12 wins
+3 spots 300 12 Q2 - SiLU 5.37 [3.97,7.02], 12 wins
+3 spots 300 24 Q2 - gradient -0.85 [-2.00,-0.02], 4 wins
+3 spots 300 24 Q2 - interference 1.22 [-0.78,3.46], 7 wins
+3 spots 300 24 Q2 - sequential -11.66 [-14.61,-9.08], 0 wins
+3 spots 300 24 Q2 - DASH 2.57 [0.58,4.20], 10 wins
+3 spots 300 24 Q2 - SiLU 6.97 [4.52,10.04], 12 wins
+3 spots 300 48 Q2 - gradient -2.65 [-3.74,-1.57], 1 wins
+3 spots 300 48 Q2 - interference 2.16 [-0.46,5.54], 7 wins
+3 spots 300 48 Q2 - sequential -11.67 [-15.70,-8.61], 0 wins
+3 spots 300 48 Q2 - DASH -1.20 [-2.67,0.25], 3 wins
+3 spots 300 48 Q2 - SiLU 8.16 [4.29,12.84], 12 wins

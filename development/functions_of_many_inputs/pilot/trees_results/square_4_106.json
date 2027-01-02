@@ -1,0 +1,1 @@
+{"kind": "square", "inputs": 4, "member": 106, "Forest": {"validation": 0.5916753819769286, "test": 0.6336437380227007, "offered": 4, "least": 1, "numbers": 48286}, "Boosted trees": {"validation": 0.4849212713264435, "test": 0.4876016316036226, "levels": 4, "trees": 1470, "numbers": 50839}, "seconds": 13.5765860080719}

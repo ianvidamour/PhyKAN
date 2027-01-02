@@ -1,0 +1,1 @@
+{"kind": "product", "inputs": 16, "member": 105, "Forest": {"validation": 0.8842182065793592, "test": 0.9326069080155142, "offered": 5, "least": 5, "numbers": 48877}, "Boosted trees": {"validation": 0.9435973316165207, "test": 0.9874358363046264, "levels": 6, "trees": 30, "numbers": 3070}, "seconds": 26.798799991607666}

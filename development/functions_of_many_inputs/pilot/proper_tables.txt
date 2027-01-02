@@ -1,0 +1,259 @@
+
+
+======== sum, smooth        a table per input explains 97 to 101% of the variance
+
+1. error, median start
+inputs                                         4             8            16            32
+PhyKAN                                 0.0002 6      0.0002 6      0.0003 6      0.0007 6 
+PhyKAN, as in the repository           0.0002 6      0.0002 6      0.0003 6      0.0007 6 
+Additive                               0.0005 6      0.0014 6      0.0015 6      0.0013 6 
+Additive, as in the repository         0.0006 6      0.0022 6      0.0053 6      0.0128 6 
+Fixed peaks                            0.0000 6      0.0000 6      0.0000 6      0.0001 6 
+Standard                               0.0097 6      0.1522 6      0.3341 6      0.5624 6 
+
+2. share of starts within a factor 3 of the network's best start
+inputs                                         4             8            16            32
+PhyKAN                                   100% 6        100% 6        100% 6        100% 6 
+PhyKAN, as in the repository             100% 6        100% 6        100% 6        100% 6 
+Additive                                  50% 6         55% 6         85% 6        100% 6 
+Additive, as in the repository            80% 6        100% 6        100% 6        100% 6 
+Fixed peaks                              100% 6        100% 6        100% 6        100% 6 
+Standard                                  90% 6         70% 6        100% 6        100% 6 
+
+3. error of the start with the lowest validation error
+inputs                                         4             8            16            32
+PhyKAN                                 0.0001 6      0.0001 6      0.0003 6      0.0007 6 
+PhyKAN, as in the repository           0.0001 6      0.0001 6      0.0003 6      0.0007 6 
+Additive                               0.0001 6      0.0003 6      0.0007 6      0.0008 6 
+Additive, as in the repository         0.0005 6      0.0015 6      0.0045 6      0.0103 6 
+Fixed peaks                            0.0000 6      0.0000 6      0.0000 6      0.0001 6 
+Standard                               0.0071 6      0.0629 6      0.2937 6      0.5352 6 
+
+4. PhyKAN's error over the other's (geometric mean), and functions where the PhyKAN is better
+inputs                                         4             8            16            32
+against Additive                      0.24 5/6     0.15 6/6     0.24 6/6     0.61 6/6 
+against Additive, as in the repository    0.23 6/6     0.07 6/6     0.07 6/6     0.06 6/6 
+against Fixed peaks                   3.71 0/6     3.90 0/6     7.63 0/6    10.60 0/6 
+against Standard                      0.02 6/6     0.00 6/6     0.00 6/6     0.00 6/6 
+
+
+======== sum, less smooth        a table per input explains 98 to 101% of the variance
+
+1. error, median start
+inputs                                         4             8            16            32
+PhyKAN                                 0.0040 6      0.0054 6      0.0065 6      0.0089 6 
+PhyKAN, as in the repository           0.0054 6      0.0056 6      0.0065 6      0.0091 6 
+Additive                               0.0053 6      0.0073 6      0.0091 6      0.0093 6 
+Additive, as in the repository         0.0121 6      0.0167 6      0.0268 6      0.0387 6 
+Fixed peaks                            0.0020 6      0.0021 6      0.0021 6      0.0023 6 
+Standard                               0.0394 6      0.1504 6      0.3750 6      0.5980 6 
+
+2. share of starts within a factor 3 of the network's best start
+inputs                                         4             8            16            32
+PhyKAN                                   100% 6        100% 6        100% 6        100% 6 
+PhyKAN, as in the repository             100% 6        100% 6        100% 6        100% 6 
+Additive                                 100% 6        100% 6        100% 6        100% 6 
+Additive, as in the repository           100% 6        100% 6        100% 6        100% 6 
+Fixed peaks                              100% 6        100% 6        100% 6        100% 6 
+Standard                                  95% 6         95% 6        100% 6        100% 6 
+
+3. error of the start with the lowest validation error
+inputs                                         4             8            16            32
+PhyKAN                                 0.0029 6      0.0047 6      0.0058 6      0.0080 6 
+PhyKAN, as in the repository           0.0041 6      0.0051 6      0.0058 6      0.0084 6 
+Additive                               0.0040 6      0.0055 6      0.0071 6      0.0084 6 
+Additive, as in the repository         0.0097 6      0.0128 6      0.0253 6      0.0355 6 
+Fixed peaks                            0.0020 6      0.0020 6      0.0021 6      0.0022 6 
+Standard                               0.0286 6      0.0960 6      0.3440 6      0.5825 6 
+
+4. PhyKAN's error over the other's (geometric mean), and functions where the PhyKAN is better
+inputs                                         4             8            16            32
+against Additive                      0.76 4/6     0.72 6/6     0.71 6/6     0.94 5/6 
+against Additive, as in the repository    0.36 6/6     0.31 6/6     0.24 6/6     0.22 6/6 
+against Fixed peaks                   1.98 0/6     2.54 0/6     2.96 0/6     3.90 0/6 
+against Standard                      0.11 6/6     0.03 6/6     0.02 6/6     0.01 6/6 
+
+
+======== sum, not smooth        a table per input explains 93 to 96% of the variance
+
+1. error, median start
+inputs                                         4             8            16            32
+PhyKAN                                 0.1311 6      0.1313 6      0.1384 6      0.1495 6 
+PhyKAN, as in the repository           0.1305 6      0.1344 6      0.1420 6      0.1631 6 
+Additive                               0.1447 6      0.1547 6      0.1667 6      0.1764 6 
+Additive, as in the repository         0.1681 6      0.2005 6      0.2279 6      0.2869 6 
+Fixed peaks                            0.1183 6      0.1199 6      0.1207 6      0.1196 6 
+Standard                               0.3525 6      0.4981 6      0.6612 6      0.7940 6 
+
+2. share of starts within a factor 3 of the network's best start
+inputs                                         4             8            16            32
+PhyKAN                                   100% 6        100% 6        100% 6        100% 6 
+PhyKAN, as in the repository             100% 6        100% 6        100% 6        100% 6 
+Additive                                 100% 6        100% 6        100% 6        100% 6 
+Additive, as in the repository           100% 6        100% 6        100% 6        100% 6 
+Fixed peaks                              100% 6        100% 6        100% 6        100% 6 
+Standard                                 100% 6        100% 6        100% 6        100% 6 
+
+3. error of the start with the lowest validation error
+inputs                                         4             8            16            32
+PhyKAN                                 0.1205 6      0.1230 6      0.1327 6      0.1430 6 
+PhyKAN, as in the repository           0.1218 6      0.1274 6      0.1387 6      0.1577 6 
+Additive                               0.1335 6      0.1472 6      0.1553 6      0.1682 6 
+Additive, as in the repository         0.1540 6      0.1865 6      0.2170 6      0.2778 6 
+Fixed peaks                            0.1180 6      0.1200 6      0.1205 6      0.1196 6 
+Standard                               0.2764 6      0.3984 6      0.6520 6      0.7924 6 
+
+4. PhyKAN's error over the other's (geometric mean), and functions where the PhyKAN is better
+inputs                                         4             8            16            32
+against Additive                      0.87 6/6     0.84 6/6     0.83 6/6     0.84 6/6 
+against Additive, as in the repository    0.76 6/6     0.63 6/6     0.60 6/6     0.52 6/6 
+against Fixed peaks                   1.08 3/6     1.09 0/6     1.14 0/6     1.25 0/6 
+against Standard                      0.38 6/6     0.27 6/6     0.21 6/6     0.19 6/6 
+
+
+======== square        a table per input explains 1 to 8% of the variance
+
+1. error, median start
+inputs                                         4             8            16            32
+PhyKAN                                 0.1518 6      0.2792 6      0.5606 6      0.0042 6 
+PhyKAN, as in the repository           0.0020 6      0.0027 6      0.0043 6      0.0034 6 
+Additive                               0.0991 6      0.0040 6      0.0042 6      0.0038 6 
+Additive, as in the repository         0.0040 6      0.0040 6      0.0041 6      0.0031 6 
+Fixed peaks                            0.0010 6      0.5105 6      0.5238 6      1.2217 6 
+Standard                               0.4814 6      0.8631 6      0.9629 6      0.9544 6 
+
+2. share of starts within a factor 3 of the network's best start
+inputs                                         4             8            16            32
+PhyKAN                                    30% 6         40% 6         45% 6         55% 6 
+PhyKAN, as in the repository              45% 6         65% 6         70% 6         70% 6 
+Additive                                  25% 6         80% 6        100% 6        100% 6 
+Additive, as in the repository            65% 6         80% 6         95% 6        100% 6 
+Fixed peaks                               70% 6         50% 6         65% 6         30% 6 
+Standard                                 100% 6        100% 6        100% 6        100% 6 
+
+3. error of the start with the lowest validation error
+inputs                                         4             8            16            32
+PhyKAN                                 0.0004 6      0.0009 6      0.0012 6      0.0020 6 
+PhyKAN, as in the repository           0.0007 6      0.0008 6      0.0021 6      0.0020 6 
+Additive                               0.0012 6      0.0017 6      0.0025 6      0.0024 6 
+Additive, as in the repository         0.0017 6      0.0018 6      0.0025 6      0.0022 6 
+Fixed peaks                            0.0007 6      0.0009 6      0.0019 6      0.0042 6 
+Standard                               0.2737 6      0.7191 6      0.9433 6      0.9572 6 
+
+4. PhyKAN's error over the other's (geometric mean), and functions where the PhyKAN is better
+inputs                                         4             8            16            32
+against Additive                      0.86 3/6     9.68 2/6    10.84 3/6     3.86 4/6 
+against Additive, as in the repository    6.78 1/6    13.06 1/6    11.14 3/6     4.38 3/6 
+against Fixed peaks                  16.06 1/6     2.54 3/6     1.65 2/6     0.03 5/6 
+against Standard                      0.09 4/6     0.10 5/6     0.10 4/6     0.02 6/6 
+
+
+======== wave        a table per input explains 1 to 3% of the variance
+
+1. error, median start
+inputs                                         4             8            16            32
+PhyKAN                                 0.3726 6      0.0093 6      0.0077 6      0.0080 6 
+PhyKAN, as in the repository           0.5216 6      0.0719 6      0.0080 6      0.0084 6 
+Additive                               0.2763 6      0.0489 6      0.0288 6      0.0353 6 
+Additive, as in the repository         0.1384 6      0.1157 6      0.0853 6      0.0812 6 
+Fixed peaks                            1.0824 6      1.0138 6      1.0220 6      1.0115 6 
+Standard                               0.9976 6      1.0046 6      1.0116 6      1.0007 6 
+
+2. share of starts within a factor 3 of the network's best start
+inputs                                         4             8            16            32
+PhyKAN                                    35% 6         60% 6         75% 6         75% 6 
+PhyKAN, as in the repository              75% 6         65% 6         90% 6         85% 6 
+Additive                                  55% 6         45% 6         40% 6         10% 6 
+Additive, as in the repository            75% 6         60% 6         65% 6         50% 6 
+Fixed peaks                               40% 6        100% 6        100% 6        100% 6 
+Standard                                 100% 6        100% 6        100% 6        100% 6 
+
+3. error of the start with the lowest validation error
+inputs                                         4             8            16            32
+PhyKAN                                 0.0052 6      0.0067 6      0.0044 6      0.0046 6 
+PhyKAN, as in the repository           0.0945 6      0.0093 6      0.0056 6      0.0049 6 
+Additive                               0.0428 6      0.0102 6      0.0075 6      0.0103 6 
+Additive, as in the repository         0.0649 6      0.0559 6      0.0547 6      0.0505 6 
+Fixed peaks                            0.3340 6      0.8686 6      1.0180 6      1.0054 6 
+Standard                               0.9905 6      1.0041 6      1.0077 6      1.0003 6 
+
+4. PhyKAN's error over the other's (geometric mean), and functions where the PhyKAN is better
+inputs                                         4             8            16            32
+against Additive                      0.58 4/6     0.47 4/6     1.20 4/6     0.37 6/6 
+against Additive, as in the repository    0.69 3/6     0.13 5/6     0.26 5/6     0.20 4/6 
+against Fixed peaks                   0.12 6/6     0.03 6/6     0.03 5/6     0.03 5/6 
+against Standard                      0.12 6/6     0.03 6/6     0.03 5/6     0.04 4/6 
+
+
+======== product        a table per input explains 0 to 1% of the variance
+
+1. error, median start
+inputs                                         4             8            16            32
+PhyKAN                                 0.0025 6      0.0089 6      0.1628 6      0.0091 6 
+PhyKAN, as in the repository           0.0059 6      0.3328 6      0.5305 6      0.0050 6 
+Additive                               0.1504 6      0.2390 6      0.5766 6      0.5930 6 
+Additive, as in the repository         0.1504 6      0.4929 6      0.5693 6      0.5736 6 
+Fixed peaks                            0.4557 6      0.7264 6      0.8214 6      1.0479 6 
+Standard                               0.1395 6      0.7235 6      0.9464 6      0.9893 6 
+
+2. share of starts within a factor 3 of the network's best start
+inputs                                         4             8            16            32
+PhyKAN                                    50% 6         45% 6         50% 6         50% 6 
+PhyKAN, as in the repository              55% 6         40% 6         30% 6         65% 6 
+Additive                                  65% 6         45% 6         40% 6         25% 6 
+Additive, as in the repository            65% 6         35% 6         30% 6         15% 6 
+Fixed peaks                               20% 6         15% 6         75% 6        100% 6 
+Standard                                  80% 6        100% 6        100% 6        100% 6 
+
+3. error of the start with the lowest validation error
+inputs                                         4             8            16            32
+PhyKAN                                 0.0006 6      0.0015 6      0.0032 6      0.0016 6 
+PhyKAN, as in the repository           0.0015 6      0.0018 6      0.0036 6      0.0018 6 
+Additive                               0.0146 6      0.0063 6      0.0094 6      0.0068 6 
+Additive, as in the repository         0.0146 6      0.0192 6      0.0268 6      0.0198 6 
+Fixed peaks                            0.0025 6      0.0176 6      0.3297 6      1.0063 6 
+Standard                               0.0860 6      0.5319 6      0.9468 6      0.9859 6 
+
+4. PhyKAN's error over the other's (geometric mean), and functions where the PhyKAN is better
+inputs                                         4             8            16            32
+against Additive                      0.11 5/6     0.12 4/6     0.27 5/6     0.03 5/6 
+against Additive, as in the repository    0.11 5/6     0.04 6/6     0.09 4/6     0.03 5/6 
+against Fixed peaks                   0.03 6/6     0.03 6/6     0.06 6/6     0.02 6/6 
+against Standard                      0.07 4/6     0.03 6/6     0.05 6/6     0.02 6/6 
+
+
+======== two stages        a table per input explains 1 to 14% of the variance
+
+1. error, median start
+inputs                                         4             8            16            32
+PhyKAN                                 0.5862 6      0.4940 6      0.4880 6      0.6545 6 
+PhyKAN, as in the repository           0.5726 6      0.4940 6      0.4111 6      0.6545 6 
+Additive                               0.4000 6      0.0231 6      0.0329 6      0.1278 6 
+Additive, as in the repository         0.5103 6      0.0231 6      0.0329 6      0.1278 6 
+Fixed peaks                            1.0092 6      0.9932 6      1.0565 6      1.2001 6 
+Standard                               0.6684 6      0.8846 6      1.0293 6      1.1925 6 
+
+2. share of starts within a factor 3 of the network's best start
+inputs                                         4             8            16            32
+PhyKAN                                    15% 6         30% 6         30% 6         40% 6 
+PhyKAN, as in the repository              20% 6         30% 6         30% 6         40% 6 
+Additive                                  25% 6         65% 6         70% 6         45% 6 
+Additive, as in the repository            15% 6         65% 6         70% 6         45% 6 
+Fixed peaks                              100% 6        100% 6        100% 6        100% 6 
+Standard                                 100% 6        100% 6        100% 6        100% 6 
+
+3. error of the start with the lowest validation error
+inputs                                         4             8            16            32
+PhyKAN                                 0.0965 6      0.0640 6      0.0770 6      0.1455 6 
+PhyKAN, as in the repository           0.0640 6      0.0640 6      0.0770 6      0.1455 6 
+Additive                               0.0538 6      0.0114 6      0.0187 6      0.0433 6 
+Additive, as in the repository         0.0343 6      0.0114 6      0.0187 6      0.0433 6 
+Fixed peaks                            0.9602 6      0.9893 6      1.0536 6      1.1989 6 
+Standard                               0.5414 6      0.8473 6      1.0295 6      1.1910 6 
+
+4. PhyKAN's error over the other's (geometric mean), and functions where the PhyKAN is better
+inputs                                         4             8            16            32
+against Additive                      1.70 1/6    13.46 0/6    10.46 0/6     3.83 0/6 
+against Additive, as in the repository    1.43 1/6    13.46 0/6    10.46 0/6     3.83 0/6 
+against Fixed peaks                   0.61 6/6     0.47 6/6     0.42 6/6     0.49 6/6 
+against Standard                      0.86 4/6     0.53 6/6     0.43 6/6     0.50 6/6 

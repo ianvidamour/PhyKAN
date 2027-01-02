@@ -1,0 +1,1 @@
+{"kind": "two stages", "inputs": 32, "member": 104, "Forest": {"validation": 0.9622483310251012, "test": 1.175009246360406, "offered": 10, "least": 5, "numbers": 98344}, "Boosted trees": {"validation": 0.9360408525001074, "test": 1.139797714998868, "levels": 1, "trees": 1, "numbers": 5}, "seconds": 112.85713291168213}

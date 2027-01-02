@@ -1,0 +1,46 @@
+alpha	category	architecture	parameters	budget	members	validation_error	p_holm_against_best	kept	members_best_rate_at_edge
+4	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	500	60	0.004376	1.00000	yes	0
+4	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	500	60	0.0194	0.00002		0
+4	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	500	60	0.02131	0.00002		0
+4	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	1000	60	0.002222	1.00000	yes	0
+4	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	1000	60	0.01322	0.00002		0
+4	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	1000	60	0.01479	0.00002		0
+4	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	2000	60	0.001396	1.00000	yes	0
+4	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	2000	60	0.007918	0.00002		0
+4	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	2000	60	0.009278	0.00002		0
+4	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	5000	60	0.0009973	1.00000	yes	0
+4	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	5000	60	0.003911	0.00002		0
+4	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	5000	60	0.004997	0.00002		0
+4	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	10000	60	0.0006658	1.00000	yes	0
+4	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	10000	60	0.002484	0.00002		0
+4	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	10000	60	0.003085	0.00002		0
+2	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	500	60	0.01732	1.00000	yes	0
+2	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	500	60	0.03655	0.00002		0
+2	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	500	60	0.03685	0.00002		0
+2	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	1000	60	0.01272	1.00000	yes	0
+2	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	1000	60	0.02659	0.00002		0
+2	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	1000	60	0.02684	0.00002		0
+2	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	2000	60	0.0105	1.00000	yes	0
+2	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	2000	60	0.02038	0.00002		0
+2	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	2000	60	0.02042	0.00002		0
+2	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	5000	60	0.008951	1.00000	yes	0
+2	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	5000	60	0.01639	0.00002		0
+2	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	5000	60	0.01677	0.00002		0
+2	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	10000	60	0.008082	1.00000	yes	0
+2	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	10000	60	0.01513	0.00002		0
+2	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	10000	60	0.01543	0.00002		0
+1	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	500	60	0.2073	1.00000	yes	0
+1	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	500	60	0.2289	0.00002		0
+1	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	500	60	0.2324	0.00002		0
+1	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	1000	60	0.1906	1.00000	yes	0
+1	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	1000	60	0.2149	0.00002		0
+1	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	1000	60	0.2149	0.00002		0
+1	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	2000	60	0.1799	1.00000	yes	0
+1	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	2000	60	0.204	0.00002		0
+1	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	2000	60	0.2047	0.00002		0
+1	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	5000	60	0.1673	1.00000	yes	0
+1	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	5000	60	0.1976	0.00002		0
+1	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	5000	60	0.1982	0.00002		0
+1	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	61	10000	60	0.1606	1.00000	yes	0
+1	PhyKAN, memristor, 2 hidden layers	memristor_5d_1-1_c3-2-3_gain30_bias	61	10000	60	0.1947	0.00002		0
+1	PhyKAN, memristor, 1 hidden layer	memristor_5d_1_c3-5_gain30_bias	61	10000	60	0.1955	0.00002		0

@@ -1,0 +1,4 @@
+alpha	category	architecture	validation_error	role	kept_at
+4	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	0.0006658	winner	500,1000,2000,5000,10000
+2	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	0.008082	winner	500,1000,2000,5000,10000
+1	PhyKAN, memristor	memristor_5d_0_c4_gain30_bias	0.1606	winner	500,1000,2000,5000,10000

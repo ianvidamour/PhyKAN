@@ -1,0 +1,1 @@
+{"kind": "wave", "inputs": 16, "member": 105, "Forest": {"validation": 1.0055245534911015, "test": 1.0262279730915154, "offered": 5, "least": 1, "numbers": 194299}, "Boosted trees": {"validation": 0.9875197950051496, "test": 1.0174455969879261, "levels": 1, "trees": 28, "numbers": 113}, "seconds": 23.21725606918335}

@@ -1,0 +1,12 @@
+sum    stretch 3   100 readings   line  24.46   polynomial  23.09   table  0.398   one at a time  2.418       7 s
+energy stretch 3   100 readings   line  25.60   polynomial  28.63   table  2.482   one at a time 15.599       6 s
+sum    stretch 3   200 readings   line  23.63   polynomial  13.18   table  0.034   one at a time  0.208       9 s
+energy stretch 3   200 readings   line  23.52   polynomial  11.67   table  0.882   one at a time  7.651       9 s
+sum    stretch 3   400 readings   line  21.14   polynomial   2.91   table  0.012   one at a time  0.104      13 s
+energy stretch 3   400 readings   line  22.84   polynomial   5.08   table  0.512   one at a time 16.430      12 s
+sum    stretch 3   800 readings   line  21.33   polynomial   2.26   table  0.006   one at a time  0.057      31 s
+energy stretch 3   800 readings   line  23.08   polynomial   3.49   table  0.486   one at a time 10.971      26 s
+sum    stretch 3  1600 readings   line  20.42   polynomial   0.31   table  0.003   one at a time  0.238      52 s
+energy stretch 3  1600 readings   line  22.33   polynomial   0.49   table  0.422   one at a time 13.628      51 s
+sum    stretch 3  5880 readings   line  20.01   polynomial   0.09   table  0.001   one at a time  0.100     264 s
+energy stretch 3  5880 readings   line  22.17   polynomial   0.15   table  0.394   one at a time 11.091     302 s

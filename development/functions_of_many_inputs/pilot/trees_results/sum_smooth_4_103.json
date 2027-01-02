@@ -1,0 +1,1 @@
+{"kind": "sum, smooth", "inputs": 4, "member": 103, "Forest": {"validation": 0.18713787850538321, "test": 0.1802655272857545, "offered": 4, "least": 1, "numbers": 48259}, "Boosted trees": {"validation": 0.01557010502142458, "test": 0.015507402368268268, "levels": 1, "trees": 2000, "numbers": 8001}, "seconds": 13.033271074295044}

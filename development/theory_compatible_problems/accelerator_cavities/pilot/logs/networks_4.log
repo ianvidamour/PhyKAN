@@ -1,0 +1,33 @@
+energy stretch 1   200 readings  PhyKAN, plain sum             193 numbers   best start    0.568%   median    0.611%   usual start                           2.2 min
+energy stretch 1   200 readings  Additive, plain sum           193 numbers   best start    0.517%   median    0.507%   usual start                           3.5 min
+energy stretch 1   200 readings  Fixed peaks, plain sum        193 numbers   best start    1.800%   median    1.993%   usual start                           3.8 min
+energy stretch 1   200 readings  Formula                        65 numbers   best start    0.366%   median    0.383%   two emitters a cavity                 4.4 min
+energy stretch 1   200 readings  PhyKAN, 2 hidden sums         319 numbers   best start    0.702%   median    1.399%   usual start, narrow node             14.3 min
+energy stretch 1   200 readings  Additive, 2 hidden sums       319 numbers   best start    0.395%   median    0.548%   usual start, narrow node             21.7 min
+energy stretch 1   200 readings  Fixed peaks, 2 hidden sums    319 numbers   best start    4.005%   median    5.597%   common start, narrow node            23.6 min
+energy stretch 1   200 readings  Standard, 193                 199 numbers   best start    1.592%   median    2.125%   sigmoid, 1 layer, sums standardised   26.2 min
+energy stretch 1   200 readings  Standard, 319                 325 numbers   best start    1.834%   median    2.008%   silu, 1 layer                        29.2 min
+energy stretch 1   200 readings  Published                   10451 numbers   best start    2.311%   median    2.314%   as published                         35.2 min
+energy stretch 1   200 readings  Published, no dropout       10451 numbers   best start    2.420%   median    2.509%   no dropout                           38.1 min
+sum    stretch 2   800 readings  PhyKAN, plain sum             193 numbers   best start    0.022%   median    0.028%   common start                          6.6 min
+sum    stretch 2   800 readings  Additive, plain sum           193 numbers   best start    0.016%   median    0.024%   common start                         10.6 min
+sum    stretch 2   800 readings  Fixed peaks, plain sum        193 numbers   best start    0.082%   median    0.084%   usual start                          10.9 min
+sum    stretch 2   800 readings  Formula                        65 numbers   best start    0.004%   median    0.004%   two emitters a cavity                13.3 min
+sum    stretch 2   800 readings  Standard, 193                 198 numbers   best start    0.102%   median    0.120%   sigmoid, 2 layers, sums standardised   28.0 min
+sum    stretch 2   800 readings  Published                   10451 numbers   best start    1.378%   median    1.371%   as published                         40.6 min
+sum    stretch 2   800 readings  Published, no dropout       10451 numbers   best start    0.648%   median    0.642%   no dropout                           42.4 min
+energy stretch 3   800 readings  PhyKAN, plain sum             193 numbers   best start    0.478%   median    0.478%   usual start                           2.9 min
+energy stretch 3   800 readings  Additive, plain sum           193 numbers   best start    0.490%   median    0.502%   common start                          4.8 min
+energy stretch 3   800 readings  Fixed peaks, plain sum        193 numbers   best start    0.635%   median    0.629%   usual start                           5.1 min
+energy stretch 3   800 readings  Formula                        65 numbers   best start    0.427%   median    0.424%   two emitters a cavity                 5.9 min
+energy stretch 3   800 readings  PhyKAN, 2 hidden sums         319 numbers   best start    0.119%   median    0.119%   usual start, narrow node            805.3 min
+energy stretch 3   800 readings  Additive, 2 hidden sums       319 numbers   best start    0.100%   median    0.111%   usual start, narrow node           1077.6 min
+energy stretch 3   800 readings  Fixed peaks, 2 hidden sums    319 numbers   best start    3.451%   median    4.098%   usual start, narrow node           1137.6 min
+energy stretch 3   800 readings  Standard, 193                 198 numbers   best start    0.086%   median    0.167%   sigmoid, 2 layers, sums standardised 1160.9 min
+energy stretch 3   800 readings  Standard, 319                 324 numbers   best start    0.078%   median    0.105%   sigmoid, 2 layers, sums standardised 1167.6 min
+energy stretch 3   800 readings  Published                   10451 numbers   best start    1.885%   median    1.844%   as published                       1173.6 min
+energy stretch 3   800 readings  Published, no dropout       10451 numbers   best start    1.078%   median    1.086%   no dropout                         1176.7 min
+energy stretch 1  5880 readings  PhyKAN, plain sum             193 numbers   best start    0.316%   median    0.318%   common start                         30.7 min
+energy stretch 1  5880 readings  Additive, plain sum           193 numbers   best start    0.307%   median    0.309%   common start                         47.8 min
+energy stretch 1  5880 readings  Fixed peaks, plain sum        193 numbers   best start    0.337%   median    0.338%   usual start                          48.7 min
+energy stretch 1  5880 readings  Formula                        65 numbers   best start    0.298%   median    0.297%   two emitters a cavity                54.4 min
