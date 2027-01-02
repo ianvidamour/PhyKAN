@@ -13,9 +13,10 @@ for checks. Part of the code in this repository is Codex's.
 code into the shared code of this repository. Claude wrote the rest of the code, including a fast C++ trainer checked
 against PyTorch. It rewrote the regression study from the beginning. It also wrote the study of the vibration of
 rotating machines (`motors/`) and the method that moves trained PhyKANs onto the FPAA, so far tested only on a
-simulated board (`hardware_transfer/`). It also set up the seeds and the statistical tests, ran all the simulations,
-and drafted the analyses, figures and reports. Claude also analysed results, and debugged why a PhyKAN without a
-hidden layer did not train on CartPole.
+simulated board (`hardware_transfer/`). It also wrote the study of fans that find and follow moving resonances
+(`fans/`, a pilot so far). It also set up the seeds and the statistical tests, ran all the simulations, and drafted
+the analyses, figures and reports. Claude also analysed results, and debugged why a PhyKAN without a hidden layer did
+not train on CartPole.
 
 The shared code is in `common/`. Each experiment has its own folder, which holds its code, its results and its report.
 
@@ -136,6 +137,20 @@ PhyKAN_normalisation/
 │   └── obsolete/                on disk only: the earlier study, its code in commit 299d832c
 ├── motors/                      experiment: cancelling the vibration of rotating machines; its own README.md
 ├── hardware_transfer/           moving trained PhyKANs onto the FPAA (simulated board); its own README.md
+├── fans/                        experiment: fans that find moving resonances and follow them; a pilot so far, the
+│                                full study written and not yet run; its own README.md
+├── robot_arm/                   experiment: where the tool of a six-axis arm is, learned from noisy measurements; a
+│                                pilot so far, the full study written and not yet run; its own README.md
+├── development/                 work that is not yet a result; every folder has its own README.md
+│   ├── theory/                  draft statements and proofs awaiting review, including the scaling argument
+│   │                            and the mathematics of recalibration
+│   ├── theory_compatible_problems/   three further examples of the theory, each a pilot: wind turbines,
+│   │                            accelerator cavities, microscope focus
+│   ├── functions_of_many_inputs/    a pilot: the question of the Fourier study with 4 to 32 inputs, and on
+│   │                            functions with hidden sums
+│   ├── memristor/               memristor PhyKANs: the model of the unit, the network study, the design on a
+│   │                            measured device and a proposal for calibration; nothing in it is a result yet
+│   └── recalibration/           a proposal: bringing a chip back to the trained network; nothing simulated
 └── zips/                        the trained networks as zip files (not in git), with their checksums and the script
                                  that makes them; its own README.md
 ```
