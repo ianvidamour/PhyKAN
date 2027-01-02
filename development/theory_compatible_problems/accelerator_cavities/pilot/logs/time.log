@@ -1,8 +1,0 @@
-  200 readings  PhyKAN, plain sum      one tuning   31.3 s   rates [0.001, 0.003, 0.01, 0.03, 0.1]   best 0.01   validation 0.122%
-  200 readings  Formula                one tuning   17.7 s   rates [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0]   best 1.0   validation 0.119%
-  200 readings  Standard, 193          one tuning    5.2 s   rates [0.001, 0.003, 0.01, 0.03, 0.1]   best 0.03   validation 4.130%
-  200 readings  Published              all of it   419.2 s   rate 0.03   test 5.407%
-  800 readings  PhyKAN, plain sum      one tuning  209.7 s   rates [0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1]   best 0.001   validation 0.122%
-  800 readings  Formula                one tuning   60.8 s   rates [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0]   best 0.3   validation 0.091%
-  800 readings  Standard, 193          one tuning   16.0 s   rates [0.001, 0.003, 0.01, 0.03, 0.1]   best 0.01   validation 0.460%
-  800 readings  Published              all of it   446.6 s   rate 0.003   test 0.747%

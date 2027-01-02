@@ -1,7 +1,5 @@
 # Calibration: the trained curves on devices that differ from the plan
 
-> Draft of 2 January 2027. The wording is not yet approved.
-
 **Aim.** To make a memristor network draw its trained curves on a chip whose devices differ from the plan, with the parts the chip already has and with no more writes than a memristor chip needs anyway.
 
 **Where it stands.** A proposal. One calculation on ideal cells stands behind the table below (`writing_in_order.py`: seconds, nothing trained). Nothing has been simulated with the measured device. What is to be run for that is listed step by step under "What is to be run"; none of it is started.

@@ -1,7 +1,5 @@
 # Memristor PhyKANs on smooth, less smooth and not smooth functions
 
-> The parts "Where it stands", "Results" and "Running it" are a draft of 2 January 2027; their wording is not yet approved.
-
 **Where it stands.** Run complete, four tables stored, no figure. The unit here is stricter than the unit of the submitted paper: two fixed resistors and one state, where the paper's code lets training move five settings (`../model/MODEL.md`, point 5). So these are the results of the strict unit. They wait for the circuit's author to say which unit can be built.
 
 **Question.** Does the advantage of the PhyKAN on smooth functions remain when each filter is replaced by a memristor circuit?

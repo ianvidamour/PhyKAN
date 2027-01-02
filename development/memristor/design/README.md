@@ -1,7 +1,5 @@
 # Memristor cells on the edges of a network
 
-> Draft of 2 January 2027. The wording is not yet approved.
-
 **Aim.** To find what a network with a curve on every edge costs when memristors draw the curves, against a standard
 network built from the same memristors, and to give the design of the cell that draws them.
 

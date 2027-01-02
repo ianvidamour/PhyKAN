@@ -119,7 +119,7 @@ PhyKAN_normalisation/
 │   ├── smoothness/, choose.py, compare.py    the code
 │   ├── figures/                 one folder per figure: its script, its geometry (figure.toml) and its outputs
 │   │                            (outputs/); the main figure also has its data tables (extracted_data/)
-│   ├── results/                 choose/ and measure/ (every training run, .npz, not in git), logs/
+│   ├── results/                 choose/ and measure/ (every training run, .npz, not in git)
 │   ├── reparametrization/       the original, restricted and full Q filters compared, on 20 of the 60 functions so far;
 │   │                            its own README.md, figures/ and results/
 │   └── obsolete/                on disk only: the earlier Fourier work

@@ -1,7 +1,5 @@
 # Memristors
 
-> Draft of 2 January 2027. The wording is not yet approved.
-
 **Aim.** All the work on memristor PhyKANs in one place, so that the model, the mathematics and the design can be checked before anything is built on them or enters the paper.
 
 **Where it stands.** Nothing in this folder is a result of the paper yet. The model of the unit has been checked against the paper's text, the paper's published code and the paper's printed curves: the code is right and one equation printed in the Methods is wrong. The exact solution of the unit takes the place of the paper's trained copy of the circuit (`model/METHOD.md`). Three questions are open, and only the circuit's author can close them (`model/MODEL.md`). No run is in progress and none is proposed here.
@@ -30,7 +28,7 @@
 Outside the repository, only read from here:
 
 - the paper's own memristor code: branch `main` of the paper's published repository, folder `MemKAN/`. Its circuit script is the source of the equations; its trained copy of the circuit is stored here as plain numbers (`model/trained_copy.npz`).
-- the pilot on grids and energy: `~/Code/PhyKAN_experiments/pilot_studies/memristor_grid_and_energy/`.
+- the pilot on grids and energy, kept with the working notes.
 
 ## Why three studies and one model
 

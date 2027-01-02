@@ -1,4 +1,4 @@
-"""Several wind turbines on one grid connection: form and shape only, no training (PhyKAN_notes/RotatingMachines/OTHER_PROBLEMS.md).
+"""Several wind turbines on one grid connection: form and shape only, no training.
 Dolan and Lehn, IEEE Trans. Energy Conversion 21(3):717, 2006: equations 28, 30 and 39, with their turbine."""
 import numpy as np
 R, H, ALPHA, A, X = 20, 40, 0.3, 0.85, 2.9

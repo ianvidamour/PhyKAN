@@ -2,7 +2,7 @@
 
 Which network learns best, with about the same number of parameters (61 to 65), when the function to learn is smooth, less smooth or not smooth?
 
-The PhyKANs use the values of the paper (arXiv:2606.23742, section 4.2), shared by the whole repository in `common/phykan.py`: an input x is sent as the frequency 10^(3.65 + 1.5 x), the filter corners are 10^(3.65 + 1.9 σ), and the gains of the filters before a hidden node are limited to ±1.5. The filters into the output may reach ±30 (our own choice). Until 27 December 2026 this study used the values of Ian's later Fourier scripts (10^(3.65 + 1.9 x), gains ±1); the PhyKANs were then run again with the paper's values.
+The PhyKANs use the values of the paper (arXiv:2606.23742, section 4.2), shared by the whole repository in `common/phykan.py`: an input x is sent as the frequency 10^(3.65 + 1.5 x), the filter corners are 10^(3.65 + 1.9 σ), and the gains of the filters before a hidden node are limited to ±1.5. The filters into the output may reach ±30 (our own choice).
 
 ![The two stages](figures/figure_process/outputs/process.png)
 
@@ -145,4 +145,4 @@ study uses it.
 | `figures/figure_smoothness/extracted_data/errors.tsv`, `tests.tsv` | Every value of panels e and f, g, h; every test |
 | `figures/figure_smoothness/extracted_data/functions.tsv` | Panels b to d: function 1 of each family |
 
-`results/` has every training run: 459 files for stage one (`results/choose/`) and 123 for stage two (`results/measure/`). The figure and the tests use 63 of them, for the 21 kept networks of the three families; the other 60 are networks kept in earlier versions of the study. `results/logs/` has the output of the runs. With these files, `choose.py` and `compare.py` run without any training.
+`results/` has every training run: 459 files for stage one (`results/choose/`) and 123 for stage two (`results/measure/`). The figure and the tests use 63 of them, for the 21 kept networks of the three families; the other 60 are networks kept in earlier versions of the study. With these files, `choose.py` and `compare.py` run without any training.

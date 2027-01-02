@@ -258,10 +258,10 @@ References [R..] are at the end of [PROOFS.md](PROOFS.md).
 
 | Left out | Why | Where it is |
 |---|---|---|
-| The mathematics of filters that act in time | a different approach, kept apart from this one | `~/Code/PhyKAN_experiments/time_filters/` |
+| The mathematics of filters that act in time | a different approach, kept apart from this one | working notes |
 | The memristor identity | provisional; exact only for a device that conducts one way | `development/memristor/` |
 | How often a real chip needs recalibration and what it costs | depends on measured drift, noise, available controls and task tolerance | [proposal and working maths](../recalibration/) |
-| Networks written out with explicit filter settings (the 7 to 8.5% quoted in Theorem 7 comes from one) | calculated examples that such settings exist, not trained networks | `~/Code/PhyKAN_notes/MatchedComparisons/` |
+| Networks written out with explicit filter settings (the 7 to 8.5% quoted in Theorem 7 comes from one) | calculated examples that such settings exist, not trained networks | working notes |
 
 ## The files
 

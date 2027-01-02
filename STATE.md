@@ -36,8 +36,7 @@ This record starts nothing.
 | `development/theory/` | not covered here | - | - |
 | `common/`, `zips/` | not studies | - | - |
 
-Outside the repository, the pilot on memristor grids and energy
-(`~/Code/PhyKAN_experiments/pilot_studies/memristor_grid_and_energy/`) needs the full protocol before it is used.
+Outside the repository, the pilot on memristor grids and energy needs the full protocol before it is used.
 
 ## CartPole: what is not stored
 

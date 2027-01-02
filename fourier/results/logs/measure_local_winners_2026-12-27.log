@@ -1,7 +1,0 @@
-6 of 48 files are left
-16:29 1/6  alpha 4 members 201-220 additive_sigmoid_batch_5d_2_neuron_5_bias: 47 s
-16:30 2/6  alpha 4 members 221-240 additive_sigmoid_batch_5d_2_neuron_5_bias: 46 s
-16:31 3/6  alpha 4 members 241-260 additive_sigmoid_batch_5d_2_neuron_5_bias: 41 s
-16:31 4/6  alpha 1 members 201-220 additive_sigmoid_batch_5d_3_bias: 38 s
-16:32 5/6  alpha 1 members 221-240 additive_sigmoid_batch_5d_3_bias: 41 s
-16:33 6/6  alpha 1 members 241-260 additive_sigmoid_batch_5d_3_bias: 43 s

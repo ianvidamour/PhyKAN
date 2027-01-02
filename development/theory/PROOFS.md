@@ -365,7 +365,7 @@ Products of pooled sums of even curves are of this kind (Theorem 11 with u_i eve
 **What it gives (calculated, not trained).** D = 128 inputs in groups, one to 64 products of pooled sums of an even
 curve. For a relative error of 10% (1% of the variance) the standard network needs H ≥ 0.99 D: 127 units, so at
 least 16,256 weights in a full first layer. The wiring reaches 7 to 8.5% with two hidden sums for each product, by
-an explicit construction with filters (`~/Code/PhyKAN_notes/MatchedComparisons/INTERACTION_LIMIT.md`).
+an explicit construction with filters (working notes, `INTERACTION_LIMIT.md`).
 
 **What it does not cover.** Targets that are not even (for an even target without the symmetry (ii), H/D
 is replaced by the sum of the H largest row shares, which can be weak when few inputs matter); inputs that are not
@@ -446,7 +446,7 @@ the target lies between the two values, and by (1) half their distance is at mos
 before they have met keeps, at best, H complete comparisons out of D. If each reading meets its reference before
 the sum, one sum and a function after it give the target exactly.
 
-**Numbers for G = (mean)², D = 32** (*checked by calculation*, `~/Code/PhyKAN_experiments/inputs_scaling/second_reading.py`:
+**Numbers for G = (mean)², D = 32** (*checked by calculation*, working notes, `second_reading.py`:
 the lower bound found by the walk is never below the formula, and the midpoint answer reaches it exactly).
 
 | Kept quantities H | 1 | 8 | 16 | 24 | 30 | 31 | 32 |
@@ -948,17 +948,17 @@ cited from memory: **to be read before it is cited.**
 
 ## 8. Statements that are in our notes and are not on the main line
 
-Each is given with its state. The proofs are in the notes named and were not written out again here.
+Each is given with its state. The proofs are in the working notes named, which are not in this repository, and were not written out again here.
 
 | Statement | State | Where |
 |---|---|---|
-| Product of k independent blocks, each predicted with relative error e after the best gain: the relative error of the product is √(1 − (1 − e²)^k) ≤ √k·e. Proof: E[(Πf − Πp)²] = 1 − 2Π(1 − e_i²) + Π(1 − e_i²), because E[p_i f_i] = E[p_i²] = 1 − e_i². | checked by derivation and by calculation | `~/Code/PhyKAN_notes/MatchedComparisons/SCALING.md` 1 |
-| r groups whose references travel in the same sums: exact recovery needs 2r + 1 sums; r + 1 sums give any small error δ/2 through Y = t + δM, Z = δQ + (1 + δ)·mean(t²); with noise η on the sums the error is of order √η with r + 1 sums and of order η with 2r + 1. | the construction and its error: checked by derivation and by calculation (exponents 0.50 and 1.00). The two lower bounds: read, not certified | `.../SHARED_REFERENCE.md` |
-| If the D curves of a layer, sampled on a grid, form a matrix of rank r, then r shared curves with straight fan-out draw them all; with fewer, the error is the sum of the squared singular values left out. | known: the best approximation of a matrix by one of lower rank, Eckart and Young (1936) [R20] | `.../EngineeringProblems/WiFi/MATH.md` |
-| Share missed by any sum of h products a_i(x) b_i(z) of a product of k independent pair functions: at least 1 − h/2^k. | read | `.../INTERACTION_LIMIT.md`, last section |
-| A controller of bounded-variation curves on E connections, with tolerance η_v at node v, can be replaced by a network of straight pieces with at most E + Σ_v H_v/η_v pieces, H_v = (Σ √V_e)². | read | `.../DECISION_SCALING.md` A |
-| Number of readings needed to learn a sum of one-input curves does not grow as a power of D. | known: Stone (1985) [R21]; with an unknown function after one sum, Horowitz and Mammen (2007) [R22]; for networks, Schmidt-Hieber (2020) [R23] | `~/Code/PhyKAN_experiments/inputs_scaling/MATHS.md` 3.6 |
-| A positive continuous response φ whose ratio between any two readings is unchanged when all readings shift by the same amount is an exponential, C·exp(αr). Proof: φ(r + b)/φ(r) does not depend on r, so the increments of log φ add, and a continuous function with that property is a straight line (the functional equation of Cauchy). | read; elementary | `.../EngineeringProblems/WiFi/MATH.md` |
+| Product of k independent blocks, each predicted with relative error e after the best gain: the relative error of the product is √(1 − (1 − e²)^k) ≤ √k·e. Proof: E[(Πf − Πp)²] = 1 − 2Π(1 − e_i²) + Π(1 − e_i²), because E[p_i f_i] = E[p_i²] = 1 − e_i². | checked by derivation and by calculation | `SCALING.md` 1 |
+| r groups whose references travel in the same sums: exact recovery needs 2r + 1 sums; r + 1 sums give any small error δ/2 through Y = t + δM, Z = δQ + (1 + δ)·mean(t²); with noise η on the sums the error is of order √η with r + 1 sums and of order η with 2r + 1. | the construction and its error: checked by derivation and by calculation (exponents 0.50 and 1.00). The two lower bounds: read, not certified | `SHARED_REFERENCE.md` |
+| If the D curves of a layer, sampled on a grid, form a matrix of rank r, then r shared curves with straight fan-out draw them all; with fewer, the error is the sum of the squared singular values left out. | known: the best approximation of a matrix by one of lower rank, Eckart and Young (1936) [R20] | `WiFi/MATH.md` |
+| Share missed by any sum of h products a_i(x) b_i(z) of a product of k independent pair functions: at least 1 − h/2^k. | read | `INTERACTION_LIMIT.md`, last section |
+| A controller of bounded-variation curves on E connections, with tolerance η_v at node v, can be replaced by a network of straight pieces with at most E + Σ_v H_v/η_v pieces, H_v = (Σ √V_e)². | read | `DECISION_SCALING.md` A |
+| Number of readings needed to learn a sum of one-input curves does not grow as a power of D. | known: Stone (1985) [R21]; with an unknown function after one sum, Horowitz and Mammen (2007) [R22]; for networks, Schmidt-Hieber (2020) [R23] | `MATHS.md` 3.6 |
+| A positive continuous response φ whose ratio between any two readings is unchanged when all readings shift by the same amount is an exponential, C·exp(αr). Proof: φ(r + b)/φ(r) does not depend on r, so the increments of log φ add, and a continuous function with that property is a straight line (the functional equation of Cauchy). | read; elementary | `WiFi/MATH.md` |
 
 ---
 
