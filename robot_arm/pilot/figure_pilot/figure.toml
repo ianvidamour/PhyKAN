@@ -1,0 +1,21 @@
+# The robot arm pilot: the arm, and how far seven networks of about 2,000 parameters miss the true position.
+[canvas]
+width_mm = 183
+height = "auto"
+
+[layout]
+rows = 1
+cols = 2
+col_ratios = [1.0, 1.0]
+row_heights_in = [2.5]
+row_heights_in_reason = "one line per network and one per heading, each high enough to read"
+wspace_in = 1.75
+wspace_in_reason = "the names of the networks are written between the drawing and the plot"
+margin_left_in = 0.2
+margin_left_in_reason = "the drawing has no axis labels"
+margin_right_in = 0.95
+margin_right_in_reason = "the column with the number of hidden layers is written on the right"
+margin_top_in = 0.4
+margin_top_in_reason = "the panel letters and the heading of the column"
+margin_bottom_in = 0.42
+margin_bottom_in_reason = "tick labels and the axis label"
