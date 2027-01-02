@@ -2,21 +2,14 @@
 
 Experiments on normalising PhyKAN networks (arXiv:2606.23742), compared with standard networks (MLP).
 
-Eleni Vasilaki directed the work, designed the method of the comparison study, decided what each study compares, and
-is responsible for everything in this repository.
+Eleni Vasilaki directed the work, designed the method of the comparison study, and suggested the normalisation
+and re-calibration direction.
 
-**Codex (OpenAI).** The normalisation study for deep networks was developed with Codex: the deep network, the fix
-for σ, and the proposed architecture and test. Codex was also used for pilot studies across all the simulations, and
-for checks. Part of the code in this repository is Codex's.
+**Codex (OpenAI).** The normalisation study for deep networks was developed with Codex. Codex was also used for pilot
+studies across all the simulations, for mathematical derivations and further checks.
 
-**Claude (Anthropic).** Claude checked Codex's code, cleaned it up, rewrote it, and brought it together with its own
-code into the shared code of this repository. Claude wrote the rest of the code, including a fast C++ trainer checked
-against PyTorch. It rewrote the regression study from the beginning. It also wrote the study of the vibration of
-rotating machines (`motors/`) and the method that moves trained PhyKANs onto the FPAA, so far tested only on a
-simulated board (`hardware_transfer/`). It also wrote the study of fans that find and follow moving resonances
-(`fans/`, a pilot so far). It also set up the seeds and the statistical tests, ran all the simulations, and drafted
-the analyses, figures and reports. Claude also analysed results, and debugged why a PhyKAN without a hidden layer did
-not train on CartPole.
+**Claude (Anthropic).** Claude wrote the majority of the code and refactored the codebase. It helped investigate
+applications where filters have an advantage. It was also used for quick tests of potential future directions.
 
 The shared code is in `common/`. Each experiment has its own folder, which holds its code, its results and its report.
 
